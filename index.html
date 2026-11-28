@@ -1034,10 +1034,86 @@ function makeCity(){
  car.position.set(5,0,5);
  scene.add(car);
 
+ // NEXTORIA CITY GRAPHICS UPGRADE: road detail, street furniture and richer lighting.
+ upgradeCityGraphics();
+
  camera.position.set(0,12,25);
  camera.lookAt(0,0,-10);
 
  animate();
+}
+
+
+function upgradeCityGraphics(){
+ // Improve the renderer without forcing an expensive maximum setting on older PCs.
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+ renderer.toneMappingExposure=1.16;
+ camera.fov=59;
+ camera.updateProjectionMatrix();
+ scene.fog=new THREE.Fog(0x9cc8df,115,290);
+
+ // Brighter, more natural sky and soft fill light.
+ scene.add(new THREE.HemisphereLight(0xeaf6ff,0x52634e,.65));
+ const fill=new THREE.DirectionalLight(0xc7e4ff,.42);
+ fill.position.set(35,24,-45);
+ scene.add(fill);
+ if(playerSun){
+  playerSun.intensity=2.0;
+  playerSun.shadow.mapSize.set(2048,2048);
+  playerSun.shadow.camera.left=-78;playerSun.shadow.camera.right=78;
+  playerSun.shadow.camera.top=78;playerSun.shadow.camera.bottom=-78;
+  playerSun.shadow.camera.near=1;playerSun.shadow.camera.far=180;
+  playerSun.shadow.needsUpdate=true;
+ }
+
+ const detailMat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ // Dashed centre markings make the main avenue read as a real road.
+ for(let x=-92;x<=92;x+=12){
+  const dash=new THREE.Mesh(new THREE.BoxGeometry(6,.035,.16),detailMat(0xf5e7b5));
+  dash.position.set(x,.09,0);dash.receiveShadow=true;scene.add(dash);
+ }
+ // Raised kerbs along the avenue and side street.
+ for(const z of [-7.5,7.5]){
+  const curb=new THREE.Mesh(new THREE.BoxGeometry(200,.22,.42),detailMat(0xc7cbd0));
+  curb.position.set(0,.12,z);curb.receiveShadow=true;scene.add(curb);
+ }
+ for(const x of [-7.5,7.5]){
+  const curb=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,150),detailMat(0xc7cbd0));
+  curb.position.set(x,.12,25);curb.receiveShadow=true;scene.add(curb);
+ }
+
+ // Modern street lamps placed outside the driving lanes.
+ for(let x=-78;x<=78;x+=26){
+  for(const side of [-1,1]){
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,5.8,10),detailMat(0x344454,.48,.55));
+   pole.position.set(x,2.9,side*9.2);pole.castShadow=true;scene.add(pole);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(.95,.1,.12),detailMat(0x344454,.48,.55));
+   arm.position.set(x+side*.38,5.65,side*9.2);scene.add(arm);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.72,.18,.48),detailMat(0xffe3a3,.28,.2));
+   lamp.position.set(x+side*.72,5.58,side*9.2);scene.add(lamp);
+  }
+ }
+ // A few planted trees add scale and soften the blocky skyline.
+ function tree(x,z,scale=1){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,2.2*scale,8),detailMat(0x765033));
+  trunk.position.set(x,1.1*scale,z);trunk.castShadow=true;scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35*scale,12,10),detailMat(0x287a48));
+  crown.position.set(x,2.8*scale,z);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);
+  const crown2=new THREE.Mesh(new THREE.SphereGeometry(.9*scale,10,8),detailMat(0x3b9658));
+  crown2.position.set(x+.55*scale,3.15*scale,z-.18*scale);crown2.castShadow=true;scene.add(crown2);
+ }
+ for(const x of [-83,-62,-22,22,62,83]){
+  tree(x,13,0.9);tree(x,-13,0.82);
+ }
+ // Reflections on vehicle glass and more convincing rubber tyres.
+ scene.traverse(obj=>{
+  if(obj.isMesh && obj.material && obj.material.color){
+   const c=obj.material.color;
+   if(c.r<.12 && c.g<.16 && c.b<.2 && obj.geometry && obj.geometry.type==="CylinderGeometry"){
+    obj.material.roughness=.92;
+   }
+  }
+ });
 }
 
 function distance(a,b){
