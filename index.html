@@ -100,7 +100,9 @@ button:active{transform:translateY(0)}
 #joystickKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.65);border-radius:50%;background:linear-gradient(145deg,#f4d58f,#b98538);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none}
 #touchAction,#flightButton{position:absolute;right:18px;bottom:120px;width:66px;height:66px;border:1px solid rgba(232,189,99,.7);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:auto;font-size:22px;background:rgba(16,55,82,.94);color:white;touch-action:none;user-select:none;-webkit-user-select:none}
 #touchAction small,#flightButton small{font-size:9px}#flightButton{display:none;bottom:198px;background:rgba(120,75,24,.96);font-size:19px}
-@media(pointer:coarse),(max-width:760px){#mobileControls{display:block}#help{display:none!important}}
+@media(pointer:coarse),(any-pointer:coarse),(max-width:900px){#mobileControls{display:block}#help{display:none!important}}
+body.touch-device #mobileControls{display:block!important}
+body.touch-device #joystick{display:block!important;visibility:visible!important;opacity:1!important}
 
 /* Persistent three-button game navigation */
 #bottomNav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:9px;border:1px solid rgba(240,200,117,.28);border-radius:18px;background:rgba(5,16,29,.94);box-shadow:0 12px 38px rgba(0,0,0,.42);backdrop-filter:blur(12px)}
@@ -1770,6 +1772,13 @@ function mobileAction(){
  let door=null,doorDistance=8;doors.forEach(d=>{const n=distance(player,d.object);if(n<doorDistance){doorDistance=n;door=d;}});if(door){openShop(door.name);return;}msg("Move closer to a car or building to interact.");
 }
 function bindTouchControls(){
+ // Android browsers can report a fine primary pointer even when touch is available.
+ const hasTouch=("ontouchstart" in window)||navigator.maxTouchPoints>0;
+ if(hasTouch){
+  document.body.classList.add("touch-device");
+  const controls=document.getElementById("mobileControls");
+  if(controls)controls.style.display="block";
+ }
  const base=document.getElementById("joystick"),knob=document.getElementById("joystickKnob");
  if(!base||!knob)return;
  const reset=()=>{joystick.x=0;joystick.y=0;joystickPointer=null;knob.style.left="50%";knob.style.top="50%";};
