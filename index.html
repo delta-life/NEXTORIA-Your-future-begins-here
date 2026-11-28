@@ -345,7 +345,8 @@ body{
 
     <button class="gold-action" type="button" onclick="handleSignup(event)">CREATE ACCOUNT <span>→</span></button>
    </form>
-   <p class="welcome-switch" id="signupSwitch">Already have an account? <button type="button" onclick="showLogin()">Log in</button></p>
+   <button class="gold-action" type="button" style="margin-top:10px;background:linear-gradient(135deg,#243b5a,#101d32);border:1px solid rgba(232,196,112,.55)" onclick="playAsGuest()">PLAY AS GUEST <span>→</span></button>
+    <p class="welcome-switch" id="signupSwitch">Already have an account? <button type="button" onclick="showLogin()">Log in</button></p>
    <form id="loginForm" class="welcome-form" style="display:none">
     <label>Username<input id="loginUsername" required minlength="3" maxlength="20" autocomplete="username" placeholder="Your NEXTORIA username"></label>
     <label>Password<input id="loginPassword" required type="password" autocomplete="current-password" placeholder="Your password"></label>
@@ -660,6 +661,18 @@ function showSignup(){
  document.getElementById("loginForm").style.display="none";
  document.getElementById("loginSwitch").style.display="none";
  document.getElementById("accountError").textContent="";
+}
+function playAsGuest(){
+  const nameInput=document.getElementById("characterNameInput");
+  const name=(nameInput&&nameInput.value.trim())||"Guest";
+  onlineUser=null;
+  onlineProfile=null;
+  characterProfile={...characterProfile,name};
+  selectedGeneration=null;
+  document.getElementById("previewName").textContent=name;
+  accountMessage("Guest mode: you can play now. Guest progress stays in this browser and is not linked to an online account.");
+  prepareCharacterChoices();
+  showWelcomePage("characterPage",55);
 }
 async function handleSignup(e){
  if(e)e.preventDefault();
