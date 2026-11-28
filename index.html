@@ -474,7 +474,7 @@ body{
 let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSun;
 let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
-let driving=false,shopOpen=false,gameStarted=false,flying=false;
+let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUntil=0;
 let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
 let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now();
@@ -1018,7 +1018,22 @@ function makeCar(color,style="sedan"){
  }
  for(const side of [-1,1])piece(.045,.025,v.body[2]*.24,side*v.body[0]*.27,1.22,-v.body[2]*.28,chrome);
  piece(v.body[0]*.56,.08,.08,0,.92,v.body[2]/2+.1,red);
- return g;
+// Visual-only rocket-style landing exhaust for the Tesla Roadster.
+const exhaust=new THREE.Group();
+exhaust.position.set(0,-.38,v.body[2]/2+.35);
+const smokeGeometry=new THREE.SphereGeometry(.22,8,7);
+const smokeMaterial=new THREE.MeshBasicMaterial({color:0xdce8f0,transparent:true,opacity:.42,depthWrite:false});
+g.userData.landingSmoke=[];
+for(let i=0;i<9;i++){
+ const puff=new THREE.Mesh(smokeGeometry,smokeMaterial.clone());
+ puff.position.set(((i%3)-1)*.24,-(i%3)*.2,Math.floor(i/3)*.22);
+ puff.scale.setScalar(.65+(i%3)*.2);
+ puff.visible=false;
+ exhaust.add(puff);
+ g.userData.landingSmoke.push(puff);
+}
+g.add(exhaust);
+return g;
 }
 function makeCity(){
  scene=new THREE.Scene();
@@ -1779,6 +1794,7 @@ function updateFlightButton(){
 function toggleRoadsterFlight(){
  if(!driving||!drivingVehicle||drivingVehicle.userData.vehicleStyle!=="roadster"){msg("Only the Tesla Roadster has flight mode.");return;}
  flying=!flying;updateFlightButton();
+ if(!flying)landingSmokeUntil=Date.now()+2800;
  msg(flying?"Tesla Roadster flight mode activated!":"Landing sequence started.");
 }
 bindTouchControls();
@@ -1796,7 +1812,20 @@ function animate(){
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
    if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
-   if(vehicle.userData.vehicleStyle==="roadster")vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?5:0,.045);
+   if(vehicle.userData.vehicleStyle==="roadster"){
+ vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?5:0,.045);
+ const smokeActive=Date.now()<landingSmokeUntil;
+ (vehicle.userData.landingSmoke||[]).forEach((p,i)=>{
+  p.visible=smokeActive;
+  if(smokeActive){
+   const pulse=Date.now()/180+i*1.7;
+   p.position.y=-.12-Math.abs(Math.sin(pulse))*.55;
+   p.position.x=Math.sin(pulse*.7+i)*.12;
+   p.scale.setScalar(.55+((Date.now()/240+i*3)%1)*.9);
+   p.material.opacity=.18+Math.abs(Math.sin(pulse))*.24;
+  }
+ });
+}
   }else if(!shopOpen){
    const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
