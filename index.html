@@ -195,7 +195,137 @@ button:active{transform:translateY(0)}
 .contact-form input{width:100%;padding:13px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:#091a2b;color:#fff;font:inherit}
 .contact-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;margin-top:9px;border:1px solid rgba(255,255,255,.1);border-radius:11px}
 .contact-row small{display:block;color:#9fb2c4;font-size:10px}.contact-row button{padding:7px 9px;border-radius:8px;background:#653c46;color:#fff}
-.contact-note{color:#9fb2c4;font-size:11px;line-height:1.5;margin:12px 0 0}</style>
+.contact-note{color:#9fb2c4;font-size:11px;line-height:1.5;margin:12px 0 0}
+/* ===== NEXTORIA SIGNATURE EDITION: visual-only polish ===== */
+:root{
+  --midnight:#050d18;
+  --navy:#0b1c30;
+  --panel:rgba(10,25,43,.96);
+  --gold:#f0c875;
+  --gold-light:#ffebba;
+  --ink:#f7f8fc;
+  --muted:#afbdce;
+  --line:rgba(255,255,255,.13);
+  --blue:#65b9ed;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(37,112,160,.16),transparent 34%),
+    radial-gradient(ellipse at 88% 86%,rgba(191,137,54,.10),transparent 32%),
+    #050d18;
+}
+#start{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(66,145,195,.28),transparent 42%),
+    radial-gradient(ellipse at 8% 90%,rgba(211,163,83,.12),transparent 30%),
+    linear-gradient(145deg,#102b45 0%,#081a2c 52%,#040a13 100%);
+}
+#start:before{
+  width:min(90vw,900px);height:min(90vw,900px);
+  border-color:rgba(240,200,117,.13);
+  box-shadow:0 0 100px rgba(78,157,206,.07),inset 0 0 90px rgba(78,157,206,.035);
+}
+#start:after{
+  width:min(68vw,660px);height:min(68vw,660px);
+  border-color:rgba(255,255,255,.075);
+}
+.welcome-wrap{max-width:720px}
+.welcome-brand{
+  font-size:clamp(32px,6vw,48px);
+  letter-spacing:clamp(3px,.8vw,7px);
+  text-shadow:0 0 32px rgba(240,200,117,.24);
+}
+.welcome-tagline{
+  letter-spacing:clamp(2px,.6vw,5px);
+  color:#b8c9d9;
+}
+.welcome-progress{
+  height:5px;background:rgba(255,255,255,.09);
+  box-shadow:0 0 0 1px rgba(255,255,255,.035);
+}
+.welcome-progress span{
+  background:linear-gradient(90deg,#a9752f,#f0c875,#fff0c8);
+  box-shadow:0 0 15px rgba(240,200,117,.5);
+}
+.welcome-page{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(240,200,117,.25);
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(75,145,190,.13),transparent 38%),
+    linear-gradient(145deg,rgba(18,43,67,.98),rgba(5,16,29,.985));
+  box-shadow:0 30px 100px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.07);
+}
+.welcome-page:before{
+  content:"";position:absolute;top:0;left:28px;right:28px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,230,175,.7),transparent);
+  pointer-events:none;
+}
+.welcome-kicker{color:#f0c875;letter-spacing:2.5px}
+.welcome-page h1{letter-spacing:-1.2px;text-shadow:0 5px 25px rgba(0,0,0,.22)}
+.welcome-copy{color:#bdcbd9}
+.welcome-form label,.character-grid label{color:#e5edf5}
+.welcome-form input,.character-grid select{
+  min-height:45px;border:1px solid rgba(190,213,233,.17);
+  border-radius:12px;background:rgba(3,14,25,.72);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.18);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.welcome-form input:focus,.character-grid select:focus{
+  border-color:#f0c875;background:#0a2034;
+  box-shadow:0 0 0 3px rgba(240,200,117,.13),0 0 22px rgba(240,200,117,.08);
+}
+.gold-action{
+  min-height:48px;border:1px solid rgba(255,245,215,.45);
+  background:linear-gradient(115deg,#ffe9b3 0%,#edc16c 48%,#c9903d 100%);
+  box-shadow:0 10px 30px rgba(204,151,66,.2),inset 0 1px rgba(255,255,255,.55);
+  letter-spacing:1.2px;
+}
+.gold-action:hover{filter:brightness(1.08);box-shadow:0 13px 34px rgba(204,151,66,.29)}
+.quiet-action,.choice{
+  border-color:rgba(205,222,238,.17);
+  background:rgba(255,255,255,.055);
+}
+.choice.selected{
+  border-color:#f0c875;
+  background:linear-gradient(135deg,rgba(240,200,117,.19),rgba(240,200,117,.07));
+  box-shadow:inset 0 0 0 1px rgba(240,200,117,.12);
+}
+.avatar-preview{
+  border-color:rgba(240,200,117,.28);
+  background:
+    radial-gradient(ellipse at 50% 15%,rgba(94,174,218,.22),transparent 65%),
+    linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+}
+.generation-legend div,.preview-full{
+  border-color:rgba(240,200,117,.22);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+}
+#hud{
+  border-color:rgba(240,200,117,.2);
+  background:linear-gradient(145deg,rgba(7,23,39,.96),rgba(12,37,59,.92));
+  box-shadow:0 15px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.06);
+}
+#hud b{color:#ffebba}
+#help{border-color:rgba(240,200,117,.16);background:rgba(5,17,30,.9)}
+#shop{
+  border-color:rgba(240,200,117,.34);
+  background:radial-gradient(ellipse at 100% 0%,rgba(69,130,169,.15),transparent 42%),linear-gradient(150deg,rgba(15,36,57,.99),rgba(4,14,25,.99));
+}
+.phone-shell{
+  border-color:#354b60;
+  background:radial-gradient(ellipse at 50% 0%,rgba(75,145,190,.18),transparent 42%),linear-gradient(160deg,#102941,#06121f 78%);
+}
+.phone-greeting{
+  border-color:rgba(240,200,117,.32);
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+}
+@media(max-width:560px){
+  .welcome-wrap{max-width:100%}
+  .welcome-page{border-radius:20px}
+}
+
+</style>
 </head>
 <body>
 
