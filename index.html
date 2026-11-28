@@ -94,6 +94,13 @@ button:active{transform:translateY(0)}
 #shopItems button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 #shop .close{margin-top:18px;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);color:#dce7f1}
 #message{min-height:18px;margin:14px 0 0;color:var(--gold-light);font-size:13px;font-weight:700}
+
+#mobileControls{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:none}
+.touch-pad{position:absolute;left:14px;bottom:105px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}.touch-pad>div{display:flex;gap:5px}
+.touch-pad button,#touchAction{width:46px;height:46px;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:rgba(7,24,41,.84);color:white;font-size:18px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
+#touchAction{position:absolute;right:18px;bottom:120px;width:66px;height:66px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:auto;font-size:22px;background:rgba(16,55,82,.92);border-color:rgba(232,189,99,.7)}#touchAction small{font-size:9px}
+@media(pointer:coarse),(max-width:760px){#mobileControls{display:block}#help{display:none!important}}
+
 /* Persistent three-button game navigation */
 #bottomNav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:9px;border:1px solid rgba(240,200,117,.28);border-radius:18px;background:rgba(5,16,29,.94);box-shadow:0 12px 38px rgba(0,0,0,.42);backdrop-filter:blur(12px)}
 #bottomNav button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:112px;padding:11px 17px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:linear-gradient(145deg,#183b59,#0d2439);color:#f5f8fc;font-size:12px}
@@ -450,6 +457,8 @@ body{
  <button onclick="openDecorMode()" aria-label="Open decor mode"><span>🛋️</span><b>Decor</b></button>
 </div>
 
+<div id="mobileControls" aria-label="Touch movement controls"><div class="touch-pad"><button data-move="arrowup">▲</button><div><button data-move="arrowleft">◀</button><button data-move="arrowdown">▼</button><button data-move="arrowright">▶</button></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button></div>
+
 <div id="shop">
  <h2 id="shopTitle"></h2>
  <p id="shopDescription"></p>
@@ -461,7 +470,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-let scene,camera,renderer,player,car,playerBody,playerHead,playerHair,playerSun;
+let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSun;
 let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
 let driving=false,shopOpen=false,gameStarted=false;
@@ -509,7 +518,8 @@ const dealership=[
  ["BMW X7",17500000,0x26384b,"luxurySUV"],
  ["Range Rover Autobiography",24500000,0x263d32,"luxurySUV"],
  ["Toyota Land Cruiser",16500000,0x9b9b8d,"suv"],
- ["Tesla Model S",21000000,0x9aa8b5,"sedan"]
+ ["Tesla Model S",21000000,0x9aa8b5,"sedan"],
+ ["Tesla Roadster",26500000,0xc51e2a,"roadster"]
 ];
 
 
@@ -929,7 +939,8 @@ function makeCar(color,style="sedan"){
   van:{body:[2.65,1.05,4.3],roof:[2.15,1.15,2.7],roofY:1.82,roofZ:-.05,wheelX:1.28,wheelZ:1.35},
   supercar:{body:[2.65,.58,4.65],roof:[1.75,.48,1.75],roofY:1.22,roofZ:-.2,wheelX:1.27,wheelZ:1.48},
   luxurySUV:{body:[2.75,1.02,4.55],roof:[2.1,.92,2.55],roofY:1.76,roofZ:-.12,wheelX:1.32,wheelZ:1.42},
-  gclass:{body:[2.8,1.15,4.25],roof:[2.35,1.18,2.5],roofY:1.95,roofZ:-.05,wheelX:1.34,wheelZ:1.35}
+  gclass:{body:[2.8,1.15,4.25],roof:[2.35,1.18,2.5],roofY:1.95,roofZ:-.05,wheelX:1.34,wheelZ:1.35},
+  roadster:{body:[2.58,.48,4.55],roof:[1.62,.34,1.55],roofY:1.12,roofZ:-.12,wheelX:1.24,wheelZ:1.48}
  };
  const v=specs[style]||specs.sedan;
  const paint=new THREE.MeshStandardMaterial({color:color,metalness:.62,roughness:.24});
@@ -960,6 +971,14 @@ function makeCar(color,style="sedan"){
   piece(.12,.12,v.body[2]*.78,side*(v.body[0]/2+.03),.48,0,chrome);
   const mirror=piece(.28,.16,.34,side*(v.body[0]/2+.16),v.roofY-.12,-.82,paint);
  }
+ // Side skirts and door seams add depth to the car silhouettes.
+ for(const side of [-1,1]){
+  piece(.12,.2,v.body[2]*.7,side*(v.body[0]/2+.045),.34,0,chrome);
+  if(style!=="gclass"&&style!=="van"){
+   piece(.045,.42,.055,side*(v.body[0]/2+.055),.82,-.12,chrome);
+   piece(.045,.42,.055,side*(v.body[0]/2+.055),.82,.82,chrome);
+  }
+ }
  // Four tyres with alloy rims and hubs.
  for(const x of [-v.wheelX,v.wheelX])for(const z of [-v.wheelZ,v.wheelZ]){
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.3,24),rubber);
@@ -984,6 +1003,18 @@ function makeCar(color,style="sedan"){
   const spare=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,20),rubber);
   spare.position.set(0,1.25,v.body[2]/2+.18);spare.rotation.x=Math.PI/2;g.add(spare);
  }
+ if(style==="roadster"){
+  piece(1.45,.12,1.1,0,1.05,-.05,glass);
+  piece(1.9,.12,.24,0,.48,-v.body[2]/2-.18,chrome);
+  piece(1.65,.1,.38,0,.42,v.body[2]/2+.14,rubber);
+  for(const side of [-1,1]){
+   piece(.34,.13,.72,side*.92,.72,-1.25,glass);
+   piece(.18,.08,.65,side*1.02,.55,.35,chrome);
+   piece(.42,.12,.12,side*.82,.9,-v.body[2]/2-.13,lamp);
+  }
+ }
+ for(const side of [-1,1])piece(.045,.025,v.body[2]*.24,side*v.body[0]*.27,1.22,-v.body[2]*.28,chrome);
+ piece(v.body[0]*.56,.08,.08,0,.92,v.body[2]/2+.1,red);
  return g;
 }
 function makeCity(){
@@ -1235,6 +1266,7 @@ function openShop(type){
   dealership.forEach((p,i)=>{
    html+=`<div class="decor-card"><strong>🚘 ${p[0]}</strong><div class="price">₦${p[1].toLocaleString()}</div><div class="detail">${p[3].toUpperCase()} CLASS · NTRUDER AUTOS</div><button onclick="buyCar(${i})">Buy car</button></div>`;
   });
+  if(carsOwned.length){html+=`<div class="decor-card"><strong>YOUR GARAGE</strong><div class="detail">Your purchased vehicles are parked near the starting area.</div>${carsOwned.map((c,i)=>`<div class="detail">${c.name} <button onclick="driveOwnedCar(${i})">DRIVE</button></div>`).join("")}</div>`;}
   html+=`<button onclick="sellCar()">Sell a purchased car</button>`;
  }
 
@@ -1265,16 +1297,23 @@ function buyCar(i){
  if(money<p[1])return msg("Not enough Naira!");
  money-=p[1];
  let newCar=makeCar(p[2],p[3]);
- newCar.position.set(30+carsOwned.length*5,0,-25);
+ const slot=carsOwned.length;
+ newCar.position.set(5+(slot%3)*4,0,13+Math.floor(slot/3)*5);
  scene.add(newCar);
  carsOwned.push({object:newCar,name:p[0],price:p[1]});
  updateMoney();
- msg(p[0]+" purchased! Find it near the dealership.");
+ msg(p[0]+" purchased! It is parked by the starting area. Use E or tap DRIVE to enter.");
+ openShop("autos");
 }
-
+function driveOwnedCar(index){
+ const entry=carsOwned[index];if(!entry)return msg("That car is not in your garage.");
+ drivingVehicle=entry.object;driving=true;player.visible=false;closeShop();
+ msg("Driving "+entry.name+". Use arrow keys or touch controls.");
+}
 function sellCar(){
  if(!carsOwned.length)return msg("You have no purchased cars to sell.");
  let c=carsOwned.pop();
+ if(drivingVehicle===c.object){driving=false;drivingVehicle=null;player.visible=true;}
  money+=Math.floor(c.price*.7);
  scene.remove(c.object);
  updateMoney();
@@ -1683,18 +1722,10 @@ document.addEventListener("keydown",e=>{
 
  if(k==="d" && gameStarted && !shopOpen){openDecorMode();return;}
  if(k==="e" && gameStarted && !shopOpen && !insideInterior){
-  if(!driving && distance(player,car)<4){
-   driving=true;
-   player.visible=false;
-   return;
-  }
-  if(driving){
-   driving=false;
-   player.visible=true;
-   player.position.copy(car.position);
-   player.position.x+=2;
-   return;
-  }
+  if(driving){driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.x+=2;drivingVehicle=null;return;}
+  let nearestCar=null,carDistance=5;
+  [car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<carDistance){carDistance=d;nearestCar=v;}});
+  if(nearestCar){drivingVehicle=nearestCar;driving=true;player.visible=false;return;}
 
   let nearest=null,near=8;
   doors.forEach(d=>{
@@ -1709,17 +1740,28 @@ document.addEventListener("keyup",e=>{
  keys[e.key.toLowerCase()]=false;
 });
 
+function mobileAction(){
+ if(!gameStarted)return;
+ if(driving){driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.x+=2;drivingVehicle=null;msg("You left the car.");return;}
+ let nearest=null,nearestDistance=5;[car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<nearestDistance){nearestDistance=d;nearest=v;}});
+ if(nearest){drivingVehicle=nearest;driving=true;player.visible=false;msg("You entered the car. Use touch arrows to drive.");return;}
+ let door=null,doorDistance=8;doors.forEach(d=>{const n=distance(player,d.object);if(n<doorDistance){doorDistance=n;door=d;}});if(door){openShop(door.name);return;}msg("Move closer to a car or building to interact.");
+}
+function bindTouchControls(){document.querySelectorAll("[data-move]").forEach(btn=>{const key=btn.getAttribute("data-move");const down=e=>{e.preventDefault();keys[key]=true;};const up=e=>{e.preventDefault();keys[key]=false;};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);btn.addEventListener("contextmenu",e=>e.preventDefault());});}
+bindTouchControls();
+
 function animate(){
  requestAnimationFrame(animate);
  updateWorldCycle();
 
  if(gameStarted && !phoneOpen){
-  let target=driving?car:player;
+  let target=driving?(drivingVehicle||car):player;
   if(driving){
-   if(keys.arrowup)car.translateZ(-.26);
-   if(keys.arrowdown)car.translateZ(.13);
-   if(keys.arrowleft)car.rotation.y+=.04;
-   if(keys.arrowright)car.rotation.y-=.04;
+   const vehicle=drivingVehicle||car;
+   if(keys.arrowup)vehicle.translateZ(-.26);
+   if(keys.arrowdown)vehicle.translateZ(.13);
+   if(keys.arrowleft)vehicle.rotation.y+=.04;
+   if(keys.arrowright)vehicle.rotation.y-=.04;
   }else if(!shopOpen){
    if(keys.arrowup)player.translateZ(-.13);
    if(keys.arrowdown)player.translateZ(.13);
