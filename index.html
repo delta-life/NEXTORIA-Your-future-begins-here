@@ -447,7 +447,7 @@ body{
 </div>
 
 <div id="help" style="display:none">
- W A S D = Move / Drive<br>
+ ARROW KEYS or W A S D = Move / Drive<br>
  E = Enter car or open shop
 </div>
 
@@ -1715,12 +1715,13 @@ function closeShop(){
 
 document.addEventListener("keydown",e=>{
  let k=e.key.toLowerCase();
- if(k.startsWith("arrow")) e.preventDefault();
- keys[k]=true;
+ const movementKeys={w:"arrowup",s:"arrowdown",a:"arrowleft",d:"arrowright"};
+ const movementKey=movementKeys[k]||k;
+ if(movementKey.startsWith("arrow") || movementKeys[k]) e.preventDefault();
+ keys[movementKey]=true;
  if(k==="p" && gameStarted){togglePhone();return;}
  if(phoneOpen)return;
 
- if(k==="d" && gameStarted && !shopOpen){openDecorMode();return;}
  if(k==="e" && gameStarted && !shopOpen && !insideInterior){
   if(driving){driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.x+=2;drivingVehicle=null;return;}
   let nearestCar=null,carDistance=5;
@@ -1737,7 +1738,9 @@ document.addEventListener("keydown",e=>{
 });
 
 document.addEventListener("keyup",e=>{
- keys[e.key.toLowerCase()]=false;
+ const k=e.key.toLowerCase();
+ const movementKeys={w:"arrowup",s:"arrowdown",a:"arrowleft",d:"arrowright"};
+ keys[movementKeys[k]||k]=false;
 });
 
 function mobileAction(){
