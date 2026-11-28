@@ -1793,14 +1793,14 @@ function animate(){
    const vehicle=drivingVehicle||car;
    const forward=keys.arrowup?1:keys.arrowdown?-0.5:Math.abs(joystick.y)>.12?-joystick.y:0;
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
-   const stickSteer=Math.abs(joystick.x)>.12?joystick.x:0;
+   const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
    if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
    if(vehicle.userData.vehicleStyle==="roadster")vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?5:0,.045);
   }else if(!shopOpen){
    const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
-   const stickSteer=Math.abs(joystick.x)>.12?joystick.x:0;
+   const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    player.rotation.y+=(steer*.04)+(stickSteer*.045);
    if(forward)player.translateZ(-forward*.13);
   }
