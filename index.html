@@ -94,6 +94,15 @@ button:active{transform:translateY(0)}
 #shopItems button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 #shop .close{margin-top:18px;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);color:#dce7f1}
 #message{min-height:18px;margin:14px 0 0;color:var(--gold-light);font-size:13px;font-weight:700}
+/* Persistent three-button game navigation */
+#bottomNav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:9px;border:1px solid rgba(240,200,117,.28);border-radius:18px;background:rgba(5,16,29,.94);box-shadow:0 12px 38px rgba(0,0,0,.42);backdrop-filter:blur(12px)}
+#bottomNav button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:112px;padding:11px 17px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:linear-gradient(145deg,#183b59,#0d2439);color:#f5f8fc;font-size:12px}
+#bottomNav button:first-child{border-color:rgba(240,200,117,.4)}
+#bottomNav button span{font-size:19px;color:#ffebba}
+#bottomNav button b{font-size:12px;letter-spacing:.5px}
+#help{bottom:86px}
+@media(max-width:600px){#bottomNav{bottom:8px;gap:5px;padding:6px;width:calc(100% - 16px);justify-content:space-around}#bottomNav button{min-width:0;flex:1;padding:10px 7px;gap:6px}#bottomNav button span{font-size:17px}#help{bottom:78px}}
+
 @media(max-width:600px){
  #hud{top:8px;left:8px;min-width:0;padding:10px 12px;font-size:12px}
  #hud b{font-size:12px}
@@ -435,6 +444,12 @@ body{
  E = Enter car or open shop
 </div>
 
+<div id="bottomNav" aria-label="Game navigation" style="display:none">
+ <button onclick="phoneApp(\'map\')" aria-label="Open map"><span>🗺️</span><b>Map</b></button>
+ <button onclick="goHome()" aria-label="Go home"><span>⌂</span><b>Home</b></button>
+ <button onclick="openDecorMode()" aria-label="Open decor mode"><span>🛋️</span><b>Decor</b></button>
+</div>
+
 <div id="shop">
  <h2 id="shopTitle"></h2>
  <p id="shopDescription"></p>
@@ -487,7 +502,14 @@ const dealership=[
  ["Lamborghini Aventador",18500000,0xf2c300,"supercar"],
  ["Bugatti Chiron",32000000,0x1747a6,"supercar"],
  ["Mercedes-Benz GLE",14500000,0x252525,"luxurySUV"],
- ["Mercedes-Benz G-Class (G-Wagon)",22000000,0x58634a,"gclass"]
+ ["Mercedes-Benz G-Class (G-Wagon)",22000000,0x58634a,"gclass"],
+ ["Porsche 911 Carrera",19500000,0xd52b2b,"sport"],
+ ["McLaren 720S",28500000,0xff7a18,"supercar"],
+ ["Rolls-Royce Ghost",35000000,0xc9cbd0,"luxurySUV"],
+ ["BMW X7",17500000,0x26384b,"luxurySUV"],
+ ["Range Rover Autobiography",24500000,0x263d32,"luxurySUV"],
+ ["Toyota Land Cruiser",16500000,0x9b9b8d,"suv"],
+ ["Tesla Model S",21000000,0x9aa8b5,"sedan"]
 ];
 
 
@@ -533,9 +555,9 @@ function phoneApp(app){
   shopOpen=true;currentShop="map";
   document.getElementById("shop").style.display="block";
   document.getElementById("shopTitle").innerText="🗺️ NEXTORIA CITY MAP";
-  document.getElementById("shopDescription").innerText="Explore the main places around your city.";
+  document.getElementById("shopDescription").innerText="Explore NEXTORIA, now expanded with a second residential district and more places to discover.";
   document.getElementById("shopItems").innerHTML=
-   `<div class="decor-card"><strong>City locations</strong><div class="detail">🏠 Six residential houses</div><div class="detail">🏥 NEXTORIA HOSPITAL</div><div class="detail">🎓 NEXTORIA ACADEMY</div><div class="detail">🏦 NEXTORIA BANK</div><div class="detail">☕ CITY CAFE</div><div class="detail">🎬 NEXTORIA CINEMA</div><div class="detail">🛒 DELTA SUPERMARKET</div><div class="detail">👕 DELTA FASHION STORE</div><div class="detail">🚘 NTRUDER AUTOS</div><div class="detail">🏠 Property ownership</div><div class="detail">💬 Social contacts</div><div class="detail">🌦️ Dynamic weather and time</div></div>`;
+   `<div class="decor-card"><strong>City locations</strong><div class="detail">🏠 Twelve residential homes across two neighbourhoods</div><div class="detail">🏥 NEXTORIA HOSPITAL</div><div class="detail">🎓 NEXTORIA ACADEMY</div><div class="detail">🏦 NEXTORIA BANK</div><div class="detail">☕ CITY CAFE</div><div class="detail">🎬 NEXTORIA CINEMA</div><div class="detail">🛒 DELTA SUPERMARKET</div><div class="detail">👕 DELTA FASHION STORE</div><div class="detail">🚘 NTRUDER AUTOS</div><div class="detail">🏠 Property ownership</div><div class="detail">💬 Social contacts</div><div class="detail">🌦️ Dynamic weather and time</div></div>`;
   document.getElementById("message").innerText="";
  }else if(app==="property")openProperties();
  else if(app==="social")openSocial();
@@ -841,6 +863,7 @@ function enterNextoria(){
  document.getElementById("start").style.display="none";
  document.getElementById("hud").style.display="block";
  document.getElementById("help").style.display="block";
+ const bottomNav=document.getElementById("bottomNav");if(bottomNav)bottomNav.style.display="flex";
  makeCity();gameStarted=true;
 }
 function startGame(){showWelcomePage("accountPage",25);}
@@ -988,14 +1011,14 @@ function makeCity(){
  sun.shadow.bias=-0.0005;
  scene.add(sun);playerSun=sun;
 
- box(0,-.5,0,200,1,200,0x399b45);
+ box(0,-.5,0,280,1,280,0x399b45);
 
  // Main street
- box(0,.02,0,200,.05,14,0x333333);
+ box(0,.02,0,260,.05,14,0x333333);
  box(0,.05,0,200,.02,.2,0xffffff);
 
  // Side street
- box(0,.02,25,14,.05,150,0x333333);
+ box(0,.02,25,14,.05,220,0x333333);
 
  // Six houses
  for(let i=0;i<6;i++){
@@ -1005,6 +1028,19 @@ function makeCity(){
   let homeDoor=new THREE.Group();homeDoor.position.set(x,0,-29.85);
   let homePanel=new THREE.Mesh(new THREE.BoxGeometry(2,2.5,.2),new THREE.MeshStandardMaterial({color:0x68452d}));homePanel.position.y=1.25;homeDoor.add(homePanel);scene.add(homeDoor);
   doors.push({object:homeDoor,name:'property',label:'Residential Property '+(i+1),propertyIndex:i});
+ }
+ // New residential district: a second street with six additional homes.
+ box(0,.02,58,150,.05,10,0x333333);
+ for(let i=0;i<6;i++){
+  const x=-55+i*22, z=78, palette=[0xd7b18a,0xb8c8d5,0xd8c4a2,0xb7c5ad,0xc9a6a0,0xd6d0c2];
+  box(x,3,z,12,6,11,palette[i]);
+  box(x,6.25,z,13,1,12,[0x34465a,0x6c3e32,0x536b59][i%3]);
+  box(x,1.5,z+5.62,2.1,3,.18,0x68452d);
+  box(x-3.4,3.2,z+5.58,2.5,2.2,.16,0x173e59);
+  box(x+3.4,3.2,z+5.58,2.5,2.2,.16,0x173e59);
+  const d=new THREE.Group();d.position.set(x,0,z+5.8);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.5,.16),new THREE.MeshStandardMaterial({color:0x68452d}));panel.position.y=1.25;d.add(panel);scene.add(d);
+  doors.push({object:d,name:"property",label:"New District Home "+(i+7),propertyIndex:i+6});
  }
  // New public locations along the extended city avenue
  buildShop(-48,-67,0xd9e6ef,"hospital","NEXTORIA HOSPITAL");
@@ -1531,7 +1567,13 @@ const propertyCatalog=[
  {name:"Premium Villa",price:6500000,rent:85000,description:"A spacious premium residence."},
  {name:"Luxury Mansion",price:9500000,rent:125000,description:"A high-end home for established players."},
  {name:"Garden Residence",price:4200000,rent:55000,description:"A peaceful home with a garden."},
- {name:"Skyline Penthouse",price:8000000,rent:105000,description:"A stylish city residence."}
+ {name:"Skyline Penthouse",price:8000000,rent:105000,description:"A stylish city residence."},
+ {name:"Palm Avenue Duplex",price:5200000,rent:68000,description:"A two-storey family home in the new district."},
+ {name:"Lakeview Bungalow",price:3900000,rent:51000,description:"A calm bungalow with a garden view."},
+ {name:"Executive Townhouse",price:7200000,rent:94000,description:"A spacious modern townhouse."},
+ {name:"Royal Crest Villa",price:12500000,rent:165000,description:"A premium villa in the expanded neighbourhood."},
+ {name:"Garden Court Home",price:4600000,rent:60000,description:"A welcoming home with extra outdoor space."},
+ {name:"NEXTORIA Heights Mansion",price:18500000,rent:240000,description:"A large luxury residence with a private driveway."}
 ];
 function openProperties(selectedIndex=null){
  shopOpen=true;currentShop="property";document.getElementById("shop").style.display="block";
@@ -1615,6 +1657,15 @@ function startCityEvent(){
 function updateWorldCycle(){
  if(!gameStarted)return;
  const now=Date.now();if(now-worldLastTick>30000){worldClockMinutes=(worldClockMinutes+10)%(24*60);worldLastTick=now;applyWorldLighting();}
+}
+
+function goHome(){
+ if(insideInterior)exitInterior();
+ phoneOpen=false;document.getElementById("phone").style.display="none";
+ closeShop();driving=false;if(player){player.visible=true;player.position.set(0,0,8);player.rotation.y=0;}
+ if(car){car.position.set(5,0,0);car.rotation.y=0;}
+ if(camera&&player){camera.position.set(0,7,20);camera.lookAt(0,1,8);}
+ msg("Welcome back to NEXTORIA city centre.");
 }
 
 function closeShop(){
