@@ -96,9 +96,10 @@ button:active{transform:translateY(0)}
 #message{min-height:18px;margin:14px 0 0;color:var(--gold-light);font-size:13px;font-weight:700}
 
 #mobileControls{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:none}
-.touch-pad{position:absolute;left:14px;bottom:105px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}.touch-pad>div{display:flex;gap:5px}
-.touch-pad button,#touchAction{width:46px;height:46px;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:rgba(7,24,41,.84);color:white;font-size:18px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
-#touchAction{position:absolute;right:18px;bottom:120px;width:66px;height:66px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:auto;font-size:22px;background:rgba(16,55,82,.92);border-color:rgba(232,189,99,.7)}#touchAction small{font-size:9px}
+#joystick{position:absolute;left:22px;bottom:112px;width:132px;height:132px;border:2px solid rgba(255,255,255,.35);border-radius:50%;background:radial-gradient(circle,rgba(40,83,112,.48),rgba(5,19,34,.82));box-shadow:0 8px 26px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#joystickKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.65);border-radius:50%;background:linear-gradient(145deg,#f4d58f,#b98538);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none}
+#touchAction,#flightButton{position:absolute;right:18px;bottom:120px;width:66px;height:66px;border:1px solid rgba(232,189,99,.7);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:auto;font-size:22px;background:rgba(16,55,82,.94);color:white;touch-action:none;user-select:none;-webkit-user-select:none}
+#touchAction small,#flightButton small{font-size:9px}#flightButton{display:none;bottom:198px;background:rgba(120,75,24,.96);font-size:19px}
 @media(pointer:coarse),(max-width:760px){#mobileControls{display:block}#help{display:none!important}}
 
 /* Persistent three-button game navigation */
@@ -457,7 +458,7 @@ body{
  <button onclick="openDecorMode()" aria-label="Open decor mode"><span>🛋️</span><b>Decor</b></button>
 </div>
 
-<div id="mobileControls" aria-label="Touch movement controls"><div class="touch-pad"><button data-move="arrowup">▲</button><div><button data-move="arrowleft">◀</button><button data-move="arrowdown">▼</button><button data-move="arrowright">▶</button></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button></div>
+<div id="mobileControls" aria-label="Touch movement controls"><div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button><button id="flightButton" onclick="toggleRoadsterFlight()">✈️<small>FLY</small></button></div>
 
 <div id="shop">
  <h2 id="shopTitle"></h2>
@@ -473,8 +474,9 @@ body{
 let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSun;
 let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
-let driving=false,shopOpen=false,gameStarted=false;
+let driving=false,shopOpen=false,gameStarted=false,flying=false;
 let keys={},doors=[],currentShop=null,phoneOpen=false;
+let joystick={x:0,y:0},joystickPointer=null;
 let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now();
 let worldEvent='Welcome to NEXTORIA!';
 
@@ -930,6 +932,7 @@ function buildShop(x,z,color,name,label){
 
 function makeCar(color,style="sedan"){
  const g=new THREE.Group();
+ g.userData.vehicleStyle=style;
  const specs={
   compact:{body:[2.25,.72,3.35],roof:[1.65,.72,1.75],roofY:1.42,roofZ:-.15,wheelX:1.08,wheelZ:1.05},
   sedan:{body:[2.5,.8,4],roof:[1.8,.8,2],roofY:1.5,roofZ:-.2,wheelX:1.2,wheelZ:1.3},
@@ -1307,8 +1310,8 @@ function buyCar(i){
 }
 function driveOwnedCar(index){
  const entry=carsOwned[index];if(!entry)return msg("That car is not in your garage.");
- drivingVehicle=entry.object;driving=true;player.visible=false;closeShop();
- msg("Driving "+entry.name+". Use arrow keys or touch controls.");
+ drivingVehicle=entry.object;driving=true;flying=false;player.visible=false;updateFlightButton();closeShop();
+ msg("Driving "+entry.name+". Use the joystick or arrow keys.");
 }
 function sellCar(){
  if(!carsOwned.length)return msg("You have no purchased cars to sell.");
@@ -1721,12 +1724,13 @@ document.addEventListener("keydown",e=>{
  keys[movementKey]=true;
  if(k==="p" && gameStarted){togglePhone();return;}
  if(phoneOpen)return;
+ if(k==="f" && gameStarted && driving){toggleRoadsterFlight();return;}
 
  if(k==="e" && gameStarted && !shopOpen && !insideInterior){
-  if(driving){driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.x+=2;drivingVehicle=null;return;}
+  if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();return;}
   let nearestCar=null,carDistance=5;
   [car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<carDistance){carDistance=d;nearestCar=v;}});
-  if(nearestCar){drivingVehicle=nearestCar;driving=true;player.visible=false;return;}
+  if(nearestCar){drivingVehicle=nearestCar;driving=true;flying=false;player.visible=false;updateFlightButton();return;}
 
   let nearest=null,near=8;
   doors.forEach(d=>{
@@ -1745,12 +1749,38 @@ document.addEventListener("keyup",e=>{
 
 function mobileAction(){
  if(!gameStarted)return;
- if(driving){driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.x+=2;drivingVehicle=null;msg("You left the car.");return;}
+ if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();msg("You left the car.");return;}
  let nearest=null,nearestDistance=5;[car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<nearestDistance){nearestDistance=d;nearest=v;}});
- if(nearest){drivingVehicle=nearest;driving=true;player.visible=false;msg("You entered the car. Use touch arrows to drive.");return;}
+ if(nearest){drivingVehicle=nearest;driving=true;flying=false;player.visible=false;updateFlightButton();msg("You entered the car. Move the joystick to drive.");return;}
  let door=null,doorDistance=8;doors.forEach(d=>{const n=distance(player,d.object);if(n<doorDistance){doorDistance=n;door=d;}});if(door){openShop(door.name);return;}msg("Move closer to a car or building to interact.");
 }
-function bindTouchControls(){document.querySelectorAll("[data-move]").forEach(btn=>{const key=btn.getAttribute("data-move");const down=e=>{e.preventDefault();keys[key]=true;};const up=e=>{e.preventDefault();keys[key]=false;};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);btn.addEventListener("contextmenu",e=>e.preventDefault());});}
+function bindTouchControls(){
+ const base=document.getElementById("joystick"),knob=document.getElementById("joystickKnob");
+ if(!base||!knob)return;
+ const reset=()=>{joystick.x=0;joystick.y=0;joystickPointer=null;knob.style.left="50%";knob.style.top="50%";};
+ base.addEventListener("pointerdown",e=>{e.preventDefault();joystickPointer=e.pointerId;base.setPointerCapture(e.pointerId);moveStick(e);});
+ base.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer){e.preventDefault();moveStick(e);}});
+ base.addEventListener("pointerup",e=>{if(e.pointerId===joystickPointer)reset();});
+ base.addEventListener("pointercancel",reset);base.addEventListener("lostpointercapture",reset);
+ function moveStick(e){
+  const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy,limit=r.width*.34,len=Math.hypot(dx,dy);
+  if(len>limit){dx=dx/len*limit;dy=dy/len*limit;}
+  joystick.x=dx/limit;joystick.y=dy/limit;
+  knob.style.left=(50+dx/r.width*100)+"%";knob.style.top=(50+dy/r.height*100)+"%";
+ }
+}
+function updateFlightButton(){
+ const b=document.getElementById("flightButton");if(!b)return;
+ const canFly=!!(driving&&drivingVehicle&&drivingVehicle.userData.vehicleStyle==="roadster");
+ b.style.display=canFly?"flex":"none";
+ b.innerHTML=flying?"🛬<small>LAND</small>":"✈️<small>FLY</small>";
+}
+function toggleRoadsterFlight(){
+ if(!driving||!drivingVehicle||drivingVehicle.userData.vehicleStyle!=="roadster"){msg("Only the Tesla Roadster has flight mode.");return;}
+ flying=!flying;updateFlightButton();
+ msg(flying?"Tesla Roadster flight mode activated!":"Landing sequence started.");
+}
 bindTouchControls();
 
 function animate(){
@@ -1761,15 +1791,18 @@ function animate(){
   let target=driving?(drivingVehicle||car):player;
   if(driving){
    const vehicle=drivingVehicle||car;
-   if(keys.arrowup)vehicle.translateZ(-.26);
-   if(keys.arrowdown)vehicle.translateZ(.13);
-   if(keys.arrowleft)vehicle.rotation.y+=.04;
-   if(keys.arrowright)vehicle.rotation.y-=.04;
+   const forward=keys.arrowup?1:keys.arrowdown?-0.5:Math.abs(joystick.y)>.12?-joystick.y:0;
+   const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
+   const stickSteer=Math.abs(joystick.x)>.12?joystick.x:0;
+   vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
+   if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
+   if(vehicle.userData.vehicleStyle==="roadster")vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?5:0,.045);
   }else if(!shopOpen){
-   if(keys.arrowup)player.translateZ(-.13);
-   if(keys.arrowdown)player.translateZ(.13);
-   if(keys.arrowleft)player.rotation.y+=.04;
-   if(keys.arrowright)player.rotation.y-=.04;
+   const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
+   const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
+   const stickSteer=Math.abs(joystick.x)>.12?joystick.x:0;
+   player.rotation.y+=(steer*.04)+(stickSteer*.045);
+   if(forward)player.translateZ(-forward*.13);
   }
 
   doors.forEach(d=>{
