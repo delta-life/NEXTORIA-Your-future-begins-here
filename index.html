@@ -1511,6 +1511,7 @@ function makeCity(){
  buildShop(95,-120,0x527b68,"transitDepot","NEXTORIA TRANSIT DEPOT");
  // NEW RECREATION DISTRICT: pool, funfair, live arena and neighbourhood hangout.
  buildShop(85,108,0x4b91b8,"pool","NEXTORIA AQUA PARK");
+ buildShop(40,108,0xb98562,"restaurant","NEXTORIA FAMILY RESTAURANT");
  buildShop(-85,108,0xb68a55,"amusementPark","NEXTORIA FUNFAIR");
  buildShop(0,108,0x76518e,"concert","NEXTORIA LIVE ARENA");
  buildShop(125,108,0x8b765e,"friendsHouse","FRIENDS' HANGOUT HOUSE");
@@ -2041,7 +2042,7 @@ function universityStudy(){
 function playSports(activity){
  const costs={football:2000,basketball:1500,arena:0},cost=costs[activity];
  if(money<cost)return msg("Not enough Naira for this activity.");
- money-=cost;sportsPoints+=activity==="football"?10:activity==="basketball"?8:3;updateMoney();
+ money-=cost;sportsPoints+=activity==="football"?10:activity==="basketball"?8:3;recordLifeActivity("sports");updateMoney();
  msg("Great session! Your NEXTORIA activity points: "+sportsPoints+".");
 }
 function useHealthService(service){
@@ -2054,7 +2055,7 @@ function buyFood(i){
  let p=food[i];
  if(money<p[1])return msg("Not enough Naira!");
  money-=p[1];
- inventory.push({name:p[0],price:p[1],type:"food"});
+ inventory.push({name:p[0],price:p[1],type:"food"});recordLifeActivity("shopping");
  updateMoney();
  msg(p[0]+" purchased!");
 }
@@ -2063,7 +2064,7 @@ function buyClothes(i){
  let p=clothes[i];
  if(money<p[1])return msg("Not enough Naira!");
  money-=p[1];
- inventory.push({name:p[0],price:p[1],type:"clothes"});
+ inventory.push({name:p[0],price:p[1],type:"clothes"});recordLifeActivity("shopping");
  playerBody.material.color.setHex(p[2]);
  updateMoney();
  msg(p[0]+" purchased! Outfit changed.");
@@ -2071,13 +2072,13 @@ function buyClothes(i){
 function buyCafeItem(i){
  const p=cafeMenu[i];if(!p)return;
  if(money<p[1])return msg("Not enough Naira!");
- money-=p[1];inventory.push({name:p[0],price:p[1],type:"cafe"});
+ money-=p[1];inventory.push({name:p[0],price:p[1],type:"cafe"});recordLifeActivity("shopping");
  updateMoney();msg(p[0]+" purchased from City Cafe!");
 }
 function buyElectronics(i){
  const p=electronics[i];if(!p)return;
  if(money<p[1])return msg("Not enough Naira!");
- money-=p[1];inventory.push({name:p[0],price:p[1],type:"electronics"});
+ money-=p[1];inventory.push({name:p[0],price:p[1],type:"electronics"});recordLifeActivity("shopping");
  updateMoney();msg(p[0]+" purchased! Check your inventory.");
 }
 
@@ -2644,13 +2645,12 @@ function openNextoriaMessages(){
 function openSocial(){
  shopOpen=true;currentShop='social';document.getElementById('shop').style.display='block';
  document.getElementById('shopTitle').innerText='💬 NEXTORIA SOCIAL';
- document.getElementById('shopDescription').innerText='Meet the city community. These are sample local contacts in this single-player prototype.';
- document.getElementById('shopItems').innerHTML=`<div class="decor-card"><strong>Amara Okafor</strong><div class="detail">Neighbour · “Welcome to NEXTORIA!”</div><button onclick="socialReply('Amara')">Reply</button></div><div class="decor-card"><strong>Tunde Bello</strong><div class="detail">Car enthusiast · “Have you visited NTRUDER AUTOS?”</div><button onclick="socialReply('Tunde')">Reply</button></div><div class="decor-card"><strong>Zara James</strong><div class="detail">Fashion lover · “The new city looks amazing!”</div><button onclick="socialReply('Zara')">Reply</button></div>`;
- document.getElementById('message').innerText='Your messages will appear here.';
+ document.getElementById('shopDescription').innerText='Meet local computer-controlled neighbours. Live cross-device multiplayer is not enabled yet.';
+ document.getElementById('shopItems').innerHTML='<div class="decor-card"><strong>Amara Okafor</strong><div class="detail">Neighbour · “Welcome to NEXTORIA!”</div><button onclick="hangoutWithFriend(\'Amara\')">Meet Amara</button><button onclick="socialReply(\'Amara\')">Send demo message</button></div><div class="decor-card"><strong>Tunde Bello</strong><div class="detail">Car enthusiast · “Have you visited NTRUDER AUTOS?”</div><button onclick="hangoutWithFriend(\'Tunde\')">Meet Tunde</button><button onclick="socialReply(\'Tunde\')">Send demo message</button></div><div class="decor-card"><strong>Zara James</strong><div class="detail">Fashion lover · “The new city looks amazing!”</div><button onclick="hangoutWithFriend(\'Zara\')">Meet Zara</button><button onclick="socialReply(\'Zara\')">Send demo message</button></div><button onclick="openHangoutHub()">OPEN FRIENDS & HANGOUTS</button>';
 }
 function socialReply(name){msg('Message sent to '+name+'! (Demo message)');}
 const clubDrinks=[["Golden Sunrise Mocktail",4500],["Royal Berry Fizz",5200],["Virgin Passionfruit Spritz",4800],["Sparkling Citrus Cooler",3900],["Tropical Velvet Juice",3500],["Premium Coconut Cooler",3200]];
-function buyClubDrink(i){const p=clubDrinks[i];if(!p)return;if(money<p[1])return msg("Not enough Naira!");money-=p[1];inventory.push({name:p[0],price:p[1],type:"drink"});updateMoney();msg(p[0]+" ordered. Enjoy your non-alcoholic drink!");}
+function buyClubDrink(i){const p=clubDrinks[i];if(!p)return;if(money<p[1])return msg("Not enough Naira!");money-=p[1];inventory.push({name:p[0],price:p[1],type:"drink"});recordLifeActivity("shopping");updateMoney();msg(p[0]+" ordered. Enjoy your non-alcoholic drink!");}
 function buyOilBusiness(){if(oilBusinessOwned)return msg("You already own NEXTORIA Oil & Energy.");if(money<25000000)return msg("You need ₦25,000,000 to buy this business.");money-=25000000;oilBusinessOwned=true;oilBusinessProfit+=1500000;updateMoney();openShop("oilCompany");msg("NEXTORIA Oil & Energy is now your business!");}
 function collectOilProfit(){if(!oilBusinessOwned)return;if(oilBusinessProfit<=0)oilBusinessProfit=750000;money+=oilBusinessProfit;const paid=oilBusinessProfit;oilBusinessProfit=0;updateMoney();openShop("oilCompany");msg("Collected ₦"+paid.toLocaleString("en-NG")+" in virtual company profit.");}
 function enrolAtVictoriaSchool(){if(schoolEnrolled)return;if(money<15000)return msg("You need ₦15,000.");money-=15000;schoolEnrolled=true;updateMoney();openShop("victoriaSchool");msg("You are enrolled at Victoria Coker Memorial School!");}
