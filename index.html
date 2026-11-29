@@ -444,6 +444,8 @@ body{
    <button onclick="phoneApp('social')"><span>💬</span>Social</button>
    <button onclick="phoneApp('contacts')"><span>👥</span>Contact</button>
    <button onclick="phoneApp('world')"><span>🌦️</span>World & Weather</button>
+   <button onclick="phoneApp('camera')"><span>🎥</span>Camera Views</button>
+   <button onclick="phoneApp('places')"><span>🏙️</span>New Places</button>
   </div>
   <div class="phone-bottom"><span></span></div>
  </div>
@@ -480,6 +482,7 @@ let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUnti
 let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
 let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now();
+let cameraMode='chase',oilBusinessOwned=false,oilBusinessProfit=0,schoolEnrolled=false,drivingParkActive=false;
 let worldEvent='Welcome to NEXTORIA!';
 
 const food=[
@@ -577,6 +580,8 @@ function phoneApp(app){
  else if(app==="social")openSocial();
  else if(app==="contacts")openContacts();
  else if(app==="world")openWorldControls();
+ else if(app==="camera")openCameraControls();
+ else if(app==="places")openNewPlacesMenu();
 }
 
 function escapeTransferName(value){
@@ -1099,6 +1104,20 @@ function makeCity(){
  buildShop(16,-67,0xb8d7e8,"bank","NEXTORIA BANK");
  buildShop(48,-67,0xd9b7a0,"cafe","CITY CAFE");
  buildShop(0,-91,0xc5b3d9,"cinema","NEXTORIA CINEMA");
+ // New city district: recreation, education, business and six denomination cathedrals.
+ const newDistrict=[
+  [-76.5,"club","THE LUXE CLUB",0x29233e],[-59.5,"oilCompany","NEXTORIA OIL & ENERGY",0x9b8b55],
+  [-42.5,"victoriaSchool","VICTORIA COKER MEMORIAL SCHOOL",0xd9c6a4],[-25.5,"drivingPark","NEXTORIA DRIVING PARK",0x527b68],
+  [-8.5,"churchCatholic","CATHOLIC CATHEDRAL",0xd7dce5],[8.5,"churchAnglican","ANGLICAN CATHEDRAL",0xc8d8e5],
+  [25.5,"churchPentecostal","PENTECOSTAL CATHEDRAL",0xe3d0b5],[42.5,"churchCelestial","CELESTIAL CATHEDRAL",0xc4d9d4],
+  [59.5,"churchJehovah","JEHOVAH WITNESS KINGDOM HALL",0xd7d8c9],[76.5,"churchGodsKing","GODS KING SOCIETY CATHEDRAL",0xd8c6b5]
+ ];
+ newDistrict.forEach(([x,type,name,color])=>buildShop(x,-120,color,type,name));
+ // Closed-loop practice course, built as a visual in-game driving track.
+ box(82,.03,35,48,.08,3,0x30343a);box(82,.03,75,48,.08,3,0x30343a);
+ box(58,.03,55,3,.08,40,0x30343a);box(106,.03,55,3,.08,40,0x30343a);
+ for(let x=62;x<=102;x+=8){box(x,.09,35,.12,.03,1.4,0xf3e7b1);box(x,.09,75,.12,.03,1.4,0xf3e7b1);}
+ for(let z=39;z<=71;z+=8){box(58,.09,z,1.4,.03,.12,0xf3e7b1);box(106,.09,z,1.4,.03,.12,0xf3e7b1);}
 
  // Three shops on the same street
  buildShop(-30,-12,0xe8e8e8,"supermarket","DELTA SUPERMARKET");
