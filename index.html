@@ -1337,6 +1337,9 @@ function openShop(type){
   html+=`<button onclick="sellCar()">Sell a purchased car</button>`;
  }
 
+ if(type!=="property"&&type!=="autos"){
+  html+='<div class="decor-card"><strong>🚪 Explore inside</strong><div class="detail">Walk into this building and look around. Press E or tap INTERACT to leave.</div><button onclick="enterBuildingInterior(\''+type+'\')">ENTER BUILDING</button></div>';
+ }
  document.getElementById("shopItems").innerHTML=html;
 }
 
@@ -1463,7 +1466,7 @@ const decorFurniture=[
  {id:"cabinet",name:"Display Cabinet",price:90000,room:"dining",kind:"wardrobe"}
 ];
 let ownedInteriors=[],ownedFurniture={},insideInterior=false,activeInterior=null;
-let savedPlayerPosition=null,savedPlayerRotation=0,interiorGroup=null,furnitureCount=0;
+let savedPlayerPosition=null,savedPlayerRotation=0,interiorGroup=null,furnitureCount=0,genericBuildingInterior=false;
 
 function openJobs(){
  shopOpen=true;
@@ -1553,6 +1556,53 @@ function buyInterior(id){
  updateMoney();
  openDecorMode();
  msg(room.name+" unlocked! You can now enter and decorate it.");
+}
+
+
+function enterBuildingInterior(type){
+ if(!scene||!player)return;
+ const names={supermarket:"DELTA SUPERMARKET",fashion:"DELTA FASHION STORE",hospital:"NEXTORIA HOSPITAL",school:"NEXTORIA ACADEMY",bank:"NEXTORIA BANK",cafe:"CITY CAFE",cinema:"NEXTORIA CINEMA",club:"THE LUXE CLUB",oilCompany:"NEXTORIA OIL & ENERGY",victoriaSchool:"VICTORIA COKER MEMORIAL SCHOOL",drivingPark:"NEXTORIA DRIVING PARK",churchCatholic:"CATHOLIC CATHEDRAL",churchAnglican:"ANGLICAN CATHEDRAL",churchPentecostal:"PENTECOSTAL CATHEDRAL",churchCelestial:"CELESTIAL CATHEDRAL",churchJehovah:"JEHOVAH WITNESS CATHEDRAL",churchGodsKing:"GOD'S KING SOCIETY CATHEDRAL"};
+ const title=names[type]||"NEXTORIA BUILDING";
+ savedPlayerPosition=player.position.clone();savedPlayerRotation=player.rotation.y;
+ insideInterior=true;genericBuildingInterior=true;activeInterior=null;
+ if(driving){driving=false;drivingVehicle=null;player.visible=true;updateFlightButton();}
+ if(interiorGroup)scene.remove(interiorGroup);
+ interiorGroup=new THREE.Group();interiorGroup.position.set(0,0,1000);
+ const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
+ const part=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;interiorGroup.add(m);return m;};
+ const floor=type.startsWith("church")?0xd8d1c2:0x8d7965;
+ part(18,.35,18,0,-.2,0,floor);
+ part(18,7,.4,0,3.4,-9,0xe4e7e9);
+ part(.4,7,18,-9,3.4,0,0xcbd3d8);part(.4,7,18,9,3.4,0,0xcbd3d8);
+ part(18,.3,.4,0,6.7,9,0xcbd3d8);
+ // Furnish each location with a recognisable interior layout.
+ if(type==="supermarket"||type==="fashion"){
+  for(let i=-1;i<=1;i++){part(2,2.4,7,i*5,1.2,-1,0x76553b);part(2.2,.12,7,i*5,2.35,-1,0xd7c5a5);}
+  part(7,1.1,1.4,0,.55,6,0x5b4434);
+ }else if(type==="bank"||type==="oilCompany"){
+  part(12,1.1,1.3,0,.55,-5,0x43586b);part(12,.16,1.3,0,1.15,-5,0xc6a35c);
+  for(let x of [-5,0,5])part(2.2,2.8,.35,x,1.4,-8.2,0x233b51);
+ }else if(type.startsWith("church")){
+  for(let i=-2;i<=2;i++)for(let row=0;row<2;row++)part(2.3,.8,.75,i*3,.4,1+row*3,0x76513a);
+  part(1.2,1.8,.8,0,.9,-6,0x8a704d);
+ }else if(type==="hospital"){
+  part(8,1.1,2,0,.55,-5,0xe9f0f4);part(8,.15,2,0,1.15,-5,0x64a9ca);
+  for(let x of [-5,5])part(2.4,1.4,2,x,.7,1,0xdce7ed);
+ }else if(type==="club"||type==="cafe"){
+  part(8,.8,2,0,.4,-4,0x45364e);part(8,.15,2,0,.85,-4,0xd2a85f);
+  for(let x of [-5,0,5]){part(1.5,.35,1.5,x,.8,2,0x76533c);part(.18,1.1,.18,x,.35,2,0x76533c);}
+ }else if(type==="school"||type==="victoriaSchool"||type==="cinema"){
+  for(let row=0;row<3;row++){part(12,.25,.65,0,1.1,1+row*2,0x76533c);}
+  part(8,2,.25,0,1.6,-7,0x344f68);
+ }else if(type==="drivingPark"){
+  part(12,.2,1,0,.1,-5,0xe2c55e);part(2,1.4,2,-5,.7,2,0x527b68);part(2,1.4,2,5,.7,2,0x527b68);
+ }else{
+  part(8,.9,1.4,0,.45,-5,0x74543b);part(8,.15,1.4,0,.95,-5,0xd8c4a4);
+ }
+ scene.add(interiorGroup);
+ player.position.set(0,0,1000);player.rotation.y=0;
+ camera.position.set(0,8,1015);camera.lookAt(0,1,1000);
+ closeShop();msg("You are inside "+title+". Explore the room; press E or tap INTERACT to go outside.");
 }
 
 function enterInterior(id){
@@ -1664,12 +1714,15 @@ function buyFurniture(id){
 
 function exitInterior(){
  if(!insideInterior)return;
+ const wasGeneric=genericBuildingInterior;
+ genericBuildingInterior=false;
  insideInterior=false;
  activeInterior=null;
  if(savedPlayerPosition)player.position.copy(savedPlayerPosition);
  player.rotation.y=savedPlayerRotation;
  savedPlayerPosition=null;
  if(interiorGroup){scene.remove(interiorGroup);interiorGroup=null;}
+ if(wasGeneric){closeShop();msg("You returned outside to NEXTORIA.");return;}
  openDecorMode();
  msg("You returned to the city.");
 }
@@ -1816,6 +1869,7 @@ document.addEventListener("keydown",e=>{
  if(phoneOpen)return;
  if(k==="f" && gameStarted && driving){toggleRoadsterFlight();return;}
 
+ if(k==="e" && gameStarted && insideInterior){exitInterior();return;}
  if(k==="e" && gameStarted && !shopOpen && !insideInterior){
   if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();return;}
   let nearestCar=null,carDistance=5;
@@ -1839,6 +1893,7 @@ document.addEventListener("keyup",e=>{
 
 function mobileAction(){
  if(!gameStarted)return;
+ if(insideInterior){exitInterior();return;}
  if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();msg("You left the car.");return;}
  let nearest=null,nearestDistance=5;[car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<nearestDistance){nearestDistance=d;nearest=v;}});
  if(nearest){drivingVehicle=nearest;driving=true;flying=false;player.visible=false;updateFlightButton();msg("You entered the car. Move the joystick to drive.");return;}
