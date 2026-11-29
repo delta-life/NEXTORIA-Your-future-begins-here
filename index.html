@@ -1122,15 +1122,15 @@ function makeCity(){
  for(let x=62;x<=102;x+=8){box(x,.09,35,.12,.03,1.4,0xf3e7b1);box(x,.09,75,.12,.03,1.4,0xf3e7b1);}
  for(let z=39;z<=71;z+=8){box(58,.09,z,1.4,.03,.12,0xf3e7b1);box(106,.09,z,1.4,.03,.12,0xf3e7b1);}
  // NEXTORIA STUNT ARENA: a deep, continuous bowl-shaped drift arena.
- const arenaCenterX=82,arenaCenterZ=55,arenaRadius=30.5,arenaDepth=5.2;
+ const arenaCenterX=82,arenaCenterZ=55,arenaRadius=30.5,arenaDepth=12.5;
  function stuntArenaHeight(x,z){
   const dx=x-arenaCenterX,dz=z-arenaCenterZ,r=Math.sqrt(dx*dx+dz*dz);
   if(r>arenaRadius)return 0;
-  return -arenaDepth*(1-(r/arenaRadius)*(r/arenaRadius));
+  return -arenaDepth*(1-Math.pow(r/arenaRadius,1.7));
  }
  const bowlGeometry=new THREE.BufferGeometry();
  const bowlVertices=[],bowlIndices=[],bowlColors=[];
- const radialSteps=48,angularSteps=160;
+ const radialSteps=72,angularSteps=192;
  for(let ri=0;ri<=radialSteps;ri++){
   const radius=arenaRadius*ri/radialSteps;
   for(let ai=0;ai<=angularSteps;ai++){
@@ -1164,8 +1164,8 @@ function makeCity(){
  }
  [[7,9.2,0x30343a],[9.2,11.4,0xb97850],[11.4,13.6,0xc5c7c8],[13.6,15.8,0x30343a],[15.8,18,0xb97850],[18,20.2,0xc5c7c8],[20.2,22.4,0x30343a],[22.4,24.6,0xb97850],[24.6,26.8,0xc5c7c8],[26.8,29,0x30343a]].forEach(b=>makeBowlBand(b[0],b[1],b[2]));
  // Deep outer retaining wall and a solid raised rim.
- const retainingWall=new THREE.Mesh(new THREE.CylinderGeometry(31.3,31.3,6.2,160,1,true),new THREE.MeshStandardMaterial({color:0x303943,roughness:.86,side:THREE.DoubleSide}));
- retainingWall.position.set(arenaCenterX,-2.8,arenaCenterZ);retainingWall.receiveShadow=true;scene.add(retainingWall);
+ const retainingWall=new THREE.Mesh(new THREE.CylinderGeometry(31.3,31.3,13.8,192,1,true),new THREE.MeshStandardMaterial({color:0x303943,roughness:.86,side:THREE.DoubleSide}));
+ retainingWall.position.set(arenaCenterX,-6.9,arenaCenterZ);retainingWall.receiveShadow=true;scene.add(retainingWall);
  const arenaRim=new THREE.Mesh(new THREE.TorusGeometry(30.8,.65,12,160),new THREE.MeshStandardMaterial({color:0xe0a75b,metalness:.25,roughness:.55}));
  arenaRim.rotation.x=-Math.PI/2;arenaRim.position.set(arenaCenterX,.08,arenaCenterZ);arenaRim.castShadow=true;scene.add(arenaRim);
  // Outer safety barrier around the arcade drift pad.
