@@ -1081,7 +1081,25 @@ function makeCity(){
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  document.body.appendChild(renderer.domElement);
+
  scene.fog=new THREE.Fog(0x87ceeb,95,760);
+ // Soft, slowly drifting 3D clouds across the NEXTORIA skyline.
+ window.nextoriaClouds=[];
+ const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.94});
+ const cloudPuffGeometry=new THREE.SphereGeometry(1,12,9);
+ for(let ci=0;ci<22;ci++){
+  const cloud=new THREE.Group();
+  const puffCount=5+(ci%3);
+  for(let pi=0;pi<puffCount;pi++){
+   const puff=new THREE.Mesh(cloudPuffGeometry,cloudMaterial);
+   puff.position.set((pi-(puffCount-1)/2)*2.15,Math.sin(pi*1.7+ci)*.55,(pi%2)*1.15);
+   puff.scale.set(2.6+(pi%3)*.55,1.25+(pi%2)*.28,1.65+(pi%3)*.2);
+   cloud.add(puff);
+  }
+  cloud.position.set(-170+(ci*37)%340,43+(ci%5)*5,-430+(ci*61)%850);
+  cloud.userData.drift=.012+(ci%4)*.004;
+  scene.add(cloud);window.nextoriaClouds.push(cloud);
+ }
  scene.add(new THREE.HemisphereLight(0xdceeff,0x59634d,1.65));
  let sun=new THREE.DirectionalLight(0xfff1d6,2.25);
  sun.position.set(-35,55,28);
@@ -2300,6 +2318,11 @@ bindTouchControls();
 function animate(){
  requestAnimationFrame(animate);
  updateWorldCycle();
+ // Keep the cloud layer gently moving and recycle clouds at the skyline edges.
+ if(window.nextoriaClouds)window.nextoriaClouds.forEach(cloud=>{
+  cloud.position.x+=cloud.userData.drift||.015;
+  if(cloud.position.x>190)cloud.position.x=-190;
+ });
  // Ferry passage automatically raises both hinged bridge leaves.
  if(window.nextoriaFerry){
   const ferry=window.nextoriaFerry;ferry.position.z+=.18*window.nextoriaFerryDirection;
