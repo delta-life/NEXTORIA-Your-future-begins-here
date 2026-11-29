@@ -479,6 +479,7 @@ let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,p
 let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
 let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUntil=0;
+let skyLoopRide=null;
 let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
 let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now();
@@ -2042,11 +2043,31 @@ function animate(){
   let target=driving?(drivingVehicle||car):player;
   if(driving){
    const vehicle=drivingVehicle||car;
-   const forward=keys.arrowup?1:keys.arrowdown?-0.5:Math.abs(joystick.y)>.12?-joystick.y:0;
-   const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
-   const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
-   vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
-   if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
+   // SKYLOOP ARCADE RIDE: entering the glowing approach starts a scripted,
+   // fantasy anti-gravity loop sequence. This is an in-game animation only.
+   if(!skyLoopRide&&!flying&&Math.abs(vehicle.position.x-82)<4.2&&vehicle.position.z<62&&vehicle.position.z>50){
+    skyLoopRide={vehicle,start:Date.now()};
+    msg("SKYLOOP engaged! Enjoy the arcade ride!");
+   }
+   if(skyLoopRide&&skyLoopRide.vehicle===vehicle){
+    const progress=Math.min(1,(Date.now()-skyLoopRide.start)/5200);
+    const angle=-Math.PI/2+progress*Math.PI*2;
+    const radius=10.8;
+    vehicle.position.set(82+Math.cos(angle)*radius,13+Math.sin(angle)*radius,55);
+    vehicle.rotation.set(Math.PI/2,0,angle);
+    if(progress>=1){
+     vehicle.position.set(82,0,48.5);
+     vehicle.rotation.set(0,0,0);
+     skyLoopRide=null;
+     msg("Skyloop complete! Back on the track.");
+    }
+   }else{
+    const forward=keys.arrowup?1:keys.arrowdown?-0.5:Math.abs(joystick.y)>.12?-joystick.y:0;
+    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
+    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
+    vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
+    if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
+   }
    if(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"||vehicle.userData.vehicleStyle==="helicopter"){
  vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?(vehicle.userData.vehicleStyle==="helicopter"?7:(vehicle.userData.vehicleStyle==="aircraft"?9:5)):0,.045);
  if(vehicle.userData.mainRotor)vehicle.userData.mainRotor.rotation.y+=.48;
