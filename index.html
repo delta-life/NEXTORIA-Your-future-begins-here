@@ -1131,6 +1131,17 @@ function updateNextoriaCitizens(){
   c.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now+c.userData.phase+i*Math.PI)*.48);c.userData.arms.forEach((arm,i)=>arm.rotation.x=Math.sin(now+c.userData.phase+(1-i)*Math.PI)*.34);
  });
 }
+// Living sky: flocks, passing aircraft and clickable clouds.
+window.nextoriaBirdFlocks=[];window.nextoriaSkyAircraft=[];
+function createInteractiveSky(){
+ const dark=new THREE.MeshStandardMaterial({color:0x263544,roughness:.8});
+ for(let f=0;f<7;f++){const flock=new THREE.Group();for(let j=0;j<5;j++){const bird=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),dark);body.scale.set(1,.55,1.7);bird.add(body);const l=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.18),dark),r=l.clone();l.position.x=-.25;r.position.x=.25;bird.add(l,r);bird.userData.wings=[l,r];bird.position.set((j-2)*.75,Math.sin(j*2)*.25,-j*.5);flock.add(bird);}flock.position.set(-120+f*39,48+(f%3)*8,-350+(f%4)*125);flock.userData={speed:.16+(f%3)*.035};scene.add(flock);window.nextoriaBirdFlocks.push(flock);}
+ const plane=(color,scale,speed,z,y)=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color,metalness:.4,roughness:.4}),body=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,5.8*scale,10),m);body.rotation.x=Math.PI/2;g.add(body);const nose=new THREE.Mesh(new THREE.ConeGeometry(.24*scale,1.2*scale,10),m);nose.rotation.x=-Math.PI/2;nose.position.z=-3.2*scale;g.add(nose);const wings=new THREE.Mesh(new THREE.BoxGeometry(7.2*scale,.12*scale,1.15*scale),m);g.add(wings);const tail=new THREE.Mesh(new THREE.BoxGeometry(2.4*scale,.1*scale,.7*scale),m);tail.position.z=2.3*scale;g.add(tail);g.position.set(-230,y,z);g.userData={speed,baseY:y,phase:Math.random()*6.28};scene.add(g);window.nextoriaSkyAircraft.push(g);};
+ plane(0xe8edf2,1.15,.34,-180,76);plane(0xd9a64d,.72,.48,-420,62);plane(0x5f9bc5,.9,.29,80,88);
+ const ray=new THREE.Raycaster(),p=new THREE.Vector2();renderer.domElement.addEventListener("pointerdown",e=>{if(!gameStarted||shopOpen||phoneOpen||e.button!==0)return;const r=renderer.domElement.getBoundingClientRect();p.x=(e.clientX-r.left)/r.width*2-1;p.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(p,camera);if(ray.intersectObjects(window.nextoriaClouds,true).length){openSkyExplorer();e.stopPropagation();}});
+}
+function updateSkyLife(){const t=Date.now()*.001;(window.nextoriaBirdFlocks||[]).forEach((f,i)=>{f.position.x+=f.userData.speed;f.position.z+=Math.sin(t*.7+i)*.035;if(f.position.x>245)f.position.x=-245;f.children.forEach((b,j)=>b.userData.wings.forEach((w,k)=>w.rotation.z=Math.sin(t*9+j*.8+k*Math.PI)*.55*(k? -1:1)));});(window.nextoriaSkyAircraft||[]).forEach(p=>{p.position.x+=p.userData.speed;p.position.y=p.userData.baseY+Math.sin(t*.45+p.userData.phase)*1.4;p.rotation.z=Math.sin(t*.35+p.userData.phase)*.018;if(p.position.x>480)p.position.x=-480;});}
+function openSkyExplorer(){shopOpen=true;currentShop="sky";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="☁️ NEXTORIA SKY EXPLORER";document.getElementById("shopDescription").innerText="Tap a cloud in the sky to explore birds, aircraft and changing weather.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🐦 Birdwatching</strong><div class="detail">Seven flocks of animated birds fly over the city.</div><button onclick="closeShop();setCameraMode('top')">Open sky view</button></div><div class="decor-card"><strong>✈️ Aircraft tracker</strong><div class="detail">${window.nextoriaSkyAircraft.length} aircraft fly overhead.</div><button onclick="closeShop();msg('Look up and follow the aircraft.')">Track aircraft</button></div><div class="decor-card"><strong>🌦️ Weather</strong><button onclick="setWorldWeather('Sunny');openSkyExplorer()">Sunny</button><button onclick="setWorldWeather('Cloudy');openSkyExplorer()">Cloudy</button><button onclick="setWorldWeather('Rainy');openSkyExplorer()">Rainy</button></div><div class="decor-card"><strong>🛫 City travel</strong><button onclick="openAirport()">Open city travel</button></div>`;document.getElementById("message").innerText="";}
 function openCitizensHub(){
  shopOpen=true;currentShop="citizens";document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="🚶 NEXTORIA CITIZENS & ONLINE";document.getElementById("shopDescription").innerText="The cities now have local residents walking around.";
@@ -1144,8 +1155,8 @@ function openCityServices(){
  document.getElementById("message").innerText="";
 }
 function openAirport(){
- shopOpen=true;currentShop="airport";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="✈️ NEXTORIA INTERNATIONAL AIRPORT";document.getElementById("shopDescription").innerText="Welcome to the new Delta City terminal. Choose an in-game destination.";
- document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🛫 Delta City Terminal</strong><div class="detail">Check-in hall, passenger gates, runway and aircraft display.</div><button onclick="visitCityPlace(-130,-230,'Airport Terminal')">Go to terminal</button></div><div class="decor-card"><strong>🌉 Onitsha City</strong><div class="detail">Virtual flight · ₦35,000</div><button onclick="bookCityFlight('Onitsha',130,-270,35000)">Book flight</button></div><div class="decor-card"><strong>🏙️ Delta City</strong><div class="detail">Virtual flight · ₦35,000</div><button onclick="bookCityFlight('Delta City',0,5,35000)">Book flight</button></div><div class="decor-card"><strong>🌴 Port Harcourt</strong><div class="detail">Future destination — an explorable Port Harcourt area is not included in this update.</div><button disabled>Coming soon</button></div><div class="decor-card"><strong>ℹ️ Flight information</strong><div class="detail">These are game-world journeys, not real airline bookings.</div></div>`;
+ shopOpen=true;currentShop="airport";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="✈️ NEXTORIA CITY TRAVEL";document.getElementById("shopDescription").innerText="Choose a city and travel by road or virtual flight.";
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🏙️ Delta City</strong><button onclick="visitCityPlace(0,5,'Delta City')">Travel to Delta City</button></div><div class="decor-card"><strong>🌉 Onitsha City</strong><div class="detail">Drive across the River Niger drawbridge or fly · ₦35,000</div><button onclick="visitCityPlace(130,-270,'Onitsha City')">Travel to Onitsha</button><button onclick="bookCityFlight('Onitsha',130,-270,35000)">✈️ Fly · ₦35,000</button></div><div class="decor-card"><strong>🌴 Port Harcourt City</strong><div class="detail">New explorable waterfront district · ₦45,000 flight</div><button onclick="bookCityFlight('Port Harcourt',350,-270,45000)">✈️ Fly to Port Harcourt</button><button onclick="visitCityPlace(350,-270,'Port Harcourt')">Travel to Port Harcourt</button></div><div class="decor-card"><strong>🛫 International Airport</strong><button onclick="visitCityPlace(-130,-230,'Airport Terminal')">Visit terminal</button></div><div class="detail">All journeys take place inside NEXTORIA. No real tickets are booked.</div>`;
  document.getElementById("message").innerText="";
 }
 function bookCityFlight(name,x,z,fare){
@@ -1184,8 +1195,9 @@ function makeCity(){
   }
   cloud.position.set(-170+(ci*37)%340,43+(ci%5)*5,-430+(ci*61)%850);
   cloud.userData.drift=.012+(ci%4)*.004;
-  scene.add(cloud);window.nextoriaClouds.push(cloud);
+  scene.add(cloud);cloud.userData.isCloud=true;window.nextoriaClouds.push(cloud);
  }
+ createInteractiveSky();
  worldAmbient=new THREE.HemisphereLight(0xdceeff,0x59634d,1.65);
  scene.add(worldAmbient);
  let sun=new THREE.DirectionalLight(0xfff1d6,2.25);
@@ -1285,6 +1297,17 @@ function makeCity(){
  buildShop(155,-365,0x536080,"onitshaCivic","ONITSHA CITY HALL");
  box(130,7,-405,2,14,2,0x203e58);box(130,14.5,-405,34,1.2,2,0xe8bd63);
  box(130,12.5,-405,30,.5,1,0x183a55);
+ // PORT HARCOURT CITY: a third explorable district linked to the Onitsha highway.
+ box(350,-.55,-300,260,1,270,0x399b45);
+ box(260,.02,-330,110,.08,12,0x333333);box(350,.02,-330,250,.08,12,0x333333);
+ box(300,.02,-270,10,.08,135,0x333333);box(400,.02,-270,10,.08,135,0x333333);
+ box(350,.02,-230,220,.08,10,0x333333);box(350,.02,-365,220,.08,10,0x333333);
+ buildShop(300,-275,0x416d8d,"phMall","PORT HARCOURT CITY MALL");
+ buildShop(400,-275,0x8b654c,"phHotel","PORT HARCOURT WATERFRONT HOTEL");
+ buildShop(300,-365,0x536b50,"phMarket","PORT HARCOURT MAIN MARKET");
+ buildShop(400,-365,0x536080,"phCivic","PORT HARCOURT CITY HALL");
+ box(350,7,-405,2,14,2,0x203e58);box(350,14.5,-405,42,1.2,2,0xe8bd63);
+ box(350,12.5,-405,38,.5,1,0x183a55);
  // Waterfall at the far end of the town where the River Niger meets a deep basin.
  box(0,-.15,-518,66,.4,34,0x126c9b);
  box(0,8,-500,38,16,1.2,0x4b625e);
@@ -2537,6 +2560,7 @@ function animate(){
  updateWorldCycle();
  applyWorldLighting();
  updateSkyEffects();
+ updateSkyLife();
  // Keep the cloud layer gently moving and recycle clouds at the skyline edges.
  if(window.nextoriaClouds)window.nextoriaClouds.forEach(cloud=>{
   cloud.position.x+=cloud.userData.drift||.015;
