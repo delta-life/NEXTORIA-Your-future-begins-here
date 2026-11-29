@@ -1128,6 +1128,19 @@ function makeCity(){
   scene.add(pivot);window.nextoriaBridgeLeaves.push({pivot,side});
  }
  makeBridgeLeaf(-1);makeBridgeLeaf(1);
+ function bridgeRamp(x1,y1,x2,y2){
+  const z1=-336.5,z2=-323.5;
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute([
+   x1,y1,z1,x2,y2,z1,x2,y2,z2,
+   x1,y1,z1,x2,y2,z2,x1,y1,z2
+  ],3));
+  geo.computeVertexNormals();
+  const rampMesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x333333,side:THREE.DoubleSide,roughness:.92}));
+  rampMesh.position.y=.035;rampMesh.receiveShadow=true;scene.add(rampMesh);
+ }
+ bridgeRamp(-75,.08,-50,2.7);bridgeRamp(50,2.7,75,.08);
+
  for(const x of [-35,0,35])box(x,.65,-330,2,2.2,2,0x69747b);
  // Feeder roads join the existing city grid directly to both bridge approaches.
  box(-97,.02,-330,44,.08,12,0x333333);box(97,.02,-330,44,.08,12,0x333333);
@@ -2289,14 +2302,14 @@ function animate(){
  updateWorldCycle();
  // Ferry passage automatically raises both hinged bridge leaves.
  if(window.nextoriaFerry){
-  const ferry=window.nextoriaFerry;ferry.position.z+=.42*window.nextoriaFerryDirection;
+  const ferry=window.nextoriaFerry;ferry.position.z+=.18*window.nextoriaFerryDirection;
   if(ferry.position.z>-270)window.nextoriaFerryDirection=-1;
   if(ferry.position.z< -455)window.nextoriaFerryDirection=1;
   window.nextoriaBridgeTarget=(ferry.position.z>-350&&ferry.position.z< -310)?1:0;
  }
  if(window.nextoriaBridgeLeaves&&window.nextoriaBridgeLeaves.length){
-  window.nextoriaBridgeAngle=THREE.MathUtils.lerp(window.nextoriaBridgeAngle||0,window.nextoriaBridgeTarget||0,.018);
-  window.nextoriaBridgeLeaves.forEach(leaf=>{leaf.pivot.rotation.z=(leaf.side<0?-1:1)*window.nextoriaBridgeAngle*1.18;});
+  window.nextoriaBridgeAngle=THREE.MathUtils.lerp(window.nextoriaBridgeAngle||0,window.nextoriaBridgeTarget||0,.045);
+  window.nextoriaBridgeLeaves.forEach(leaf=>{leaf.pivot.rotation.z=(leaf.side<0?1:-1)*window.nextoriaBridgeAngle*1.18;});
  }
 
  if(gameStarted && !phoneOpen){
