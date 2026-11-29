@@ -1121,60 +1121,7 @@ function makeCity(){
  box(58,.03,55,3,.08,40,0x30343a);box(106,.03,55,3,.08,40,0x30343a);
  for(let x=62;x<=102;x+=8){box(x,.09,35,.12,.03,1.4,0xf3e7b1);box(x,.09,75,.12,.03,1.4,0xf3e7b1);}
  for(let z=39;z<=71;z+=8){box(58,.09,z,1.4,.03,.12,0xf3e7b1);box(106,.09,z,1.4,.03,.12,0xf3e7b1);}
- // NEXTORIA STUNT ARENA: a deep, continuous bowl-shaped drift arena.
- const arenaCenterX=82,arenaCenterZ=55,arenaRadius=30.5,arenaDepth=12.5;
- function stuntArenaHeight(x,z){
-  const dx=x-arenaCenterX,dz=z-arenaCenterZ,r=Math.sqrt(dx*dx+dz*dz);
-  if(r>arenaRadius)return 0;
-  return -arenaDepth*(1-Math.pow(r/arenaRadius,1.7));
- }
- const bowlGeometry=new THREE.BufferGeometry();
- const bowlVertices=[],bowlIndices=[],bowlColors=[];
- const radialSteps=72,angularSteps=192;
- for(let ri=0;ri<=radialSteps;ri++){
-  const radius=arenaRadius*ri/radialSteps;
-  for(let ai=0;ai<=angularSteps;ai++){
-   const a=ai/angularSteps*Math.PI*2;
-   const x=arenaCenterX+Math.cos(a)*radius,z=arenaCenterZ+Math.sin(a)*radius;
-   bowlVertices.push(x,stuntArenaHeight(x,z)-.04,z);
-   const shade=ri%8<2?.73:ri%8<4?.9:.8;
-   bowlColors.push(shade,shade,shade);
-  }
- }
- for(let ri=0;ri<radialSteps;ri++)for(let ai=0;ai<angularSteps;ai++){
-  const a=ri*(angularSteps+1)+ai,b=a+angularSteps+1;
-  bowlIndices.push(a,b,a+1,b,b+1,a+1);
- }
- bowlGeometry.setAttribute("position",new THREE.Float32BufferAttribute(bowlVertices,3));
- bowlGeometry.setAttribute("color",new THREE.Float32BufferAttribute(bowlColors,3));
- bowlGeometry.setIndex(bowlIndices);bowlGeometry.computeVertexNormals();
- const bowlFloor=new THREE.Mesh(bowlGeometry,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.88,side:THREE.DoubleSide}));
- bowlFloor.receiveShadow=true;bowlFloor.castShadow=true;scene.add(bowlFloor);
- // Solid concentric paving bands follow the bowl's curved surface.
- function makeBowlBand(innerR,outerR,color){
-  const g=new THREE.BufferGeometry(),v=[],idx=[],seg=160;
-  for(const rr of [innerR,outerR])for(let j=0;j<=seg;j++){
-   const a=j/seg*Math.PI*2,x=arenaCenterX+Math.cos(a)*rr,z=arenaCenterZ+Math.sin(a)*rr;
-   v.push(x,stuntArenaHeight(x,z)+.035,z);
-  }
-  for(let j=0;j<seg;j++)idx.push(j,seg+1+j,j+1,j+1,seg+1+j,seg+2+j);
-  g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.82,side:THREE.DoubleSide}));
-  m.receiveShadow=true;scene.add(m);
- }
- [[7,9.2,0x30343a],[9.2,11.4,0xb97850],[11.4,13.6,0xc5c7c8],[13.6,15.8,0x30343a],[15.8,18,0xb97850],[18,20.2,0xc5c7c8],[20.2,22.4,0x30343a],[22.4,24.6,0xb97850],[24.6,26.8,0xc5c7c8],[26.8,29,0x30343a]].forEach(b=>makeBowlBand(b[0],b[1],b[2]));
- // Deep outer retaining wall and a solid raised rim.
- const retainingWall=new THREE.Mesh(new THREE.CylinderGeometry(31.3,31.3,13.8,192,1,true),new THREE.MeshStandardMaterial({color:0x303943,roughness:.86,side:THREE.DoubleSide}));
- retainingWall.position.set(arenaCenterX,-6.9,arenaCenterZ);retainingWall.receiveShadow=true;scene.add(retainingWall);
- const arenaRim=new THREE.Mesh(new THREE.TorusGeometry(30.8,.65,12,160),new THREE.MeshStandardMaterial({color:0xe0a75b,metalness:.25,roughness:.55}));
- arenaRim.rotation.x=-Math.PI/2;arenaRim.position.set(arenaCenterX,.08,arenaCenterZ);arenaRim.castShadow=true;scene.add(arenaRim);
- // Outer safety barrier around the arcade drift pad.
- for(let i=0;i<72;i++){
-  const a=i*Math.PI*2/72;
-  const tire=new THREE.Mesh(new THREE.TorusGeometry(.72,.24,8,16),new THREE.MeshStandardMaterial({color:0x171b20,roughness:.95}));
-  tire.position.set(arenaCenterX+Math.cos(a)*31.1,.55,arenaCenterZ+Math.sin(a)*31.1);
-  tire.rotation.y=-a;tire.castShadow=true;scene.add(tire);
- }
+ // Driving Park bowl and circular drift pad removed at the player's request.
  // Wide, visibly banked arcade launch ramp leading toward the loop.
  const stuntRamp=new THREE.Mesh(new THREE.BoxGeometry(12,.65,25),new THREE.MeshStandardMaterial({color:0x26394b,metalness:.35,roughness:.48}));
  stuntRamp.position.set(82,.75,84);stuntRamp.rotation.x=-.22;stuntRamp.castShadow=true;scene.add(stuntRamp);
@@ -2154,11 +2101,6 @@ function animate(){
      vehicle.position.y=Math.sin(Math.PI*p)*10;
      if(p>=1){vehicle.position.y=0;stuntJump=null;msg("LANDING! Line up for the SKYLOOP!");}
     }
-   }
-   // Keep vehicles resting on the curved, solid bowl floor.
-   if(!flying&&!stuntJump&&!(skyLoopRide&&skyLoopRide.vehicle===vehicle)){
-    const arenaR=Math.hypot(vehicle.position.x-82,vehicle.position.z-55);
-    if(arenaR<=30.5)vehicle.position.y=stuntArenaHeight(vehicle.position.x,vehicle.position.z);
    }
    if(!stuntJump&&!(skyLoopRide&&skyLoopRide.vehicle===vehicle)&&(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"||vehicle.userData.vehicleStyle==="helicopter")){
  vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?(vehicle.userData.vehicleStyle==="helicopter"?7:(vehicle.userData.vehicleStyle==="aircraft"?9:5)):0,.045);
