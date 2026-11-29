@@ -1509,6 +1509,30 @@ function makeCity(){
  buildShop(-95,-91,0x8c6252,"fireStation","NEXTORIA FIRE & RESCUE");
  buildShop(95,-91,0x8e6b68,"ambulanceDepot","NEXTORIA AMBULANCE DEPOT");
  buildShop(95,-120,0x527b68,"transitDepot","NEXTORIA TRANSIT DEPOT");
+ // NEW RECREATION DISTRICT: pool, funfair, live arena and neighbourhood hangout.
+ buildShop(85,108,0x4b91b8,"pool","NEXTORIA AQUA PARK");
+ buildShop(-85,108,0xb68a55,"amusementPark","NEXTORIA FUNFAIR");
+ buildShop(0,108,0x76518e,"concert","NEXTORIA LIVE ARENA");
+ buildShop(125,108,0x8b765e,"friendsHouse","FRIENDS' HANGOUT HOUSE");
+ buildShop(70,-430,0x4a9cb2,"beach","RIVER NIGER BEACH");
+ // Outdoor pool with tiled deck and lane markings.
+ box(85,.02,78,38,.18,30,0xc6d5dc);box(85,-.06,78,29,.12,20,0x28a9d2);
+ for(let lane=0;lane<4;lane++)box(73+lane*8,.02,78,.12,.025,18,0xeafaff);
+ box(85,.8,65,4,1.5,3,0xf2f5f7);
+ // Ferris wheel and carousel.
+ const funWheel=new THREE.Group();funWheel.position.set(-105,12,78);
+ funWheel.add(new THREE.Mesh(new THREE.TorusGeometry(10,.42,10,48),new THREE.MeshStandardMaterial({color:0xe8bd63,metalness:.35,roughness:.4})));
+ for(let spoke=0;spoke<12;spoke++){const angle=spoke*Math.PI/6;const beam=new THREE.Mesh(new THREE.BoxGeometry(.22,20,.22),new THREE.MeshStandardMaterial({color:0xe8edf2}));beam.rotation.z=angle;funWheel.add(beam);const gondola=new THREE.Mesh(new THREE.BoxGeometry(2,1.6,1.6),new THREE.MeshStandardMaterial({color:[0xd94b4b,0x3288c7,0x45a36b,0xb36bc7][spoke%4]}));gondola.position.set(Math.cos(angle)*10,Math.sin(angle)*10,0);funWheel.add(gondola);}
+ scene.add(funWheel);window.nextoriaFunWheel=funWheel;box(-105,5,78,2,10,2,0x64717c);box(-105,5,78,18,1,3,0x64717c);
+ const carousel=new THREE.Mesh(new THREE.CylinderGeometry(6,6,1,24),new THREE.MeshStandardMaterial({color:0xd94b8d}));carousel.position.set(-75,.7,82);scene.add(carousel);
+ for(let seat=0;seat<8;seat++){const angle=seat*Math.PI/4;const horse=new THREE.Mesh(new THREE.BoxGeometry(.8,1.8,.8),new THREE.MeshStandardMaterial({color:[0xf2c14e,0x52a7d8,0xe56b6f,0x68b77a][seat%4]}));horse.position.set(-75+Math.cos(angle)*4,1.8,82+Math.sin(angle)*4);scene.add(horse);}
+ // Concert stage with coloured lights.
+ box(0,1.2,78,28,2.4,10,0x26384b);box(0,3,83,30,.5,1,0xe8bd63);
+ for(const lx of [-12,-6,0,6,12]){const lamp=new THREE.PointLight(0x70c9ff,1.2,24);lamp.position.set(lx,7,82);scene.add(lamp);}
+ // Riverfront sandy beach with parasols and loungers.
+ box(48,-.22,-430,48,.28,76,0xd8c18a);
+ for(let bi=0;bi<5;bi++){const bx=34+(bi%3)*13,bz=-455+Math.floor(bi/3)*28;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3,8),new THREE.MeshStandardMaterial({color:0x765b43}));pole.position.set(bx,1.5,bz);scene.add(pole);const umbrella=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.1,12),new THREE.MeshStandardMaterial({color:[0xe45b55,0x4c9ac7,0xe8bd63][bi%3]}));umbrella.position.set(bx,3.1,bz);scene.add(umbrella);box(bx+2,.3,bz+4,2,.5,4,0xe8edf2);}
+
  // Delta City international airport terminal and runway.
  buildShop(-130,-230,0x426b88,"airport","NEXTORIA INTERNATIONAL AIRPORT");
  box(-130,.04,-285,150,.12,20,0x30363d);
