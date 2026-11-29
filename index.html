@@ -1912,8 +1912,36 @@ function openShop(type){
  }
  if(type==="sports"){
   document.getElementById("shopTitle").innerText="🏟️ NEXTORIA SPORTS CITY";
-  document.getElementById("shopDescription").innerText="A sports and entertainment complex for friendly virtual activities.";
-  html='<div class="decor-card"><strong>⚽ Football Stadium</strong><div class="detail">Join a friendly kick-about and earn participation points.</div><button onclick="playSports('+"'football'"+')">PLAY FOOTBALL · ₦2,000</button></div><div class="decor-card"><strong>🏀 Basketball Court</strong><div class="detail">Try a quick shooting challenge.</div><button onclick="playSports('+"'basketball'"+')">PLAY BASKETBALL · ₦1,500</button></div><div class="decor-card"><strong>🎮 Entertainment Arena</strong><div class="detail">Enjoy a virtual event at Sports City.</div><button onclick="playSports('+"'arena'"+')">VISIT ARENA · FREE</button></div>';
+  document.getElementById("shopDescription").innerText="Friendly sports, tournaments and league matches.";
+  html='<div class="decor-card"><strong>⚽ NEXTORIA FOOTBALL LEAGUE</strong><div class="detail">Play a quick computer-simulated league match, build your record and earn virtual rewards. Single-player match simulation.</div><button onclick="playLeagueMatch()">🏆 PLAY LEAGUE MATCH · FREE</button><div class="detail">League record: '+leagueWins+' wins · '+leagueDraws+' draws · '+leagueLosses+' losses</div></div><div class="decor-card"><strong>⚽ Football practice</strong><button onclick="playSports(\'football\')">PLAY FOOTBALL · ₦2,000</button></div><div class="decor-card"><strong>🏀 Basketball challenge</strong><button onclick="playSports(\'basketball\')">PLAY BASKETBALL · ₦1,500</button></div><div class="decor-card"><strong>🎮 Entertainment Arena</strong><button onclick="playSports(\'arena\')">VISIT ARENA · FREE</button></div>';
+ }
+ if(type==="pool"){
+  document.getElementById("shopTitle").innerText="🏊 NEXTORIA AQUA PARK";document.getElementById("shopDescription").innerText="Take a refreshing virtual swim and enjoy the pool.";
+  html='<div class="decor-card"><strong>🏊 Swimming session</strong><div class="detail">Pool entry · ₦2,000.</div><button onclick="visitPool()">SWIM NOW · ₦2,000</button></div><div class="decor-card"><strong>🛟 Poolside chill</strong><button onclick="freeRecreation(\'Poolside chill\')">RELAX · FREE</button></div>';
+ }
+ if(type==="beach"){
+  document.getElementById("shopTitle").innerText="🏖️ RIVER NIGER BEACH";document.getElementById("shopDescription").innerText="Enjoy the sandy riverfront, parasols and waterfront views.";
+  html='<div class="decor-card"><strong>🏖️ Beach day</strong><button onclick="visitBeach()">VISIT BEACH · FREE</button></div><div class="decor-card"><strong>🛶 Riverfront boat tour</strong><button onclick="bookRiverTour()">BOOK TOUR · ₦3,500</button></div>';
+ }
+ if(type==="amusementPark"){
+  document.getElementById("shopTitle").innerText="🎡 NEXTORIA FUNFAIR";document.getElementById("shopDescription").innerText="Rides, games and family-friendly fun.";
+  html='<div class="decor-card"><strong>🎡 Ferris wheel</strong><button onclick="rideFunfair(\'Ferris wheel\')">RIDE · ₦3,000</button></div><div class="decor-card"><strong>🎠 Carousel</strong><button onclick="rideFunfair(\'Carousel\')">RIDE · ₦2,000</button></div><div class="decor-card"><strong>🎯 Carnival games</strong><button onclick="rideFunfair(\'Carnival games\')">PLAY · ₦1,500</button></div>';
+ }
+ if(type==="concert"){
+  document.getElementById("shopTitle").innerText="🎤 NEXTORIA LIVE ARENA";document.getElementById("shopDescription").innerText="Attend virtual music nights, festivals and city celebrations.";
+  html='<div class="decor-card"><strong>🎶 NEXTORIA LIVE NIGHT</strong><div class="detail">Entry · ₦5,000.</div><button onclick="attendConcert()">GET TICKET · ₦5,000</button></div><div class="decor-card"><strong>🎉 City festival</strong><button onclick="attendCityFestival()">ATTEND FESTIVAL · ₦3,500</button></div>';
+ }
+ if(type==="friendsHouse"){
+  document.getElementById("shopTitle").innerText="🧑‍🤝‍🧑 FRIENDS' HANGOUT HOUSE";document.getElementById("shopDescription").innerText="Meet local computer-controlled neighbours. These are not live players.";
+  html='<div class="decor-card"><strong>🏡 Neighbourhood hangout</strong><div class="detail">Visit Amara, Tunde and Zara for a friendly local hangout.</div><button onclick="hangoutWithFriend(\'Amara\')">MEET AMARA · FREE</button><button onclick="hangoutWithFriend(\'Tunde\')">MEET TUNDE · FREE</button><button onclick="hangoutWithFriend(\'Zara\')">MEET ZARA · FREE</button></div>';
+ }
+ if(type==="restaurant"){
+  document.getElementById("shopTitle").innerText="🍽️ NEXTORIA FAMILY RESTAURANT";document.getElementById("shopDescription").innerText="Order a meal. Purchases use virtual Naira and go into your inventory.";
+  html=restaurantMenu.map((p,i)=>'<div class="decor-card"><strong>'+p[0]+'</strong><div class="price">₦'+p[1].toLocaleString("en-NG")+'</div><button onclick="buyRestaurantMeal('+i+')">ORDER MEAL</button></div>').join("");
+ }
+ if(type==="cinema"){
+  document.getElementById("shopTitle").innerText="🎬 NEXTORIA CINEMA";document.getElementById("shopDescription").innerText="Choose a movie session and enjoy a virtual cinema visit.";
+  html='<div class="decor-card"><strong>🎟️ Movie tickets</strong><div class="detail">Standard ticket · ₦3,500</div><button onclick="watchMovie(\'Adventure Premiere\')">WATCH ADVENTURE PREMIERE</button><button onclick="watchMovie(\'Comedy Night\')">WATCH COMEDY NIGHT</button><button onclick="watchMovie(\'Animation Special\')">WATCH ANIMATION SPECIAL</button></div><div class="decor-card"><strong>🍿 Cinema snacks</strong><button onclick="buyCinemaSnack()">BUY POPCORN · ₦1,500</button></div>';
  }
  if(type==="hospital"){
   document.getElementById("shopTitle").innerText="🏥 NEXTORIA HOSPITAL & HEALTH CENTRE";
