@@ -1122,7 +1122,7 @@ function makeCitizen(index){
  const route=routes[index%routes.length],p=route[index%route.length];g.userData={legs,arms,route,routeIndex:index%route.length,speed:.025+(index%4)*.008,phase:index*.7};
  g.position.set(p[0]+(index%3-1)*1.5,0,p[1]+(index%2?1:-1)*1.5);scene.add(g);window.nextoriaCitizens.push(g);
 }
-function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<36;i++)makeCitizen(i);}
+function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<84;i++)makeCitizen(i);}
 function updateNextoriaCitizens(){
  if(!window.nextoriaCitizens)return;const now=Date.now()*.006;
  window.nextoriaCitizens.forEach(c=>{const route=c.userData.route;let idx=c.userData.routeIndex,target=route[idx],dx=target[0]-c.position.x,dz=target[1]-c.position.z,len=Math.hypot(dx,dz);
@@ -1145,7 +1145,7 @@ function openSkyExplorer(){shopOpen=true;currentShop="sky";document.getElementBy
 function openCitizensHub(){
  shopOpen=true;currentShop="citizens";document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="🚶 NEXTORIA CITIZENS & ONLINE";document.getElementById("shopDescription").innerText="The cities now have local residents walking around.";
- document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 24 city residents</strong><div class="detail">36 residents with faces, arms, hands, legs and walking animations move around Delta and Onitsha. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 84 city residents</strong><div class="detail">84 residents with faces, arms, hands, legs and walking animations move around the city districts. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
  document.getElementById("message").innerText="";
 }
 function visitCityPlace(x,z,name){if(insideInterior)exitInterior();driving=false;drivingVehicle=null;player.visible=true;player.position.set(x,0,z+9);closeShop();msg("You arrived at "+name+".");}
@@ -1159,9 +1159,45 @@ function openAirport(){
  document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🏙️ Delta City</strong><button onclick="visitCityPlace(0,5,'Delta City')">Travel to Delta City</button></div><div class="decor-card"><strong>🌉 Onitsha City</strong><div class="detail">Drive across the River Niger drawbridge or fly · ₦35,000</div><button onclick="visitCityPlace(130,-270,'Onitsha City')">Travel to Onitsha</button><button onclick="bookCityFlight('Onitsha',130,-270,35000)">✈️ Fly · ₦35,000</button></div><div class="decor-card"><strong>🌴 Port Harcourt City</strong><div class="detail">New explorable waterfront district · ₦45,000 flight</div><button onclick="bookCityFlight('Port Harcourt',350,-270,45000)">✈️ Fly to Port Harcourt</button><button onclick="visitCityPlace(350,-270,'Port Harcourt')">Travel to Port Harcourt</button></div><div class="decor-card"><strong>🛫 International Airport</strong><button onclick="visitCityPlace(-130,-230,'Airport Terminal')">Visit terminal</button></div><div class="detail">All journeys take place inside NEXTORIA. No real tickets are booked.</div>`;
  document.getElementById("message").innerText="";
 }
-function bookCityFlight(name,x,z,fare){
+function createPassengerJet(){
+ const jet=new THREE.Group(),white=new THREE.MeshStandardMaterial({color:0xf4f6f8,metalness:.28,roughness:.34}),blue=new THREE.MeshStandardMaterial({color:0x164b78,metalness:.35,roughness:.32}),glass=new THREE.MeshStandardMaterial({color:0x102a42,metalness:.55,roughness:.2}),engineMat=new THREE.MeshStandardMaterial({color:0x687887,metalness:.7,roughness:.28});
+ const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(.82,.92,18,18),white);fuselage.rotation.x=Math.PI/2;jet.add(fuselage);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.84,16,12),white);nose.scale.set(1,.9,.95);nose.position.z=-9;jet.add(nose);
+ const tailCone=new THREE.Mesh(new THREE.ConeGeometry(.88,3,16),white);tailCone.rotation.x=Math.PI/2;tailCone.position.z=10;jet.add(tailCone);
+ const wings=new THREE.Mesh(new THREE.BoxGeometry(31,.32,4.6),white);wings.position.set(0,-.05,.2);jet.add(wings);
+ const tailWing=new THREE.Mesh(new THREE.BoxGeometry(11,.25,2.2),white);tailWing.position.set(0,.3,7.5);jet.add(tailWing);
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.35,4.5,3.2),blue);fin.position.set(0,2.1,8.1);jet.add(fin);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,15),blue);stripe.position.set(.84,-.12,.2);jet.add(stripe);
+ for(const side of [-1,1]){
+  const engine=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,3.5,16),engineMat);engine.rotation.x=Math.PI/2;engine.position.set(side*7,-1.05,.2);jet.add(engine);
+  const intake=new THREE.Mesh(new THREE.CircleGeometry(.53,16),glass);intake.position.set(side*7,-1.05,-1.58);jet.add(intake);
+  for(let w=0;w<12;w++){const win=new THREE.Mesh(new THREE.SphereGeometry(.105,8,6),glass);win.position.set(side*.79,.28,-6.7+w*1.12);jet.add(win);}
+  const gear=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.9,8),engineMat);gear.position.set(side*2,-1.25,1.7);jet.add(gear);
+ }
+ jet.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ return jet;
+}
+window.nextoriaPassengerFlight=null;
+function startCityFlight(name,x,z,fare){
  if(money<fare)return msg("You need ₦"+fare.toLocaleString("en-NG")+" for this flight.");
- money-=fare;updateMoney();if(insideInterior)exitInterior();driving=false;drivingVehicle=null;flying=false;player.visible=true;player.position.set(x,0,z);closeShop();msg("✈️ Your virtual flight to "+name+" has arrived.");
+ if(window.nextoriaPassengerFlight)return msg("A flight is already in progress.");
+ money-=fare;updateMoney();if(insideInterior)exitInterior();driving=false;drivingVehicle=null;flying=false;closeShop();
+ const jet=createPassengerJet();jet.position.set(-175,34,-230);jet.rotation.y=-Math.PI/2;scene.add(jet);
+ window.nextoriaPassengerFlight={jet,name,x,z,start:Date.now(),duration:6500};
+ player.visible=false;msg("✈️ Boarding NEXTORIA Airways. Watch the passenger aircraft take off!");
+}
+function bookCityFlight(name,x,z,fare){startCityFlight(name,x,z,fare);}
+function updatePassengerFlight(){
+ const flight=window.nextoriaPassengerFlight;if(!flight||!camera)return;
+ const p=Math.min(1,(Date.now()-flight.start)/flight.duration),ease=p*p*(3-2*p);
+ flight.jet.position.set(-175+(flight.x+175)*ease,34+Math.sin(p*Math.PI)*7,-230+(flight.z+230)*ease);
+ camera.position.lerp(flight.jet.position.clone().add(new THREE.Vector3(-19,8,0)),.12);
+ camera.lookAt(flight.jet.position.x,flight.jet.position.y,flight.jet.position.z);
+ if(p>=1){
+  scene.remove(flight.jet);player.position.set(flight.x,0,flight.z+9);player.visible=true;
+  window.nextoriaPassengerFlight=null;cameraMode="chase";camera.position.set(player.position.x,7,player.position.z+12);camera.lookAt(player.position);
+  msg("✈️ Your passenger flight has landed in "+flight.name+". Welcome!");
+ }
 }
 
 function makeCity(){
@@ -1609,6 +1645,38 @@ function upgradeCityGraphics(){
  }
 
  const detailMat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ // Expanded NEXTORIA downtown: connected streets, junctions and a taller skyline.
+ const asphalt=detailMat(0x343c45,.96),lane=detailMat(0xf3e5b5),concrete=detailMat(0x9da8b1),windowLit=detailMat(0x8fc9e8,.28,.25),glassMats=[0x39708f,0x24506c,0x4d7185,0x263f59].map(c=>detailMat(c,.24,.42));
+ function road(x,z,w,d,horizontal=true){
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),asphalt);slab.position.set(x,.025,z);slab.receiveShadow=true;scene.add(slab);
+  if(horizontal){for(let a=-w/2+5;a<w/2-3;a+=12){const mark=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.14),lane);mark.position.set(x+a,.095,z);scene.add(mark);}}
+  else{for(let a=-d/2+5;a<d/2-3;a+=12){const mark=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,5),lane);mark.position.set(x,.095,z+a);scene.add(mark);}}
+ }
+ [-42,42,78].forEach(z=>road(0,z,230,8,true));
+ [-92,-48,48,92].forEach(x=>road(x,18,8,150,false));
+ // Raised pedestrian crossings at the main downtown junctions.
+ for(const x of [-92,-48,48,92])for(const z of [-42,42,78])for(let k=-3;k<=3;k++){
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.75,.035,5.5),concrete);stripe.position.set(x+k*1.05,.11,z);scene.add(stripe);
+ }
+ function tower(x,z,w,d,h,index){
+  const base=new THREE.Mesh(new THREE.BoxGeometry(w+2,.8,d+2),concrete);base.position.set(x,.4,z);base.castShadow=true;scene.add(base);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),glassMats[index%glassMats.length]);body.position.set(x,h/2+.8,z);body.castShadow=true;body.receiveShadow=true;scene.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.55,d+1),detailMat(index%2?0xd6b56d:0x34485c,.4,.5));roof.position.set(x,h+.95,z);scene.add(roof);
+  // Repeated illuminated window bands make the high-rises readable from street level.
+  for(let y=3;y<h-1;y+=3.4)for(let side=-1;side<=1;side+=2){
+   const strip=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.72,.045),windowLit);strip.position.set(x,y,z+side*(d/2+.025));scene.add(strip);
+   const sideStrip=new THREE.Mesh(new THREE.BoxGeometry(.045,.72,d*.76),windowLit);sideStrip.position.set(x+side*(w/2+.025),y,z);scene.add(sideStrip);
+  }
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.85,.12),detailMat(index%2?0xf0c875:0x5ab4df,.3,.3));sign.position.set(x,h*.55+.8,z-d/2-.09);scene.add(sign);
+ }
+ const towers=[[-75,-57,15,15,39],[-25,-57,18,16,55],[25,-57,17,15,32],[75,-57,16,16,46],[-75,58,18,17,48],[-25,58,16,16,34],[25,58,19,17,58],[75,58,16,16,41],[-115,5,14,14,27],[115,5,14,14,31],[-115,91,17,16,37],[115,91,17,16,43]];
+ towers.forEach((t,i)=>tower(t[0],t[1],t[2],t[3],t[4],i));
+ // Small roadside trees and bus-stop shelters bring activity to the expanded blocks.
+ for(const x of [-110,-65,-15,15,65,110])for(const z of [-28,28,64,88]){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,2,8),detailMat(0x765033));trunk.position.set(x,1,z);scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15,10,8),detailMat(0x287a48));crown.position.set(x,2.5,z);scene.add(crown);
+ }
+
  // Dashed centre markings make the main avenue read as a real road.
  for(let x=-92;x<=92;x+=12){
   const dash=new THREE.Mesh(new THREE.BoxGeometry(6,.035,.16),detailMat(0xf5e7b5));
@@ -2561,6 +2629,7 @@ function animate(){
  applyWorldLighting();
  updateSkyEffects();
  updateSkyLife();
+ updatePassengerFlight();
  // Keep the cloud layer gently moving and recycle clouds at the skyline edges.
  if(window.nextoriaClouds)window.nextoriaClouds.forEach(cloud=>{
   cloud.position.x+=cloud.userData.drift||.015;
