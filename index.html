@@ -345,6 +345,17 @@ body{
   .welcome-page{border-radius:20px}
 }
 
+/* Keep the generation labels aligned with the wheel pointer. */
+.generation-wheel span,
+.generation-wheel span+span{
+ position:absolute;
+ left:0;
+ width:100%;
+ text-align:center;
+ transform:none;
+}
+.generation-wheel span:first-child{top:25%;transform:translateY(-50%)}
+.generation-wheel span:nth-child(2){top:75%;transform:translateY(-50%)}
 </style>
 </head>
 <body>
@@ -887,7 +898,7 @@ function spinGeneration(){
  button.disabled=true;button.textContent="THE WHEEL IS SPINNING...";enter.style.display="none";result.textContent="Fate is choosing your beginning...";
  const isGenZ=Math.random()<.5;
  selectedGeneration=isGenZ?"Gen Z":"Gen X";
- const extra=360*5+(isGenZ?225:45);
+ const extra=360*5+(isGenZ?0:180);
  wheel.style.transform=`rotate(${extra}deg)`;
  setTimeout(()=>{
   const funds=isGenZ?100000000:50000000;
