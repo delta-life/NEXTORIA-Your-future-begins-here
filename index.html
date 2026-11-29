@@ -1118,6 +1118,20 @@ function makeCity(){
  box(58,.03,55,3,.08,40,0x30343a);box(106,.03,55,3,.08,40,0x30343a);
  for(let x=62;x<=102;x+=8){box(x,.09,35,.12,.03,1.4,0xf3e7b1);box(x,.09,75,.12,.03,1.4,0xf3e7b1);}
  for(let z=39;z<=71;z+=8){box(58,.09,z,1.4,.03,.12,0xf3e7b1);box(106,.09,z,1.4,.03,.12,0xf3e7b1);}
+ // NEXTORIA SKYLOOP: a fantasy anti-gravity attraction.
+ const loopBase=new THREE.MeshStandardMaterial({color:0x202c3b,metalness:.72,roughness:.3});
+ const loopGlow=new THREE.MeshStandardMaterial({color:0x36d9ff,emissive:0x087da5,emissiveIntensity:1.25,metalness:.42,roughness:.24});
+ const loopGold=new THREE.MeshStandardMaterial({color:0xe8bd63,metalness:.7,roughness:.28});
+ const skyLoop=new THREE.Group();skyLoop.position.set(82,0,55);scene.add(skyLoop);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(12,1.05,16,96),loopBase);ring.position.y=13;ring.castShadow=true;ring.receiveShadow=true;skyLoop.add(ring);
+ const innerRing=new THREE.Mesh(new THREE.TorusGeometry(10.85,.16,10,96),loopGlow);innerRing.position.y=13;skyLoop.add(innerRing);
+ const outerRing=new THREE.Mesh(new THREE.TorusGeometry(13.1,.18,10,96),loopGold);outerRing.position.y=13;skyLoop.add(outerRing);
+ for(const x of [-8,8]){const support=new THREE.Mesh(new THREE.CylinderGeometry(.42,.7,13,12),loopBase);support.position.set(x,6.5,0);support.castShadow=true;skyLoop.add(support);}
+ const loopSign=new THREE.Mesh(new THREE.BoxGeometry(14,2.1,.35),loopBase);loopSign.position.set(0,27,0);skyLoop.add(loopSign);
+ const signGlow=new THREE.Mesh(new THREE.BoxGeometry(10,.16,.12),loopGlow);signGlow.position.set(0,27,-.2);skyLoop.add(signGlow);
+ const approach=new THREE.Mesh(new THREE.BoxGeometry(8,.25,28),loopBase);approach.position.set(0,.12,19);skyLoop.add(approach);
+ const approachGlow=new THREE.Mesh(new THREE.BoxGeometry(.18,.08,25),loopGlow);approachGlow.position.set(0,.3,19);skyLoop.add(approachGlow);
+
 
  // Three shops on the same street
  buildShop(-30,-12,0xe8e8e8,"supermarket","DELTA SUPERMARKET");
@@ -1335,6 +1349,8 @@ function openShop(type){
   motorcycleCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🏍️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><button onclick="buyMotorcycle(${i})">Buy motorcycle</button></div>`;});
   html+='<h3>✈️ AIRCRAFT & PRIVATE JETS</h3><div class="detail">Buy an aircraft, then choose it from YOUR GARAGE and use the FLY / LAND control.</div>';
   aircraftCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>✈️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><div class="detail">AIRCRAFT · NTRUDER AERO</div><button onclick="buyAircraft(${i})">Buy aircraft</button></div>`;});
+  html+='<h3>🚁 HELICOPTERS / CHOPPAS</h3><div class="detail">Buy a chopper, choose it from YOUR GARAGE, then use FLY / LAND.</div>';
+  helicopterCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🚁 ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><div class="detail">HELICOPTER · NTRUDER AERO</div><button onclick="buyHelicopter(${i})">Buy chopper</button></div>`;});
   if(carsOwned.length){html+=`<div class="decor-card"><strong>YOUR GARAGE</strong><div class="detail">Your purchased vehicles are parked near the starting area.</div>${carsOwned.map((c,i)=>`<div class="detail">${c.name} <button onclick="driveOwnedCar(${i})">DRIVE</button></div>`).join("")}</div>`;}
   html+=`<button onclick="sellCar()">Sell a purchased car</button>`;
  }
@@ -1434,6 +1450,45 @@ function buyAircraft(i){
  updateMoney();msg(p[0]+" purchased! It is parked by the starting area. Open YOUR GARAGE and choose FLY.");
  openShop("autos");
 }
+
+function makeHelicopter(color=0x26384d,scale=1){
+ const heli=new THREE.Group();heli.userData.vehicleStyle="helicopter";
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.32});
+ const glass=new THREE.MeshStandardMaterial({color:0x173e59,metalness:.62,roughness:.18});
+ const metal=new THREE.MeshStandardMaterial({color:0xb8c4ce,metalness:.82,roughness:.25});
+ function part(geometry,material,x,y,z,rx=0,ry=0,rz=0){
+  const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;heli.add(m);return m;
+ }
+ const cabin=part(new THREE.SphereGeometry(1,20,14),paint,0,1.45,0);cabin.scale.set(1.05,.72,1.55);
+ const cockpit=part(new THREE.SphereGeometry(.78,18,12),glass,0,1.62,-.62);cockpit.scale.set(.88,.68,.72);
+ part(new THREE.CylinderGeometry(.13,.2,3.2,12),paint,0,1.62,2.05,Math.PI/2);
+ part(new THREE.SphereGeometry(.25,12,10),paint,0,1.62,3.55);
+ part(new THREE.BoxGeometry(.14,1.1,.62),paint,0,2.05,3.25);
+ for(const side of [-1,1]){
+  part(new THREE.CylinderGeometry(.055,.055,2.65,8),metal,side*.72,.38,.05,0,0,Math.PI/2);
+  part(new THREE.CylinderGeometry(.055,.055,1.05,8),metal,side*.72,.68,-.25,0,0,Math.PI/2);
+  part(new THREE.BoxGeometry(.12,.08,.7),metal,side*.72,.68,-.25);
+ }
+ const rotor=new THREE.Group();rotor.position.set(0,2.28,.05);heli.add(rotor);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.2,.18,12),metal);rotor.add(hub);
+ for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,5.1),paint);blade.position.z=2.55;blade.rotation.y=i*Math.PI/2;blade.castShadow=true;rotor.add(blade);}
+ heli.userData.mainRotor=rotor;
+ const tailRotor=new THREE.Group();tailRotor.position.set(.25,1.7,3.58);heli.add(tailRotor);
+ for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.12),metal);blade.rotation.z=i*Math.PI/2;blade.castShadow=true;tailRotor.add(blade);}
+ heli.userData.tailRotor=tailRotor;
+ heli.scale.setScalar(scale);return heli;
+}
+const helicopterCatalog=[["NTRUDER City Chopper",18500000,0x26384d,1],["NEXTORIA Rescue Helicopter",26500000,0xe6a52c,1],["NTRUDER Executive VIP Chopper",42000000,0x172c42,1.08],["NEXTORIA Sky Transport",55000000,0x477b91,1.18]];
+function buyHelicopter(i){
+ const p=helicopterCatalog[i];if(!p)return;
+ if(money<p[1])return msg("Not enough Naira to buy this chopper.");
+ money-=p[1];const heli=makeHelicopter(p[2],p[3]);
+ const slot=carsOwned.length;heli.position.set(12+(slot%3)*9,0,32+Math.floor(slot/3)*9);
+ scene.add(heli);carsOwned.push({object:heli,name:p[0],price:p[1]});
+ updateMoney();msg(p[0]+" purchased! Open YOUR GARAGE and choose DRIVE, then use FLY / LAND.");
+ openShop("autos");
+}
+
 function driveOwnedCar(index){
  const entry=carsOwned[index];if(!entry)return msg("That car is not in your garage.");
  drivingVehicle=entry.object;driving=true;flying=false;player.visible=false;updateFlightButton();closeShop();
@@ -1967,15 +2022,15 @@ function bindTouchControls(){
 }
 function updateFlightButton(){
  const b=document.getElementById("flightButton");if(!b)return;
- const canFly=!!(driving&&drivingVehicle&&["roadster","aircraft"].includes(drivingVehicle.userData.vehicleStyle));
+ const canFly=!!(driving&&drivingVehicle&&["roadster","aircraft","helicopter"].includes(drivingVehicle.userData.vehicleStyle));
  b.style.display=canFly?"flex":"none";
  b.innerHTML=flying?"🛬<small>LAND</small>":"✈️<small>FLY</small>";
 }
 function toggleRoadsterFlight(){
- if(!driving||!drivingVehicle||!["roadster","aircraft"].includes(drivingVehicle.userData.vehicleStyle)){msg("Choose the Tesla Roadster or an aircraft to use flight mode.");return;}
+ if(!driving||!drivingVehicle||!["roadster","aircraft","helicopter"].includes(drivingVehicle.userData.vehicleStyle)){msg("Choose the Tesla Roadster or an aircraft to use flight mode.");return;}
  flying=!flying;updateFlightButton();
  if(!flying&&drivingVehicle.userData.vehicleStyle==="roadster")landingSmokeUntil=Date.now()+2800;
- msg(flying?(drivingVehicle.userData.vehicleStyle==="aircraft"?"Aircraft take-off mode activated!":"Tesla Roadster flight mode activated!"):"Landing sequence started.");
+ msg(flying?(drivingVehicle.userData.vehicleStyle==="helicopter"?"Helicopter take-off mode activated!":(drivingVehicle.userData.vehicleStyle==="aircraft"?"Aircraft take-off mode activated!":"Tesla Roadster flight mode activated!")):"Landing sequence started.");
 }
 bindTouchControls();
 
@@ -1992,8 +2047,10 @@ function animate(){
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
    if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
-   if(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"){
- vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?(vehicle.userData.vehicleStyle==="aircraft"?9:5):0,.045);
+   if(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"||vehicle.userData.vehicleStyle==="helicopter"){
+ vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?(vehicle.userData.vehicleStyle==="helicopter"?7:(vehicle.userData.vehicleStyle==="aircraft"?9:5)):0,.045);
+ if(vehicle.userData.mainRotor)vehicle.userData.mainRotor.rotation.y+=.48;
+ if(vehicle.userData.tailRotor)vehicle.userData.tailRotor.rotation.x+=.62;
  const smokeActive=vehicle.userData.vehicleStyle==="roadster"&&Date.now()<landingSmokeUntil;
  (vehicle.userData.landingSmoke||[]).forEach((p,i)=>{
   p.visible=smokeActive;
