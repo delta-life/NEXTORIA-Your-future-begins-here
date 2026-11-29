@@ -410,7 +410,7 @@ body{
    <div class="welcome-kicker">STAGE 03 · YOUR BEGINNING</div>
    <h1>Every Nextorian is born into something.</h1>
    <p class="welcome-copy">Spin the wheel and discover the generation your character starts in.</p>
-   <div class="generation-legend"><div><b>GEN Z</b><strong>₦100,000,000</strong><small>FREE starter funds</small></div><div><b>GEN X</b><strong>₦50,000,000</strong><small>NEXTCREDIT starter loan</small></div></div>
+   <div class="generation-legend"><div><b>GEN Z</b><strong>₦100,000,000</strong><small>FREE starter funds</small></div><div><b>GEN X</b><strong>₦50,000,000</strong><small>OPay starter loan</small></div></div>
    <div class="wheel-pointer">▼</div><div class="wheel-wrap"><div class="generation-wheel" id="generationWheel"><span>GEN Z</span><span>GEN X</span></div><div class="wheel-center">N</div></div>
    <button class="gold-action spin-action" id="spinButton" type="button" onclick="spinGeneration()">SPIN THE WHEEL ✦</button>
    <p class="generation-result" id="generationResult" aria-live="polite">Your NEXTORIA story is waiting...</p>
@@ -445,7 +445,7 @@ body{
   <div class="phone-grid">
    <button onclick="phoneApp('wallet')"><span>₦</span>Wallet</button>
    <button onclick="phoneApp('send')"><span>↗️</span>Send Money</button>
-   <button onclick="phoneApp('credit')"><span>🏦</span>NEXTCREDIT</button>
+   <button onclick="phoneApp('credit')"><span>🏦</span>OPay</button>
    <button onclick="phoneApp('inventory')"><span>🎒</span>Inventory</button>
    <button onclick="phoneApp('jobs')"><span>💼</span>Jobs</button>
    <button onclick="phoneApp('decor')"><span>🛋️</span>Decor Mode</button>
@@ -594,11 +594,11 @@ function phoneApp(app){
   document.getElementById("shopTitle").innerText="₦ YOUR WALLET";
   document.getElementById("shopDescription").innerText="Your current NEXTORIA balance.";
   document.getElementById("shopItems").innerHTML=
-   `<div class="decor-card"><strong>Available balance</strong><div class="price">₦${money.toLocaleString("en-NG")}</div><div class="detail">NEXTCREDIT loan balance: ₦${loanBalance.toLocaleString("en-NG")}</div></div><button class="gold-action" style="margin:8px 0;width:100%" onclick="openSendMoney()">↗️ Send Money</button><button class="quiet-action" style="width:100%" onclick="phoneApp('credit')">🏦 Open NEXTCREDIT</button><div class="decor-card"><strong>Recent transfers</strong>${virtualTransfers.length?virtualTransfers.slice(-5).reverse().map(t=>`<div class="detail">Sent ₦${t.amount.toLocaleString("en-NG")} to ${escapeTransferName(t.name)}</div>`).join(""):`<div class="detail">No transfers yet.</div>`}</div>`;
+   `<div class="decor-card"><strong>Available balance</strong><div class="price">₦${money.toLocaleString("en-NG")}</div><div class="detail">OPay loan balance: ₦${loanBalance.toLocaleString("en-NG")}</div></div><button class="gold-action" style="margin:8px 0;width:100%" onclick="openSendMoney()">↗️ Send Money</button><button class="quiet-action" style="width:100%" onclick="phoneApp('credit')">🏦 Open OPay</button><div class="decor-card"><strong>Recent transfers</strong>${virtualTransfers.length?virtualTransfers.slice(-5).reverse().map(t=>`<div class="detail">Sent ₦${t.amount.toLocaleString("en-NG")} to ${escapeTransferName(t.name)}</div>`).join(""):`<div class="detail">No transfers yet.</div>`}</div>`;
   document.getElementById("message").innerText="";
  }else if(app==="messages")openNextoriaMessages();
  else if(app==="send")openSendMoney();
- else if(app==="credit")openNextCredit();
+ else if(app==="credit")openOPay();
  else if(app==="inventory")showInventory();
  else if(app==="jobs")openJobs();
  else if(app==="decor")openDecorMode();
@@ -664,14 +664,23 @@ function sendVirtualMoney(){
  openSendMoney();
  document.getElementById("message").innerText=`Successfully sent ₦${amount.toLocaleString("en-NG")} to ${recipient} in NEXTORIA.`;
 }
-function openNextCredit(){
+function openOPay(){
  shopOpen=true;currentShop="credit";
  document.getElementById("shop").style.display="block";
- document.getElementById("shopTitle").innerText="🏦 NEXTCREDIT";
+ document.getElementById("shopTitle").innerText="🏦 OPay";
  document.getElementById("shopDescription").innerText="A fictional in-game finance app. No real money or real loan is involved.";
  const details=selectedGeneration==="Gen X"?`<div class="decor-card"><strong>Gen X starter loan</strong><div class="price">₦50,000,000</div><div class="detail">Virtual loan issued when your character entered NEXTORIA.</div><div class="detail">Outstanding game loan: ₦${loanBalance.toLocaleString("en-NG")}</div></div>`:`<div class="decor-card"><strong>Gen Z starter gift</strong><div class="price">₦100,000,000</div><div class="detail">Your starter funds are a free gift. No loan repayment is due.</div></div>`;
- document.getElementById("shopItems").innerHTML=details+`<div class="decor-card"><strong>Account type</strong><div class="detail">NEXTORIA virtual account · Not connected to any bank or payment network.</div></div>`;
+ document.getElementById("shopItems").innerHTML=details+`
+ <div class="decor-card"><strong>🟢 OPay loan repayment</strong><div class="detail">OPay is shown here as a fictional in-game loan partner. This does not connect to the real OPay app or move real money.</div><div class="price">Outstanding loan: ₦${loanBalance.toLocaleString("en-NG")}</div>
+ ${loanBalance>0?`<button onclick="repayOPay(100000)">Repay ₦100,000</button><button onclick="repayOPay(500000)">Repay ₦500,000</button><button onclick="repayOPay(1000000)">Repay ₦1,000,000</button><button onclick="repayOPay(loanBalance)">Repay full balance</button>`:'<div class="detail">Your OPay game loan is fully repaid. Great work!</div>'}</div>
+ <div class="decor-card"><strong>Account type</strong><div class="detail">NEXTORIA virtual account · Not connected to any bank or payment network.</div></div>`;
  document.getElementById("message").innerText="";
+}
+function repayOPay(amount){
+ const payment=Math.min(Math.max(0,Number(amount)||0),loanBalance,money);
+ if(payment<=0)return msg(money<=0?"You need more Naira before making a repayment.":"There is no outstanding OPay game loan.");
+ money-=payment;loanBalance-=payment;updateMoney();openNextCredit();
+ msg("OPay repayment successful: ₦"+payment.toLocaleString("en-NG")+". Remaining loan: ₦"+loanBalance.toLocaleString("en-NG")+".");
 }
 
 const NEXTORIA_SUPABASE_URL="https://qwwelkkoazankwtuanzk.supabase.co";
@@ -902,7 +911,7 @@ function spinGeneration(){
  wheel.style.transform=`rotate(${extra}deg)`;
  setTimeout(()=>{
   const funds=isGenZ?100000000:50000000;
-  result.innerHTML=isGenZ?`You were born into <strong>Gen Z</strong>!<br>Free starter funds: <strong>₦${funds.toLocaleString("en-NG")}</strong>`:`You were born into <strong>Gen X</strong>!<br>NEXTCREDIT starter loan: <strong>₦${funds.toLocaleString("en-NG")}</strong>`;
+  result.innerHTML=isGenZ?`You were born into <strong>Gen Z</strong>!<br>Free starter funds: <strong>₦${funds.toLocaleString("en-NG")}</strong>`:`You were born into <strong>Gen X</strong>!<br>OPay starter loan: <strong>₦${funds.toLocaleString("en-NG")}</strong>`;
   button.style.display="none";
   enter.style.display="flex";
  },2900);
@@ -2134,14 +2143,18 @@ function sellItem(i){
 
 // NEXTORIA JOBS SYSTEM
 const availableJobs=[
- {name:"Teacher",salary:25000,description:"Teach students and help them learn."},
- {name:"Chef",salary:30000,description:"Prepare meals for customers."},
- {name:"Police Officer",salary:40000,description:"Help keep the city safe."},
- {name:"Banker",salary:45000,description:"Help customers with their banking."},
- {name:"Doctor",salary:50000,description:"Care for patients at the city hospital."},
- {name:"Business Owner",salary:35000,description:"Manage your own small business."}
+ {name:"Teacher",salary:75000,description:"Teach students and help them learn."},
+ {name:"Chef",salary:90000,description:"Prepare meals for customers."},
+ {name:"Police Officer",salary:120000,description:"Help keep the city safe."},
+ {name:"Banker",salary:135000,description:"Help customers with their banking."},
+ {name:"Doctor",salary:150000,description:"Care for patients at the city hospital."},
+ {name:"Business Owner",salary:105000,description:"Manage your own small business."},
+ {name:"Delivery Rider",salary:85000,description:"Deliver orders around NEXTORIA."},
+ {name:"Tour Guide",salary:110000,description:"Show visitors the city's landmarks."},
+ {name:"Event Manager",salary:125000,description:"Organise community events."}
 ];
 let currentJob=null;
+let careerBonusClaimed=false;
 
 // NEXTORIA DECOR MODE
 const interiorOptions=[
@@ -2176,7 +2189,7 @@ function openJobs(){
  document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="💼 NEXTORIA CAREERS";
  document.getElementById("shopDescription").innerText="Choose a career, apply for a job, and earn Naira by completing work shifts.";
- let html="";
+ let html=`<div class="decor-card"><strong>🎁 Career welcome bonus</strong><div class="detail">Collect ₦250,000 once during this game session to help you get started.</div><button onclick="claimCareerBonus()" ${careerBonusClaimed?"disabled":""}>${careerBonusClaimed?"Bonus collected":"Collect ₦250,000 bonus"}</button></div>`;
  if(currentJob){
   html+=`<div style="padding:10px;background:#e8f4ff;border-radius:9px;margin-bottom:12px"><b>Your current job: ${currentJob.name}</b><br>Pay per shift: ₦${currentJob.salary.toLocaleString()}<br><button onclick="workShift()">Work a shift</button><button onclick="quitJob()">Quit job</button></div>`;
  }else{
@@ -2200,7 +2213,12 @@ function workShift(){
  if(!currentJob)return msg("Apply for a job first.");
  money+=currentJob.salary;
  updateMoney();
- msg("Shift completed! You earned ₦"+currentJob.salary.toLocaleString()+".");
+ msg("Shift completed! You earned ₦"+currentJob.salary.toLocaleString("en-NG")+".");
+}
+function claimCareerBonus(){
+ if(careerBonusClaimed)return msg("Your career welcome bonus has already been collected this session.");
+ const bonus=250000;careerBonusClaimed=true;money+=bonus;updateMoney();openJobs();
+ msg("Career welcome bonus collected: ₦"+bonus.toLocaleString("en-NG")+"!");
 }
 
 function quitJob(){
