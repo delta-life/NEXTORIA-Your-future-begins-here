@@ -1299,12 +1299,40 @@ function openShop(type){
   document.getElementById("shopDescription").innerText=publicPlaces[type][1];
   html='<div class="decor-card"><strong>Welcome!</strong><div class="detail">This location is part of the expanded NEXTORIA city.</div></div>';
  }
+ if(type==="club"){
+  document.getElementById("shopTitle").innerText="✨ THE LUXE CLUB";
+  document.getElementById("shopDescription").innerText="A premium lounge serving non-alcoholic luxury drinks.";
+  html=clubDrinks.map((p,i)=>`<div class="decor-card"><strong>🥂 ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><button onclick="buyClubDrink(${i})">Order drink</button></div>`).join("");
+ }
+ if(type==="oilCompany"){
+  document.getElementById("shopTitle").innerText="🛢️ NEXTORIA OIL & ENERGY";
+  document.getElementById("shopDescription").innerText="Own a fictional energy business and collect virtual company revenue.";
+  html=`<div class="decor-card"><strong>Energy business</strong><div class="detail">Ownership price: ₦25,000,000</div><div class="detail">Available company profit: ₦${oilBusinessProfit.toLocaleString("en-NG")}</div>${oilBusinessOwned?'<button onclick="collectOilProfit()">Collect company profit</button>':'<button onclick="buyOilBusiness()">Buy oil business</button>'}</div>`;
+ }
+ if(type==="victoriaSchool"){
+  document.getElementById("shopTitle").innerText="🎓 VICTORIA COKER MEMORIAL SCHOOL";
+  document.getElementById("shopDescription").innerText="A new learning campus in NEXTORIA.";
+  html=`<div class="decor-card"><strong>Welcome to Victoria Coker Memorial School</strong><div class="detail">Optional virtual enrolment fee: ₦15,000</div>${schoolEnrolled?'<p>You are enrolled. Welcome to school!</p>':'<button onclick="enrolAtVictoriaSchool()">Enrol character</button>'}</div>`;
+ }
+ if(type==="drivingPark"){
+  document.getElementById("shopTitle").innerText="🏁 NEXTORIA DRIVING PARK";
+  document.getElementById("shopDescription").innerText="Practise fictional stunt-driving challenges on the marked game course.";
+  html='<div class="decor-card"><strong>Practice track</strong><div class="detail">A closed in-game course for vehicle-control challenges. Keep stunts inside the marked game track.</div><button onclick="startDrivingPark()">Enter practice session</button><button onclick="closeShop()">Maybe later</button></div>';
+ }
+ const churchNames={churchCatholic:"Catholic",churchAnglican:"Anglican",churchPentecostal:"Pentecostal",churchCelestial:"Celestial",churchJehovah:"Jehovah Witness",churchGodsKing:"Gods King Society"};
+ if(churchNames[type]){
+  document.getElementById("shopTitle").innerText="⛪ "+churchNames[type]+" Cathedral";
+  document.getElementById("shopDescription").innerText="Welcome. Offerings are completely optional and use virtual NEXTORIA money only.";
+  html=`<div class="decor-card"><strong>${churchNames[type]} Cathedral</strong><div class="detail">You may visit without paying. If you choose, you can make an optional virtual offering.</div><button onclick="makeChurchOffering(1000,'${churchNames[type]}')">Offer ₦1,000</button><button onclick="makeChurchOffering(5000,'${churchNames[type]}')">Offer ₦5,000</button><button onclick="makeChurchOffering(10000,'${churchNames[type]}')">Offer ₦10,000</button></div>`;
+ }
  if(type==="autos"){
   document.getElementById("shopTitle").innerText="🚗 NTRUDER AUTOS";
   document.getElementById("shopDescription").innerText="Choose your next ride.";
   dealership.forEach((p,i)=>{
    html+=`<div class="decor-card"><strong>🚘 ${p[0]}</strong><div class="price">₦${p[1].toLocaleString()}</div><div class="detail">${p[3].toUpperCase()} CLASS · NTRUDER AUTOS</div><button onclick="buyCar(${i})">Buy car</button></div>`;
   });
+  html+='<h3>🏍️ MOTORCYCLES</h3>';
+  motorcycleCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🏍️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><button onclick="buyMotorcycle(${i})">Buy motorcycle</button></div>`;});
   if(carsOwned.length){html+=`<div class="decor-card"><strong>YOUR GARAGE</strong><div class="detail">Your purchased vehicles are parked near the starting area.</div>${carsOwned.map((c,i)=>`<div class="detail">${c.name} <button onclick="driveOwnedCar(${i})">DRIVE</button></div>`).join("")}</div>`;}
   html+=`<button onclick="sellCar()">Sell a purchased car</button>`;
  }
@@ -1344,6 +1372,22 @@ function buyCar(i){
  msg(p[0]+" purchased! It is parked by the starting area. Use E or tap DRIVE to enter.");
  openShop("autos");
 }
+function makeMotorcycle(color=0xd51f2a){
+ const bike=new THREE.Group();bike.userData.vehicleStyle="motorcycle";
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.3});
+ const rubber=new THREE.MeshStandardMaterial({color:0x111111,roughness:.95});
+ const metal=new THREE.MeshStandardMaterial({color:0xb8c4ce,metalness:.8,roughness:.25});
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(.28,.35,1.35),paint);frame.position.y=.9;bike.add(frame);
+ const tank=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),paint);tank.scale.set(.8,.65,1.15);tank.position.set(0,1.25,-.12);bike.add(tank);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.72),new THREE.MeshStandardMaterial({color:0x171717}));seat.position.set(0,1.35,.55);bike.add(seat);
+ for(const z of [-.85,.85]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.18,20),rubber);w.rotation.z=Math.PI/2;w.position.set(0,.45,z);bike.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,16),metal);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);bike.add(hub);}
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(1.15,.09,.1),metal);bar.position.set(0,1.55,-.72);bike.add(bar);
+ const fork=new THREE.Mesh(new THREE.BoxGeometry(.12,.75,.12),metal);fork.position.set(0,.88,-.75);bike.add(fork);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),new THREE.MeshStandardMaterial({color:0xfff2c7,emissive:0x665522}));lamp.position.set(0,1.2,-.88);bike.add(lamp);
+ bike.traverse(o=>{if(o.isMesh)o.castShadow=true;});return bike;
+}
+const motorcycleCatalog=[["NTRUDER Street 150",650000,0x2c83d5],["Yamaha MT-07",4200000,0x222222],["Kawasaki Ninja",6800000,0x19a84a],["Ducati Panigale",12500000,0xc91f2a],["BMW GS Adventure",9800000,0xdddddd],["Harley Cruiser",7500000,0x171717]];
+function buyMotorcycle(i){const p=motorcycleCatalog[i];if(!p)return;if(money<p[1])return msg("Not enough Naira!");money-=p[1];const bike=makeMotorcycle(p[2]);const slot=carsOwned.length;bike.position.set(5+(slot%3)*4,0,18+Math.floor(slot/3)*5);scene.add(bike);carsOwned.push({object:bike,name:p[0],price:p[1]});updateMoney();msg(p[0]+" purchased! It is parked by the starting area.");openShop("autos");}
 function driveOwnedCar(index){
  const entry=carsOwned[index];if(!entry)return msg("That car is not in your garage.");
  drivingVehicle=entry.object;driving=true;flying=false;player.visible=false;updateFlightButton();closeShop();
@@ -1712,6 +1756,16 @@ function openSocial(){
  document.getElementById('message').innerText='Your messages will appear here.';
 }
 function socialReply(name){msg('Message sent to '+name+'! (Demo message)');}
+const clubDrinks=[["Golden Sunrise Mocktail",4500],["Royal Berry Fizz",5200],["Virgin Passionfruit Spritz",4800],["Sparkling Citrus Cooler",3900],["Tropical Velvet Juice",3500],["Premium Coconut Cooler",3200]];
+function buyClubDrink(i){const p=clubDrinks[i];if(!p)return;if(money<p[1])return msg("Not enough Naira!");money-=p[1];inventory.push({name:p[0],price:p[1],type:"drink"});updateMoney();msg(p[0]+" ordered. Enjoy your non-alcoholic drink!");}
+function buyOilBusiness(){if(oilBusinessOwned)return msg("You already own NEXTORIA Oil & Energy.");if(money<25000000)return msg("You need ₦25,000,000 to buy this business.");money-=25000000;oilBusinessOwned=true;oilBusinessProfit+=1500000;updateMoney();openShop("oilCompany");msg("NEXTORIA Oil & Energy is now your business!");}
+function collectOilProfit(){if(!oilBusinessOwned)return;if(oilBusinessProfit<=0)oilBusinessProfit=750000;money+=oilBusinessProfit;const paid=oilBusinessProfit;oilBusinessProfit=0;updateMoney();openShop("oilCompany");msg("Collected ₦"+paid.toLocaleString("en-NG")+" in virtual company profit.");}
+function enrolAtVictoriaSchool(){if(schoolEnrolled)return;if(money<15000)return msg("You need ₦15,000.");money-=15000;schoolEnrolled=true;updateMoney();openShop("victoriaSchool");msg("You are enrolled at Victoria Coker Memorial School!");}
+function startDrivingPark(){drivingParkActive=true;closeShop();msg(driving?"Practice session started! Head to the marked loop on the east side of the city.":"Enter a vehicle and head to the marked practice loop on the east side of the city.");}
+function makeChurchOffering(amount,church){if(money<amount)return msg("Not enough Naira for that offering.");money-=amount;updateMoney();msg("Your optional virtual offering of ₦"+amount.toLocaleString("en-NG")+" was recorded at "+church+" Cathedral. Thank you.");}
+function openNewPlacesMenu(){shopOpen=true;currentShop="places";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🏙️ NEW NEXTORIA LOCATIONS";document.getElementById("shopDescription").innerText="Choose a destination to visit.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>✨ The Luxe Club</strong><div class="detail">Luxury non-alcoholic drinks</div><button onclick="openShop('club')">Visit club</button></div><div class="decor-card"><strong>🛢️ NEXTORIA Oil & Energy</strong><button onclick="openShop('oilCompany')">Visit oil company</button></div><div class="decor-card"><strong>🎓 Victoria Coker Memorial School</strong><button onclick="openShop('victoriaSchool')">Visit school</button></div><div class="decor-card"><strong>🏁 NEXTORIA Driving Park</strong><button onclick="openShop('drivingPark')">Visit driving park</button></div>${[["churchCatholic","Catholic Cathedral"],["churchAnglican","Anglican Cathedral"],["churchPentecostal","Pentecostal Cathedral"],["churchCelestial","Celestial Cathedral"],["churchJehovah","Jehovah Witness Kingdom Hall"],["churchGodsKing","Gods King Society Cathedral"]].map(([t,n])=>`<div class="decor-card"><strong>⛪ ${n}</strong><button onclick="openShop('${t}')">Visit</button></div>`).join("")}`;}
+function openCameraControls(){shopOpen=true;currentShop="camera";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🎥 CAMERA VIEWS";document.getElementById("shopDescription").innerText="Choose how you see NEXTORIA.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>Current view: ${cameraMode}</strong><button onclick="setCameraMode('chase')">🚗 Normal follow view</button><button onclick="setCameraMode('first')">👁️ Eye / First-person view</button><button onclick="setCameraMode('top')">⬆️ Top view</button><button onclick="setCameraMode('satellite')">🛰️ Satellite view</button></div>`;}
+function setCameraMode(mode){cameraMode=mode;openCameraControls();msg("Camera changed to "+mode+" view.");}
 function openWorldControls(){
  shopOpen=true;currentShop='world';document.getElementById('shop').style.display='block';
  document.getElementById('shopTitle').innerText='🌦️ NEXTORIA WORLD';
@@ -1866,10 +1920,21 @@ function animate(){
    d.object.rotation.y=(!driving && distance(player,d.object)<8)?.9:0;
   });
 
-  let behind=new THREE.Vector3(0,7,12);
-  behind.applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
-  camera.position.lerp(target.position.clone().add(behind),.08);
-  camera.lookAt(target.position.x,target.position.y+1,target.position.z);
+  if(cameraMode==="first"){
+   const offset=new THREE.Vector3(0,driving?1.65:2.1,-.2).applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
+   camera.position.lerp(target.position.clone().add(offset),.22);
+   const look=new THREE.Vector3(0,driving?1.5:2,-12).applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y).add(target.position);
+   camera.lookAt(look);
+  }else if(cameraMode==="top"){
+   camera.position.lerp(target.position.clone().add(new THREE.Vector3(0,34,.1)),.1);camera.lookAt(target.position);
+  }else if(cameraMode==="satellite"){
+   camera.position.lerp(target.position.clone().add(new THREE.Vector3(0,78,.1)),.07);camera.lookAt(target.position);
+  }else{
+   let behind=new THREE.Vector3(0,7,12);
+   behind.applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
+   camera.position.lerp(target.position.clone().add(behind),.08);
+   camera.lookAt(target.position.x,target.position.y+1,target.position.z);
+  }
  }
  renderer.render(scene,camera);
 }
