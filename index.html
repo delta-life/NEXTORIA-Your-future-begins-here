@@ -482,7 +482,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSun;
+let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSun,worldAmbient,worldStars,worldRain,worldMoon;
 let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
 let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUntil=0;
@@ -490,7 +490,7 @@ let skyLoopRide=null;
 let vehicleSpeed=0,stuntJump=null,driftScore=0,lastDriftAward=0;
 let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
-let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now();
+let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now(),worldLightningUntil=0;
 let cameraMode='chase',oilBusinessOwned=false,oilBusinessProfit=0,schoolEnrolled=false,drivingParkActive=false;
 let worldEvent='Welcome to NEXTORIA!';
 
@@ -1100,7 +1100,8 @@ function makeCity(){
   cloud.userData.drift=.012+(ci%4)*.004;
   scene.add(cloud);window.nextoriaClouds.push(cloud);
  }
- scene.add(new THREE.HemisphereLight(0xdceeff,0x59634d,1.65));
+ worldAmbient=new THREE.HemisphereLight(0xdceeff,0x59634d,1.65);
+ scene.add(worldAmbient);
  let sun=new THREE.DirectionalLight(0xfff1d6,2.25);
  sun.position.set(-35,55,28);
  sun.castShadow=true;
@@ -1108,7 +1109,28 @@ function makeCity(){
  sun.shadow.camera.left=-110;sun.shadow.camera.right=110;
  sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;
  sun.shadow.bias=-0.0005;
+
  scene.add(sun);playerSun=sun;
+ // Night sky: a field of stars and a softly glowing moon.
+ const starPositions=[];
+ for(let si=0;si<420;si++){
+  const angle=Math.random()*Math.PI*2;
+  starPositions.push(Math.cos(angle)*(100+Math.random()*340),75+Math.random()*125,Math.sin(angle)*(100+Math.random()*340));
+ }
+ const starGeometry=new THREE.BufferGeometry();
+ starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+ worldStars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xffffff,size:1.15,transparent:true,opacity:0,depthWrite:false}));
+ scene.add(worldStars);
+ worldMoon=new THREE.Mesh(new THREE.SphereGeometry(7,18,14),new THREE.MeshBasicMaterial({color:0xfff0c2}));
+ worldMoon.position.set(-115,118,-300);worldMoon.visible=false;scene.add(worldMoon);
+ // Rain particles are kept around the active player/vehicle for smooth performance.
+ const rainPositions=[];
+ for(let ri=0;ri<520;ri++)rainPositions.push((Math.random()-.5)*150,Math.random()*85+5,(Math.random()-.5)*150);
+ const rainGeometry=new THREE.BufferGeometry();
+ rainGeometry.setAttribute('position',new THREE.Float32BufferAttribute(rainPositions,3));
+ worldRain=new THREE.Points(rainGeometry,new THREE.PointsMaterial({color:0xd8efff,size:.16,transparent:true,opacity:.0,depthWrite:false}));
+ scene.add(worldRain);
+ applyWorldLighting();
 
  box(0,-.5,0,280,1,280,0x399b45);
  // Extend NEXTORIA northward into a much larger Delta city district.
@@ -2202,7 +2224,7 @@ function openWorldControls(){
  shopOpen=true;currentShop='world';document.getElementById('shop').style.display='block';
  document.getElementById('shopTitle').innerText='🌦️ NEXTORIA WORLD';
  document.getElementById('shopDescription').innerText='Change the weather and city time. The world will also cycle automatically.';
- document.getElementById('shopItems').innerHTML=`<div class="decor-card"><strong>Weather</strong><div class="detail">Current: ${worldWeather}</div><button onclick="setWorldWeather('Sunny')">☀️ Sunny</button><button onclick="setWorldWeather('Cloudy')">☁️ Cloudy</button><button onclick="setWorldWeather('Rainy')">🌧️ Rainy</button></div><div class="decor-card"><strong>City time</strong><div class="detail">Current: ${formatWorldTime()}</div><button onclick="setWorldTime(8)">Morning</button><button onclick="setWorldTime(14)">Afternoon</button><button onclick="setWorldTime(20)">Evening</button></div><div class="decor-card"><strong>City event</strong><div class="detail">${worldEvent}</div><button onclick="startCityEvent()">Find a city event</button></div>`;
+ document.getElementById('shopItems').innerHTML=`<div class="decor-card"><strong>🌦️ Weather forecast</strong><div class="detail">Current weather: ${worldWeather}. Rain effects appear in rainy and stormy weather.</div><button onclick="setWorldWeather('Sunny')">☀️ Sunny</button><button onclick="setWorldWeather('Cloudy')">☁️ Cloudy</button><button onclick="setWorldWeather('Rainy')">🌧️ Rainy</button><button onclick="setWorldWeather('Stormy')">⛈️ Stormy</button></div><div class="decor-card"><strong>🕒 City time</strong><div class="detail">Current time: ${formatWorldTime()}. The clock also advances automatically.</div><button onclick="setWorldTime(6)">🌅 Sunrise</button><button onclick="setWorldTime(8)">🌄 Morning</button><button onclick="setWorldTime(12)">☀️ Noon</button><button onclick="setWorldTime(17)">🌇 Sunset</button><button onclick="setWorldTime(21)">🌙 Night</button></div><div class="decor-card"><strong>🏙️ City event</strong><div class="detail">${worldEvent}</div><button onclick="startCityEvent()">Find a city event</button></div>`;
  document.getElementById('message').innerText='';
 }
 function formatWorldTime(){let h=Math.floor(worldClockMinutes/60)%24,m=worldClockMinutes%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
@@ -2210,9 +2232,41 @@ function setWorldWeather(w){worldWeather=w;applyWorldLighting();openWorldControl
 function setWorldTime(h){worldClockMinutes=h*60;applyWorldLighting();openWorldControls();msg('City time changed.');}
 function applyWorldLighting(){
  if(!scene||!playerSun)return;
- const hour=worldClockMinutes/60;const night=hour<6||hour>=19;
- scene.background=new THREE.Color(night?0x101b35:worldWeather==='Rainy'?0x687887:worldWeather==='Cloudy'?0x9aa9b4:0x87ceeb);
- playerSun.intensity=night?.35:worldWeather==='Rainy'?.75:worldWeather==='Cloudy'?1.1:2;
+ const hour=worldClockMinutes/60;
+ const daylight=Math.max(0,Math.min(1,(Math.sin((hour-6)/12*Math.PI)+.12)/1.12));
+ const night=daylight<.08;
+ let skyColor=night?new THREE.Color(0x09152d):new THREE.Color(0x87ceeb);
+ if(worldWeather==='Cloudy')skyColor.lerp(new THREE.Color(0x9aa9b4),.58);
+ if(worldWeather==='Rainy')skyColor.lerp(new THREE.Color(0x647787),.72);
+ if(worldWeather==='Stormy')skyColor.lerp(new THREE.Color(0x344354),.88);
+ if(night&&worldWeather==='Stormy')skyColor.set(0x080f20);
+ scene.background.lerp(skyColor,.055);
+ if(scene.fog)scene.fog.color.lerp(skyColor,.055);
+ const weatherDim=worldWeather==='Sunny'?1:worldWeather==='Cloudy'?.68:worldWeather==='Rainy'?.43:.28;
+ playerSun.intensity=(.08+daylight*2.25)*weatherDim;
+ playerSun.position.set(-35+Math.cos((hour-12)/24*Math.PI*2)*75,Math.max(7,Math.sin((hour-6)/12*Math.PI)*95),28);
+ if(worldAmbient)worldAmbient.intensity=.28+daylight*(worldWeather==='Sunny'?1.38:.88);
+ if(worldStars)worldStars.material.opacity=Math.max(0,1-daylight*2.3);
+ if(worldMoon)worldMoon.visible=night;
+ if(worldRain)worldRain.material.opacity=(worldWeather==='Rainy'?.52:worldWeather==='Stormy'?.78:0);
+}
+function updateSkyEffects(){
+ if(!scene)return;
+ const focus=driving&&drivingVehicle?drivingVehicle:player;
+ if(worldRain){
+  if(focus)worldRain.position.set(focus.position.x,0,focus.position.z);
+  const positions=worldRain.geometry.attributes.position;
+  for(let i=0;i<positions.count;i++){
+   let y=positions.getY(i)- (worldWeather==='Stormy'?.95:.68);
+   if(y<0){y=75+Math.random()*18;positions.setX(i,(Math.random()-.5)*150);positions.setZ(i,(Math.random()-.5)*150);}
+   positions.setY(i,y);
+  }
+  positions.needsUpdate=true;
+ }
+ if(worldWeather==='Stormy'&&Date.now()>worldLightningUntil&&Math.random()<.0015){
+  worldLightningUntil=Date.now()+115;
+  if(scene.background)scene.background.set(0xd9e5f2);
+ }
 }
 function startCityEvent(){
  const events=['Community market day is happening downtown!','A music festival is coming to the city square!','NEXTORIA Academy is hosting a school fair!','The city is celebrating a community day!'];
@@ -2318,6 +2372,8 @@ bindTouchControls();
 function animate(){
  requestAnimationFrame(animate);
  updateWorldCycle();
+ applyWorldLighting();
+ updateSkyEffects();
  // Keep the cloud layer gently moving and recycle clouds at the skyline edges.
  if(window.nextoriaClouds)window.nextoriaClouds.forEach(cloud=>{
   cloud.position.x+=cloud.userData.drift||.015;
