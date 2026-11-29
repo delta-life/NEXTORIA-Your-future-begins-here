@@ -469,6 +469,8 @@ body{
    <button onclick="phoneApp('services')"><span>🚑</span>City Services</button>
    <button onclick="phoneApp('airport')"><span>✈️</span>Airport & Flights</button>
    <button onclick="phoneApp('nigeria')"><span>🇳🇬</span>Nigeria Explorer</button>
+   <button onclick="phoneApp('life')"><span>🎯</span>Life & Missions</button>
+   <button onclick="phoneApp('hangout')"><span>🧑‍🤝‍🧑</span>Friends & Hangouts</button>
   </div>
   <div class="phone-bottom"><span></span></div>
  </div>
@@ -624,6 +626,8 @@ function phoneApp(app){
  else if(app==="university")openShop("university");
  else if(app==="health")openShop("hospital");
  else if(app==="sports")openShop("sports");
+ else if(app==="life")openLifeHub();
+ else if(app==="hangout")openHangoutHub();
  else if(app==="citizens")openCitizensHub();
  else if(app==="services")openCityServices();
  else if(app==="airport")openAirport();
