@@ -1515,6 +1515,15 @@ function makeCity(){
  buildShop(-85,108,0xb68a55,"amusementPark","NEXTORIA FUNFAIR");
  buildShop(0,108,0x76518e,"concert","NEXTORIA LIVE ARENA");
  buildShop(125,108,0x8b765e,"friendsHouse","FRIENDS' HANGOUT HOUSE");
+ // Three separate neighbour homes for local social visits.
+ for(const home of [[100,-20,"amaraHouse",0xd8b58e],[125,20,"tundeHouse",0x8ba6bd],[100,55,"zaraHouse",0xc89eb8]]){
+  const [hx,hz,ht,hc]=home;
+  box(hx,2.5,hz,12,5,10,hc);box(hx,5.25,hz,13,.8,11,0x52616f);
+  box(hx,1.4,hz+5.08,2,2.8,.16,0x68452d);
+  box(hx-3,2.8,hz+5.1,2.3,1.8,.14,0x173e59);box(hx+3,2.8,hz+5.1,2.3,1.8,.14,0x173e59);
+  const hd=new THREE.Group();hd.position.set(hx,0,hz+5.25);scene.add(hd);doors.push({object:hd,name:ht,label:ht.replace("House","")+" home"});
+ }
+
  buildShop(70,-430,0x4a9cb2,"beach","RIVER NIGER BEACH");
  // Outdoor pool with tiled deck and lane markings.
  box(85,.02,78,38,.18,30,0xc6d5dc);box(85,-.06,78,29,.12,20,0x28a9d2);
