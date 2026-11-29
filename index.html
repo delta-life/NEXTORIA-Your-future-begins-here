@@ -452,8 +452,9 @@ body{
 </div>
 
 <div id="help" style="display:none">
- ARROW KEYS or W A S D = Move / Drive<br>
- E = Enter car or open shop
+ ARROW KEYS / W A S D = Drive & steer<br>
+ SPACE = Handbrake drift · SHIFT = Nitro boost<br>
+ E = Enter / exit vehicle or open shop
 </div>
 
 <div id="bottomNav" aria-label="Game navigation" style="display:none">
@@ -480,6 +481,7 @@ let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
 let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUntil=0;
 let skyLoopRide=null;
+let vehicleSpeed=0,stuntJump=null,driftScore=0,lastDriftAward=0;
 let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
 let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now();
@@ -1119,6 +1121,26 @@ function makeCity(){
  box(58,.03,55,3,.08,40,0x30343a);box(106,.03,55,3,.08,40,0x30343a);
  for(let x=62;x<=102;x+=8){box(x,.09,35,.12,.03,1.4,0xf3e7b1);box(x,.09,75,.12,.03,1.4,0xf3e7b1);}
  for(let z=39;z<=71;z+=8){box(58,.09,z,1.4,.03,.12,0xf3e7b1);box(106,.09,z,1.4,.03,.12,0xf3e7b1);}
+ // NEXTORIA STUNT ARENA: circular drift pad inspired by the reference photos.
+ const arenaBase=new THREE.Mesh(new THREE.CylinderGeometry(31,31,.22,128),new THREE.MeshStandardMaterial({color:0x777b80,roughness:.86}));
+ arenaBase.position.set(82,-.08,55);arenaBase.receiveShadow=true;scene.add(arenaBase);
+ const arenaBands=[0x30343a,0xb97850,0xc5c7c8,0x30343a,0xb97850,0xc5c7c8];
+ arenaBands.forEach((color,i)=>{
+  const band=new THREE.Mesh(new THREE.TorusGeometry(17+i*2.25,.82,8,128),new THREE.MeshStandardMaterial({color,roughness:.78}));
+  band.rotation.x=-Math.PI/2;band.position.set(82,.075,55);band.receiveShadow=true;scene.add(band);
+ });
+ // Outer safety barrier around the arcade drift pad.
+ for(let i=0;i<72;i++){
+  const a=i*Math.PI*2/72;
+  const tire=new THREE.Mesh(new THREE.TorusGeometry(.72,.24,8,16),new THREE.MeshStandardMaterial({color:0x171b20,roughness:.95}));
+  tire.position.set(82+Math.cos(a)*30.4,.55,55+Math.sin(a)*30.4);
+  tire.rotation.y=-a;tire.castShadow=true;scene.add(tire);
+ }
+ // Wide, visibly banked arcade launch ramp leading toward the loop.
+ const stuntRamp=new THREE.Mesh(new THREE.BoxGeometry(12,.65,25),new THREE.MeshStandardMaterial({color:0x26394b,metalness:.35,roughness:.48}));
+ stuntRamp.position.set(82,.75,84);stuntRamp.rotation.x=-.22;stuntRamp.castShadow=true;scene.add(stuntRamp);
+ const rampStripe=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,23),new THREE.MeshStandardMaterial({color:0x36d9ff,emissive:0x087da5,emissiveIntensity:.8}));
+ rampStripe.position.set(82,1.12,84);rampStripe.rotation.x=-.22;scene.add(rampStripe);
  // NEXTORIA SKYLOOP: a fantasy anti-gravity attraction.
  const loopBase=new THREE.MeshStandardMaterial({color:0x202c3b,metalness:.72,roughness:.3});
  const loopGlow=new THREE.MeshStandardMaterial({color:0x36d9ff,emissive:0x087da5,emissiveIntensity:1.25,metalness:.42,roughness:.24});
@@ -1331,8 +1353,8 @@ function openShop(type){
  }
  if(type==="drivingPark"){
   document.getElementById("shopTitle").innerText="🏁 NEXTORIA DRIVING PARK";
-  document.getElementById("shopDescription").innerText="Practise fictional stunt-driving challenges on the marked game course.";
-  html='<div class="decor-card"><strong>Practice track</strong><div class="detail">A closed in-game course for vehicle-control challenges. Keep stunts inside the marked game track.</div><button onclick="startDrivingPark()">Enter practice session</button><button onclick="closeShop()">Maybe later</button></div>';
+  document.getElementById("shopDescription").innerText="A full arcade stunt arena with a circular drift pad, launch ramp and giant vertical loop.";
+  html='<div class="decor-card"><strong>🏁 CIRCULAR DRIFT ARENA</strong><div class="detail">Wide concentric drift pad inspired by a real stunt-show arena.</div><strong>🚀 STUNT RAMP + SKYLOOP</strong><div class="detail">Build up in-game speed, hit the glowing ramp and trigger the arcade jump into the giant loop.</div><button onclick="startDrivingPark()">Enter stunt session</button><button onclick="closeShop()">Maybe later</button></div>';
  }
  const churchNames={churchCatholic:"Catholic",churchAnglican:"Anglican",churchPentecostal:"Pentecostal",churchCelestial:"Celestial",churchJehovah:"Jehovah Witness",churchGodsKing:"God's King Society"};
  if(churchNames[type]){
@@ -1913,7 +1935,10 @@ function buyClubDrink(i){const p=clubDrinks[i];if(!p)return;if(money<p[1])return
 function buyOilBusiness(){if(oilBusinessOwned)return msg("You already own NEXTORIA Oil & Energy.");if(money<25000000)return msg("You need ₦25,000,000 to buy this business.");money-=25000000;oilBusinessOwned=true;oilBusinessProfit+=1500000;updateMoney();openShop("oilCompany");msg("NEXTORIA Oil & Energy is now your business!");}
 function collectOilProfit(){if(!oilBusinessOwned)return;if(oilBusinessProfit<=0)oilBusinessProfit=750000;money+=oilBusinessProfit;const paid=oilBusinessProfit;oilBusinessProfit=0;updateMoney();openShop("oilCompany");msg("Collected ₦"+paid.toLocaleString("en-NG")+" in virtual company profit.");}
 function enrolAtVictoriaSchool(){if(schoolEnrolled)return;if(money<15000)return msg("You need ₦15,000.");money-=15000;schoolEnrolled=true;updateMoney();openShop("victoriaSchool");msg("You are enrolled at Victoria Coker Memorial School!");}
-function startDrivingPark(){drivingParkActive=true;closeShop();msg(driving?"Practice session started! Head to the marked loop on the east side of the city.":"Enter a vehicle and head to the marked practice loop on the east side of the city.");}
+function startDrivingPark(){
+ drivingParkActive=true;closeShop();
+ msg(driving?"STUNT SESSION ON! Drift around the circular pad, then line up with the glowing ramp.":"STUNT SESSION ON! Get into a vehicle and head to the circular arena on the east side.");
+}
 function makeChurchOffering(amount,church){if(money<amount)return msg("Not enough Naira for that offering.");money-=amount;updateMoney();msg("Your optional virtual offering of ₦"+amount.toLocaleString("en-NG")+" was recorded at "+church+" Cathedral. Thank you.");}
 function openNewPlacesMenu(){shopOpen=true;currentShop="places";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🏙️ NEW NEXTORIA LOCATIONS";document.getElementById("shopDescription").innerText="Choose a destination to visit.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>✨ The Luxe Club</strong><div class="detail">Luxury non-alcoholic drinks</div><button onclick="openShop('club')">Visit club</button></div><div class="decor-card"><strong>🛢️ NEXTORIA Oil & Energy</strong><button onclick="openShop('oilCompany')">Visit oil company</button></div><div class="decor-card"><strong>🎓 Victoria Coker Memorial School</strong><button onclick="openShop('victoriaSchool')">Visit school</button></div><div class="decor-card"><strong>🏁 NEXTORIA Driving Park</strong><button onclick="openShop('drivingPark')">Visit driving park</button></div>${[["churchCatholic","Catholic Cathedral"],["churchAnglican","Anglican Cathedral"],["churchPentecostal","Pentecostal Cathedral"],["churchCelestial","Celestial Cathedral"],["churchJehovah","Jehovah Witness Cathedral"],["churchGodsKing","God's King Society Cathedral"]].map(([t,n])=>`<div class="decor-card"><strong>⛪ ${n}</strong><button onclick="openShop('${t}')">Visit</button></div>`).join("")}`;}
 function openCameraControls(){shopOpen=true;currentShop="camera";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🎥 CAMERA VIEWS";document.getElementById("shopDescription").innerText="Choose how you see NEXTORIA.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>Current view: ${cameraMode}</strong><button onclick="setCameraMode('chase')">🚗 Normal follow view</button><button onclick="setCameraMode('first')">👁️ Eye / First-person view</button><button onclick="setCameraMode('top')">⬆️ Top view</button><button onclick="setCameraMode('satellite')">🛰️ Satellite view</button></div>`;}
@@ -2045,7 +2070,7 @@ function animate(){
    const vehicle=drivingVehicle||car;
    // SKYLOOP ARCADE RIDE: entering the glowing approach starts a scripted,
    // fantasy anti-gravity loop sequence. This is an in-game animation only.
-   if(!skyLoopRide&&!flying&&Math.abs(vehicle.position.x-82)<4.2&&vehicle.position.z<62&&vehicle.position.z>50){
+   if(!skyLoopRide&&!stuntJump&&!flying&&Math.abs(vehicle.position.x-82)<4.2&&vehicle.position.z<62&&vehicle.position.z>50&&vehicleSpeed>.12){
     skyLoopRide={vehicle,start:Date.now()};
     msg("SKYLOOP engaged! Enjoy the arcade ride!");
    }
@@ -2057,18 +2082,41 @@ function animate(){
     vehicle.rotation.set(Math.PI/2,0,angle);
     if(progress>=1){
      vehicle.position.set(82,0,48.5);
-     vehicle.rotation.set(0,0,0);
+     vehicle.rotation.set(0,0,0);vehicle.position.y=0;vehicleSpeed=.22;
      skyLoopRide=null;
      msg("Skyloop complete! Back on the track.");
     }
    }else{
-    const forward=keys.arrowup?1:keys.arrowdown?-0.5:Math.abs(joystick.y)>.12?-joystick.y:0;
+    const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
     const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
     const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
-    vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
-    if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
+    const handbrake=!!keys[" "],boost=!!keys.shift;
+    const maxSpeed=flying?.48:(boost?0.72:0.48);
+    if(forward>0)vehicleSpeed=Math.min(maxSpeed,vehicleSpeed+(boost?.012:.007));
+    else if(forward<0)vehicleSpeed=Math.max(-.2,vehicleSpeed-.012);
+    else vehicleSpeed*=.986;
+    if(handbrake)vehicleSpeed*=.992;
+    const turnInput=steer+stickSteer;
+    vehicle.rotation.y+=turnInput*(handbrake?.085:.045)*Math.min(1,Math.abs(vehicleSpeed)*2.2);
+    if(vehicleSpeed)vehicle.translateZ(-vehicleSpeed);
+    if(handbrake&&Math.abs(vehicleSpeed)>.16&&Math.abs(turnInput)>.05){
+     vehicle.rotation.z=THREE.MathUtils.lerp(vehicle.rotation.z,turnInput*.16,.18);
+     if(Date.now()-lastDriftAward>350){driftScore+=Math.round(Math.abs(vehicleSpeed)*100);lastDriftAward=Date.now();msg("DRIFT SCORE: "+driftScore.toLocaleString()+" pts");}
+    }else vehicle.rotation.z=THREE.MathUtils.lerp(vehicle.rotation.z,0,.12);
+    // Arcade ramp launch: speed and alignment are checked in-game; the jump is a visual game effect.
+    if(drivingParkActive&&!stuntJump&&!flying&&!skyLoopRide&&Math.abs(vehicle.position.x-82)<5.5&&vehicle.position.z<91&&vehicle.position.z>77&&vehicleSpeed>.28){
+     stuntJump={vehicle,start:Date.now(),x:vehicle.position.x,z:vehicle.position.z};
+     msg("RAMP HIT! NEXTORIA arcade stunt jump!");
+    }
+    if(stuntJump&&stuntJump.vehicle===vehicle){
+     const p=Math.min(1,(Date.now()-stuntJump.start)/1750);
+     vehicle.position.x=stuntJump.x;
+     vehicle.position.z=stuntJump.z-27*p;
+     vehicle.position.y=Math.sin(Math.PI*p)*10;
+     if(p>=1){vehicle.position.y=0;stuntJump=null;msg("LANDING! Line up for the SKYLOOP!");}
+    }
    }
-   if(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"||vehicle.userData.vehicleStyle==="helicopter"){
+   if(!stuntJump&&!(skyLoopRide&&skyLoopRide.vehicle===vehicle)&&(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"||vehicle.userData.vehicleStyle==="helicopter")){
  vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?(vehicle.userData.vehicleStyle==="helicopter"?7:(vehicle.userData.vehicleStyle==="aircraft"?9:5)):0,.045);
  if(vehicle.userData.mainRotor)vehicle.userData.mainRotor.rotation.y+=.48;
  if(vehicle.userData.tailRotor)vehicle.userData.tailRotor.rotation.x+=.62;
