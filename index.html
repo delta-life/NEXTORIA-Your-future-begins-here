@@ -447,6 +447,11 @@ body{
    <button onclick="phoneApp('world')"><span>🌦️</span>World & Weather</button>
    <button onclick="phoneApp('camera')"><span>🎥</span>Camera Views</button>
    <button onclick="phoneApp('places')"><span>🏙️</span>New Places</button>
+   <button onclick="phoneApp('mall')"><span>🛍️</span>Mega Mall</button>
+   <button onclick="phoneApp('estate')"><span>🏡</span>Luxury Estates</button>
+   <button onclick="phoneApp('university')"><span>🎓</span>University</button>
+   <button onclick="phoneApp('health')"><span>🏥</span>Health Centre</button>
+   <button onclick="phoneApp('sports')"><span>🏟️</span>Sports & Fun</button>
   </div>
   <div class="phone-bottom"><span></span></div>
  </div>
@@ -587,6 +592,11 @@ function phoneApp(app){
  else if(app==="world")openWorldControls();
  else if(app==="camera")openCameraControls();
  else if(app==="places")openNewPlacesMenu();
+ else if(app==="mall")openShop("mall");
+ else if(app==="estate")openProperties();
+ else if(app==="university")openShop("university");
+ else if(app==="health")openShop("hospital");
+ else if(app==="sports")openShop("sports");
 }
 
 function escapeTransferName(value){
@@ -1109,6 +1119,9 @@ function makeCity(){
  buildShop(16,-67,0xb8d7e8,"bank","NEXTORIA BANK");
  buildShop(48,-67,0xd9b7a0,"cafe","CITY CAFE");
  buildShop(0,-91,0xc5b3d9,"cinema","NEXTORIA CINEMA");
+ buildShop(72,-67,0xc8d8e8,"mall","NEXTORIA MEGA MALL");
+ buildShop(-72,-91,0xd7c7a8,"university","NEXTORIA UNIVERSITY");
+ buildShop(72,-91,0x9db7c8,"sports","NEXTORIA SPORTS CITY");
  // New city district: recreation, education, business and six denomination cathedrals.
  const newDistrict=[
   [-76.5,"club","THE LUXE CLUB",0x29233e],[-59.5,"oilCompany","NEXTORIA OIL & ENERGY",0x9b8b55],
@@ -1318,11 +1331,31 @@ function openShop(type){
   const idx=doors.find(d=>d.name==='property' && d.propertyIndex!==undefined && distance(player,d.object)<8)?.propertyIndex ?? 0;
   openProperties(idx);return;
  }
- const publicPlaces={hospital:['🏥 NEXTORIA HOSPITAL','Visit the city hospital. Doctor careers are available in NEXTORIA Careers.'],school:['🎓 NEXTORIA ACADEMY','A place for learning and future education features.'],bank:['🏦 NEXTORIA BANK','A city bank location. Your virtual wallet is available on the NEXTORIA Phone.'],cafe:['☕ CITY CAFE','A relaxing city cafe. Food service activities are planned for a future update.'],cinema:['🎬 NEXTORIA CINEMA','A place for entertainment and city events.']};
+ const publicPlaces={hospital:['🏥 NEXTORIA HOSPITAL','Visit the city hospital and access virtual health services.'],school:['🎓 NEXTORIA ACADEMY','A place for learning and future education features.'],bank:['🏦 NEXTORIA BANK','A city bank location. Your virtual wallet is available on the NEXTORIA Phone.'],cafe:['☕ CITY CAFE','A relaxing city cafe. Food service activities are planned for a future update.'],cinema:['🎬 NEXTORIA CINEMA','A place for entertainment and city events.']};
  if(publicPlaces[type]){
   document.getElementById("shopTitle").innerText=publicPlaces[type][0];
   document.getElementById("shopDescription").innerText=publicPlaces[type][1];
   html='<div class="decor-card"><strong>Welcome!</strong><div class="detail">This location is part of the expanded NEXTORIA city.</div></div>';
+ }
+ if(type==="mall"){
+  document.getElementById("shopTitle").innerText="🛍️ NEXTORIA MEGA MALL";
+  document.getElementById("shopDescription").innerText="A new shopping and entertainment destination.";
+  html='<div class="decor-card"><strong>Fashion Avenue</strong><div class="detail">Clothing, sneakers and accessories.</div><button onclick="openShop(\'fashion\')">Visit fashion stores</button></div><div class="decor-card"><strong>Food Court</strong><div class="detail">Snacks and refreshments from the supermarket collection.</div><button onclick="openShop(\'supermarket\')">Visit food court</button></div><div class="decor-card"><strong>Auto Gallery</strong><div class="detail">Explore vehicles at NTRUDER AUTOS.</div><button onclick="openShop(\'autos\')">Visit auto gallery</button></div><div class="decor-card"><strong>Movie House</strong><div class="detail">Visit the cinema for entertainment.</div><button onclick="openShop(\'cinema\')">Visit cinema</button></div>';
+ }
+ if(type==="university"){
+  document.getElementById("shopTitle").innerText="🎓 NEXTORIA UNIVERSITY";
+  document.getElementById("shopDescription").innerText="Choose a course and enrol in your virtual university journey.";
+  html='<div class="decor-card"><strong>Undergraduate programmes</strong><div class="detail">Business Administration · Computer Science · Engineering · Medicine · Media & Communication</div><div class="price">Enrolment: ₦50,000</div><button onclick="enrolUniversity()">ENROL NOW</button><div class="detail">Enrolled students can attend a virtual study session.</div><button onclick="universityStudy()">ATTEND STUDY SESSION</button></div>';
+ }
+ if(type==="sports"){
+  document.getElementById("shopTitle").innerText="🏟️ NEXTORIA SPORTS CITY";
+  document.getElementById("shopDescription").innerText="A sports and entertainment complex for friendly virtual activities.";
+  html='<div class="decor-card"><strong>⚽ Football Stadium</strong><div class="detail">Join a friendly kick-about and earn participation points.</div><button onclick="playSports('+"'football'"+')">PLAY FOOTBALL · ₦2,000</button></div><div class="decor-card"><strong>🏀 Basketball Court</strong><div class="detail">Try a quick shooting challenge.</div><button onclick="playSports('+"'basketball'"+')">PLAY BASKETBALL · ₦1,500</button></div><div class="decor-card"><strong>🎮 Entertainment Arena</strong><div class="detail">Enjoy a virtual event at Sports City.</div><button onclick="playSports('+"'arena'"+')">VISIT ARENA · FREE</button></div>';
+ }
+ if(type==="hospital"){
+  document.getElementById("shopTitle").innerText="🏥 NEXTORIA HOSPITAL & HEALTH CENTRE";
+  document.getElementById("shopDescription").innerText="Virtual health services for your character.";
+  html='<div class="decor-card"><strong>General check-up</strong><div class="detail">Routine virtual character check-up.</div><div class="price">₦5,000</div><button onclick="useHealthService('+"'checkup'"+')">BOOK CHECK-UP</button></div><div class="decor-card"><strong>Wellness consultation</strong><div class="detail">Speak with a virtual health professional.</div><div class="price">₦3,000</div><button onclick="useHealthService('+"'wellness'"+')">BOOK CONSULTATION</button></div><div class="decor-card"><strong>Emergency desk</strong><div class="detail">Visit the virtual reception desk.</div><button onclick="useHealthService('+"'emergency'"+')">VISIT RECEPTION · FREE</button></div>';
  }
  if(type==="club"){
   document.getElementById("shopTitle").innerText="✨ THE LUXE CLUB";
@@ -1372,6 +1405,28 @@ function openShop(type){
  document.getElementById("shopItems").innerHTML=html;
 }
 
+let universityEnrolled=false,universitySessions=0,sportsPoints=0,healthVisits=0;
+function enrolUniversity(){
+ if(universityEnrolled)return msg("You are already enrolled at NEXTORIA University.");
+ if(money<50000)return msg("You need ₦50,000 for enrolment.");
+ money-=50000;universityEnrolled=true;updateMoney();openShop("university");msg("Congratulations! You are now enrolled at NEXTORIA University.");
+}
+function universityStudy(){
+ if(!universityEnrolled)return msg("Enrol at NEXTORIA University first.");
+ universitySessions++;sportsPoints+=5;msg("Study session completed! You earned 5 campus points. Sessions: "+universitySessions+".");
+}
+function playSports(activity){
+ const costs={football:2000,basketball:1500,arena:0},cost=costs[activity];
+ if(money<cost)return msg("Not enough Naira for this activity.");
+ money-=cost;sportsPoints+=activity==="football"?10:activity==="basketball"?8:3;updateMoney();
+ msg("Great session! Your NEXTORIA activity points: "+sportsPoints+".");
+}
+function useHealthService(service){
+ const costs={checkup:5000,wellness:3000,emergency:0},cost=costs[service];
+ if(money<cost)return msg("Not enough Naira.");
+ money-=cost;healthVisits++;updateMoney();
+ msg(service==="emergency"?"You visited the virtual hospital reception.":"Your virtual "+service+" appointment is booked. Health visits: "+healthVisits+".");
+}
 function buyFood(i){
  let p=food[i];
  if(money<p[1])return msg("Not enough Naira!");
@@ -1857,7 +1912,10 @@ const propertyCatalog=[
  {name:"Executive Townhouse",price:7200000,rent:94000,description:"A spacious modern townhouse."},
  {name:"Royal Crest Villa",price:12500000,rent:165000,description:"A premium villa in the expanded neighbourhood."},
  {name:"Garden Court Home",price:4600000,rent:60000,description:"A welcoming home with extra outdoor space."},
- {name:"NEXTORIA Heights Mansion",price:18500000,rent:240000,description:"A large luxury residence with a private driveway."}
+ {name:"NEXTORIA Heights Mansion",price:18500000,rent:240000,description:"A large luxury residence with a private driveway."},
+ {name:"Palm Royale Estate Mansion",price:28500000,rent:380000,description:"A premium gated-estate mansion with landscaped gardens."},
+ {name:"Oceanview Signature Villa",price:36000000,rent:480000,description:"A luxury villa with a private pool and ocean-inspired design."},
+ {name:"The NEXTORIA Presidential Estate",price:52000000,rent:700000,description:"An exclusive grand residence in the luxury estate."}
 ];
 function openProperties(selectedIndex=null){
  shopOpen=true;currentShop="property";document.getElementById("shop").style.display="block";
