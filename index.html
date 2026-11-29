@@ -485,7 +485,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSun,worldAmbient,worldStars,worldRain,worldMoon;
+let scene,camera,renderer,player,car,drivingVehicle=null,playerBody,playerHead,playerHair,playerSkinMaterial,playerSun,worldAmbient,worldStars,worldRain,worldMoon;
 let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
 let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUntil=0;
@@ -512,6 +512,16 @@ const clothes=[
  ["Sneakers",35000,0xffffff],
  ["Black cap",8000,0x111111]
 ];
+
+const electronics=[
+ ["NEXTORIA Smart Phone",185000,"A new smartphone for your virtual inventory."],
+ ["Laptop Pro 14",650000,"A lightweight laptop for work and study."],
+ ["Wireless Headphones",48000,"Wireless audio accessories."],
+ ["Smart Watch",72000,"A digital watch for your character."],
+ ["Gaming Console",320000,"A home entertainment console."],
+ ["Bluetooth Speaker",55000,"A portable music speaker."]
+];
+const cafeMenu=[["Coffee",2500],["Chicken sandwich",4500],["Fruit smoothie",3500],["Meat pie",1800],["Ice cream",2000]];
 
 const dealership=[
  ["NTRUDER City Compact",850000,0x42a5f5,"compact"],
@@ -887,6 +897,7 @@ function applyCharacterAppearance(){
  const hair=characterProfile.hair||"Low cut";
  playerHair.visible=hair!=="Baldy";
  playerHair.material.color.setHex(0x17110e);
+ if(playerSkinMaterial)playerSkinMaterial.color.setHex(skinColors[characterProfile.skin]||0x8b542f);
  playerHair.scale.set(/Afro/i.test(hair)?1.18:1,/Afro/i.test(hair)?.85:/Baldy|Low cut/i.test(hair)?.28:/bone straight|braid|weaving|jada|shuku|pixie/i.test(hair)?.95:.45,1);
  playerHair.position.y=/Afro/i.test(hair)?2.32:2.25;
 }
@@ -1077,28 +1088,42 @@ return g;
 /* Living city pedestrians: these are local NPCs, not live online players. */
 window.nextoriaCitizens=[];
 function makeCitizen(index){
- const g=new THREE.Group(),skins=[0x8b542f,0x70452e,0xa66a43,0x593522],shirts=[0x1769aa,0x2f8b67,0xb44b42,0x9b7bce,0xd39b42,0xe5e9ef];
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.27,.32,.82,9),new THREE.MeshStandardMaterial({color:shirts[index%shirts.length]}));body.position.y=1.05;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:skins[index%skins.length]}));head.position.y=1.62;g.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,10,8),new THREE.MeshStandardMaterial({color:0x17110e}));hair.scale.y=.42;hair.position.y=1.78;g.add(hair);
- const legs=[];for(const x of [-.12,.12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.16),new THREE.MeshStandardMaterial({color:0x202c3a}));leg.position.set(x,.32,0);g.add(leg);legs.push(leg);}
+ const g=new THREE.Group(),skins=[0x8b542f,0x70452e,0xa66a43,0x593522,0xc58a62],shirts=[0x1769aa,0x2f8b67,0xb44b42,0x9b7bce,0xd39b42,0xe5e9ef],skin=new THREE.MeshStandardMaterial({color:skins[index%skins.length],roughness:.9}),shirt=new THREE.MeshStandardMaterial({color:shirts[index%shirts.length],roughness:.86}),trousers=new THREE.MeshStandardMaterial({color:[0x202c3a,0x30333c,0x514338][index%3],roughness:.95}),shoes=new THREE.MeshStandardMaterial({color:0x17191d,roughness:.9}),hairMat=new THREE.MeshStandardMaterial({color:[0x17110e,0x24160f,0x30251e][index%3]});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.48,4,8),shirt);torso.position.y=1.08;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.16,10),skin);neck.position.y=1.48;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),skin);head.position.y=1.68;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),hairMat);hair.scale.set(1,.48,1);hair.position.y=1.82;g.add(hair);
+ const eyesMat=new THREE.MeshStandardMaterial({color:0x17110e});
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyesMat);eye.position.set(side*.075,1.69,-.205);g.add(eye);}
+ const legs=[],arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.34,1.37,0);g.add(arm);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.34,10),shirt);sleeve.position.y=-.17;arm.add(sleeve);
+  const forearm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.08,.32,10),skin);forearm.position.y=-.48;arm.add(forearm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),skin);hand.position.y=-.67;arm.add(hand);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.13,.72,0);g.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.105,.09,.35,10),trousers);thigh.position.y=-.18;leg.add(thigh);
+  const shin=new THREE.Mesh(new THREE.CylinderGeometry(.075,.07,.31,10),trousers);shin.position.y=-.5;leg.add(shin);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.17,.1,.27),shoes);shoe.position.set(0,-.7,-.045);leg.add(shoe);legs.push(leg);
+ }
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const routes=[[[-60,5],[-60,-55],[0,-55],[0,-12],[55,-12],[55,-55]],[[-95,-190],[-62,-190],[-62,-235],[-20,-235],[20,-235]],[[105,-260],[155,-260],[155,-315],[105,-315],[105,-360]],[[-25,20],[25,20],[25,58],[-25,58]]];
- const route=routes[index%routes.length],p=route[index%route.length];g.userData={legs,route,routeIndex:index%route.length,speed:.025+(index%4)*.008,phase:index*.7};
+ const route=routes[index%routes.length],p=route[index%route.length];g.userData={legs,arms,route,routeIndex:index%route.length,speed:.025+(index%4)*.008,phase:index*.7};
  g.position.set(p[0]+(index%3-1)*1.5,0,p[1]+(index%2?1:-1)*1.5);scene.add(g);window.nextoriaCitizens.push(g);
 }
-function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<24;i++)makeCitizen(i);}
+function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<36;i++)makeCitizen(i);}
 function updateNextoriaCitizens(){
  if(!window.nextoriaCitizens)return;const now=Date.now()*.006;
  window.nextoriaCitizens.forEach(c=>{const route=c.userData.route;let idx=c.userData.routeIndex,target=route[idx],dx=target[0]-c.position.x,dz=target[1]-c.position.z,len=Math.hypot(dx,dz);
   if(len<1.4){c.userData.routeIndex=(idx+1)%route.length;return;}
   const step=Math.min(c.userData.speed,len);c.position.x+=dx/len*step;c.position.z+=dz/len*step;c.rotation.y=Math.atan2(-dx,-dz);
-  c.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now+c.userData.phase+i*Math.PI)*.48);
+  c.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now+c.userData.phase+i*Math.PI)*.48);c.userData.arms.forEach((arm,i)=>arm.rotation.x=Math.sin(now+c.userData.phase+(1-i)*Math.PI)*.34);
  });
 }
 function openCitizensHub(){
  shopOpen=true;currentShop="citizens";document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="🚶 NEXTORIA CITIZENS & ONLINE";document.getElementById("shopDescription").innerText="The cities now have local residents walking around.";
- document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 24 city residents</strong><div class="detail">Residents walk around streets in Delta and Onitsha. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 24 city residents</strong><div class="detail">36 residents with faces, arms, hands, legs and walking animations move around Delta and Onitsha. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
  document.getElementById("message").innerText="";
 }
 function visitCityPlace(x,z,name){if(insideInterior)exitInterior();driving=false;drivingVehicle=null;player.visible=true;player.position.set(x,0,z+9);closeShop();msg("You arrived at "+name+".");}
@@ -1484,6 +1509,30 @@ function makeCity(){
  playerHair.position.y=2.25;
  playerHair.castShadow=true;player.add(playerHair);
 
+ // Full character rig with visible shoulders, arms, hands, legs and shoes.
+ playerArms=[];playerLegs=[];
+ const limbSkin=new THREE.MeshStandardMaterial({color:0x8b542f,roughness:.88});playerSkinMaterial=limbSkin;
+ const limbCloth=new THREE.MeshStandardMaterial({color:0x1769aa,roughness:.82});
+ const trouserMat=new THREE.MeshStandardMaterial({color:0x26384c,roughness:.92});
+ const shoeMat=new THREE.MeshStandardMaterial({color:0x171b22,roughness:.86});
+ const jointSphere=(parent,x,y,z,r,mat)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;};
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.48,1.52,0);player.add(arm);
+  const upper=new THREE.Mesh(new THREE.CylinderGeometry(.115,.14,.43,12),limbCloth);upper.position.y=-.22;arm.add(upper);
+  jointSphere(arm,0,-.44,0,.12,limbSkin);
+  const forearm=new THREE.Mesh(new THREE.CylinderGeometry(.085,.105,.34,12),limbSkin);forearm.position.y=-.61;arm.add(forearm);
+  jointSphere(arm,0,-.82,0,.105,limbSkin);
+  arm.traverse(o=>{if(o.isMesh)o.castShadow=true;});playerArms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.22,.43,0);player.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.14,.12,.38,12),trouserMat);thigh.position.y=-.2;leg.add(thigh);
+  const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.09,.34,12),trouserMat);shin.position.y=-.55;leg.add(shin);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.13,.34),shoeMat);shoe.position.set(0,-.76,-.075);leg.add(shoe);
+  leg.traverse(o=>{if(o.isMesh)o.castShadow=true;});playerLegs.push(leg);
+ }
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.2,12),limbSkin);neck.position.y=1.72;player.add(neck);
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x17110e,roughness:.5});
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);eye.position.set(side*.14,2.03,-.365);player.add(eye);}
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),limbSkin);nose.position.set(0,1.96,-.405);player.add(nose);
  player.position.set(0,0,5);
  scene.add(player);
  applyCharacterAppearance();
@@ -1602,11 +1651,21 @@ function openShop(type){
   });
  }
 
- if(type==="property"){
+ if(type==="cafe"){
+  document.getElementById("shopTitle").innerText="☕ CITY CAFE";
+  document.getElementById("shopDescription").innerText="Order a snack or drink and enjoy the cafe.";
+  html='<div class="decor-card"><strong>☕ Cafe menu</strong><div class="detail">Fresh virtual cafe treats. Purchases are added to your inventory.</div><button onclick="buyCafeItem(0)">Coffee · ₦2,500</button><button onclick="buyCafeItem(1)">Chicken sandwich · ₦4,500</button><button onclick="buyCafeItem(2)">Fruit smoothie · ₦3,500</button><button onclick="buyCafeItem(3)">Meat pie · ₦1,800</button><button onclick="buyCafeItem(4)">Ice cream · ₦2,000</button></div>';
+ }
+ if(type==="electronics"){
+  document.getElementById("shopTitle").innerText="📱 NEXTORIA TECH STORE";
+  document.getElementById("shopDescription").innerText="Shop devices and accessories. Purchases are added to your inventory.";
+  html=electronics.map((p,i)=>'<div class="decor-card"><strong>'+p[0]+'</strong><div class="price">₦'+p[1].toLocaleString("en-NG")+'</div><div class="detail">'+p[2]+'</div><button onclick="buyElectronics('+i+')">Buy item</button></div>').join("");
+ }
+  if(type==="property"){
   const idx=doors.find(d=>d.name==='property' && d.propertyIndex!==undefined && distance(player,d.object)<8)?.propertyIndex ?? 0;
   openProperties(idx);return;
  }
- const publicPlaces={hospital:['🏥 NEXTORIA HOSPITAL','Visit the city hospital and access virtual health services.'],school:['🎓 NEXTORIA ACADEMY','A place for learning and future education features.'],bank:['🏦 NEXTORIA BANK','A city bank location. Your virtual wallet is available on the NEXTORIA Phone.'],cafe:['☕ CITY CAFE','A relaxing city cafe. Food service activities are planned for a future update.'],cinema:['🎬 NEXTORIA CINEMA','A place for entertainment and city events.']};
+ const publicPlaces={hospital:['🏥 NEXTORIA HOSPITAL','Visit the city hospital and access virtual health services.'],school:['🎓 NEXTORIA ACADEMY','A place for learning and future education features.'],bank:['🏦 NEXTORIA BANK','A city bank location. Your virtual wallet is available on the NEXTORIA Phone.'],cinema:['🎬 NEXTORIA CINEMA','A place for entertainment and city events.']};
  if(publicPlaces[type]){
   document.getElementById("shopTitle").innerText=publicPlaces[type][0];
   document.getElementById("shopDescription").innerText=publicPlaces[type][1];
@@ -1726,6 +1785,18 @@ function buyClothes(i){
  playerBody.material.color.setHex(p[2]);
  updateMoney();
  msg(p[0]+" purchased! Outfit changed.");
+}
+function buyCafeItem(i){
+ const p=cafeMenu[i];if(!p)return;
+ if(money<p[1])return msg("Not enough Naira!");
+ money-=p[1];inventory.push({name:p[0],price:p[1],type:"cafe"});
+ updateMoney();msg(p[0]+" purchased from City Cafe!");
+}
+function buyElectronics(i){
+ const p=electronics[i];if(!p)return;
+ if(money<p[1])return msg("Not enough Naira!");
+ money-=p[1];inventory.push({name:p[0],price:p[1],type:"electronics"});
+ updateMoney();msg(p[0]+" purchased! Check your inventory.");
 }
 
 const boatCatalog=[["NTRUDER River Cruiser",12500000,0xeeeeee],["NEXTORIA Passenger Ferry",28500000,0xe8bd63],["NTRUDER Speedboat",9500000,0xd51f2a],["NEXTORIA Luxury Yacht",85000000,0x1e7b91],["NEXTORIA Coast Guard Vessel",42000000,0x2f6d91]];
@@ -2562,7 +2633,7 @@ function animate(){
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    player.rotation.y+=(steer*.04)+(stickSteer*.045);
-   if(forward)player.translateZ(-forward*.16);
+   if(forward){player.translateZ(-forward*.16);const walk=Date.now()*.012;playerLegs.forEach((leg,i)=>leg.rotation.x=Math.sin(walk+i*Math.PI)*.48);playerArms.forEach((arm,i)=>arm.rotation.x=Math.sin(walk+(1-i)*Math.PI)*.32);}else{playerLegs.forEach(leg=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,0,.18));playerArms.forEach(arm=>arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,0,.18));}
   }
 
   doors.forEach(d=>{
