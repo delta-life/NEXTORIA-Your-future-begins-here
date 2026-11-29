@@ -1950,7 +1950,7 @@ function openShop(type){
   const friendName=friendHomeNames[type];
   document.getElementById("shopTitle").innerText="🏡 "+friendName+"'S HOME";
   document.getElementById("shopDescription").innerText="Visit your neighbour's home. This is a local computer-controlled character.";
-  html='<div class="decor-card"><strong>Welcome to '+friendName+'\\'s home!</strong><div class="detail">Spend time with your neighbour and build your local social circle.</div><button data-friend="'+friendName+'" onclick="hangoutWithFriend(this.dataset.friend)">SAY HELLO · FREE</button></div>';
+  html='<div class="decor-card"><strong>Welcome to '+friendName+' home!</strong><div class="detail">Spend time with your neighbour and build your local social circle.</div><button data-friend="'+friendName+'" onclick="hangoutWithFriend(this.dataset.friend)">SAY HELLO · FREE</button></div>';
  }
  if(type==="restaurant"){
   document.getElementById("shopTitle").innerText="🍽️ NEXTORIA FAMILY RESTAURANT";document.getElementById("shopDescription").innerText="Order a meal. Purchases use virtual Naira and go into your inventory.";
