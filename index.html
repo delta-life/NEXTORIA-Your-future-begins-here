@@ -1144,11 +1144,11 @@ function makeCitizen(index){
   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.17,.1,.27),shoes);shoe.position.set(0,-.7,-.045);leg.add(shoe);legs.push(leg);
  }
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
- const routes=[[[-60,5],[-60,-55],[0,-55],[0,-12],[55,-12],[55,-55]],[[-95,-190],[-62,-190],[-62,-235],[-20,-235],[20,-235]],[[105,-260],[155,-260],[155,-315],[105,-315],[105,-360]],[[-25,20],[25,20],[25,58],[-25,58]]];
- const route=routes[index%routes.length],p=route[index%route.length];g.userData={legs,arms,route,routeIndex:index%route.length,speed:.025+(index%4)*.008,phase:index*.7};
+ const routes=[[[-60,5],[-60,-55],[0,-55],[0,-12],[55,-12],[55,-55]],[[-95,-190],[-62,-190],[-62,-235],[-20,-235],[20,-235]],[[105,-260],[155,-260],[155,-315],[105,-315],[105,-360]],[[-25,20],[25,20],[25,58],[-25,58]],[[620,-455],[700,-455],[700,-390],[620,-390]],[[800,-455],[880,-455],[880,-390],[800,-390]],[[980,-455],[1060,-455],[1060,-390],[980,-390]],[[620,-285],[700,-285],[700,-220],[620,-220]],[[800,-285],[880,-285],[880,-220],[800,-220]],[[980,-285],[1060,-285],[1060,-220],[980,-220]],[[650,-75],[730,-75],[730,-20],[650,-20]],[[850,-75],[930,-75],[930,-20],[850,-20]]];
+ const route=routes[index%routes.length],p=route[index%route.length];g.userData={legs,arms,route,routeIndex:index%route.length,speed:.045+(index%4)*.01,phase:index*.7};
  g.position.set(p[0]+(index%3-1)*1.5,0,p[1]+(index%2?1:-1)*1.5);scene.add(g);window.nextoriaCitizens.push(g);
 }
-function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<120;i++)makeCitizen(i);}
+function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<160;i++)makeCitizen(i);}
 function updateNextoriaCitizens(){
  if(!window.nextoriaCitizens)return;const now=Date.now()*.006;
  window.nextoriaCitizens.forEach(c=>{const route=c.userData.route;let idx=c.userData.routeIndex,target=route[idx],dx=target[0]-c.position.x,dz=target[1]-c.position.z,len=Math.hypot(dx,dz);
@@ -1467,6 +1467,96 @@ function makeCity(){
  box(350,.025,-250,230,.07,10,0x30343a);
  box(350,.025,-390,230,.07,10,0x30343a);
 
+ // ================================================================
+ // NEXTORIA EASTERN EXPANSION — a spacious open-world city district.
+ // Wide blocks, a long boulevard, separate business/residential zones,
+ // landscaped parkland and a connected street grid reduce crowding.
+ box(820,-.56,-300,780,1.05,640,0x399b45);
+ // Six-lane-feel boulevard linking Port Harcourt to the new district.
+ box(820,.025,-330,760,.09,22,0x292f35);
+ box(820,.085,-330,760,.035,.42,0xe8bd63);
+ for(let x=465;x<1190;x+=18){
+  box(x,.105,-337,7,.025,.18,0xf7f2dd);
+  box(x,.105,-323,7,.025,.18,0xf7f2dd);
+ }
+ // Long north-south avenues and wide cross streets.
+ for(const x of [600,780,960,1140])box(x,.025,-330,16,.09,430,0x30343a);
+ for(const z of [-500,-420,-330,-240,-150])box(820,.025,z,760,.09,14,0x30343a);
+ // Clear lane markings and junction markings.
+ for(const z of [-500,-420,-240,-150]){
+  for(let x=470;x<1180;x+=22)box(x,.095,z,7,.025,.18,0xf2e7bd);
+ }
+ for(const x of [600,780,960,1140]){
+  for(let z=-520;z<-120;z+=22)box(x,.095,z,.18,.025,7,0xf2e7bd);
+ }
+ // A second row of commercial towers with breathing room between blocks.
+ addSkylineTower(690,-460,27,25,58,0x536b80);
+ addSkylineTower(870,-460,30,26,76,0x6b7f91);
+ addSkylineTower(1050,-460,28,25,52,0x8b796b);
+ addSkylineTower(690,-280,26,24,46,0x647d8e);
+ addSkylineTower(870,-280,29,25,66,0x597b70);
+ addSkylineTower(1050,-280,29,26,82,0x526b72);
+ // Distinct destinations along the new downtown streets.
+ buildShop(690,-405,0x416d8d,"eastCivic","NEXTORIA EAST CIVIC CENTRE");
+ buildShop(870,-405,0x8b654c,"eastHotel","NEXTORIA GRAND HOTEL");
+ buildShop(1050,-405,0x536b50,"eastTech","NEXTORIA TECHNOLOGY PARK");
+ buildShop(690,-225,0x536080,"eastMuseum","NEXTORIA CITY MUSEUM");
+ buildShop(870,-225,0xb68a55,"eastAuto","NEXTORIA AUTO PLAZA");
+ buildShop(1050,-225,0x416d8d,"eastExchange","NEXTORIA BUSINESS EXCHANGE");
+ // Spacious suburban neighbourhood south of downtown.
+ box(820,-.52,-40,600,1,170,0x4b9b4b);
+ box(820,.025,-105,600,.08,12,0x30343a);
+ box(820,.025,25,600,.08,12,0x30343a);
+ for(const x of [650,800,950,1100])box(x,.025,-40,10,.08,170,0x30343a);
+ const suburbanPalette=[0xd7b18a,0xb8c8d5,0xd8c4a2,0xb7c5ad,0xc9a6a0,0xd6d0c2];
+ for(let row=0;row<2;row++){
+  for(let n=0;n<6;n++){
+   const hx=690+n*78,hz=row===0?-75: -5;
+   box(hx,3,hz,15,6,13,suburbanPalette[(n+row)%suburbanPalette.length]);
+   box(hx,6.25,hz,16,1,14,[0x34465a,0x6c3e32,0x536b59][n%3]);
+   box(hx-4,3,hz+6.65,3,2.1,.16,0x173e59);
+   box(hx+4,3,hz+6.65,3,2.1,.16,0x173e59);
+   box(hx,1.35,hz+6.72,2.2,2.7,.18,0x68452d);
+  }
+ }
+ // Riverside-style urban park with a lake, fountain, walking paths and trees.
+ box(1160,-.32,95,170,.35,150,0x5ba65b);
+ box(1160,-.08,95,62,.16,44,0x248fbd);
+ const parkFountain=new THREE.Mesh(new THREE.CylinderGeometry(5,6,1.2,24),new THREE.MeshStandardMaterial({color:0xd9e1e8,metalness:.35,roughness:.35}));
+ parkFountain.position.set(1160,.28,95);scene.add(parkFountain);
+ const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.8,3.8,.18,24),new THREE.MeshStandardMaterial({color:0x8ee5f4,metalness:.25,roughness:.18,emissive:0x164c5b}));
+ fountainWater.position.set(1160,.98,95);scene.add(fountainWater);
+ for(let p=0;p<18;p++){
+  const angle=p*Math.PI/9,tx=1160+Math.cos(angle)*68,tz=95+Math.sin(angle)*58;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.45,.65,4,8),new THREE.MeshStandardMaterial({color:0x765039}));
+  trunk.position.set(tx,2,tz);scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(3.2,10,8),new THREE.MeshStandardMaterial({color:[0x287744,0x347f42,0x4c9148][p%3],roughness:1}));
+  crown.position.set(tx,5,tz);crown.scale.y=1.15;scene.add(crown);
+ }
+ // Streetlights along the main boulevard and side avenues.
+ for(let x=500;x<=1160;x+=44){
+  for(const side of [-1,1]){
+   const lx=x,lz=-330+side*17;
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,8,8),new THREE.MeshStandardMaterial({color:0x34404b,metalness:.55,roughness:.45}));
+   pole.position.set(lx,4,lz);scene.add(pole);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(2,.16,.16),new THREE.MeshStandardMaterial({color:0x34404b}));
+   arm.position.set(lx+1,7.7,lz);scene.add(arm);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.4,.22,.55),new THREE.MeshStandardMaterial({color:0xffe4a6,emissive:0xffcf70,emissiveIntensity:.28}));
+   lamp.position.set(lx+1.7,7.55,lz);scene.add(lamp);
+  }
+ }
+ // Green medians, sidewalks and planted verges soften the wider roads.
+ for(let x=520;x<1160;x+=80){
+  box(x,.12,-330,28,.12,2.4,0x4b8b4c);
+  box(x,.12,-318,28,.12,1.8,0x4b8b4c);
+ }
+ // Wayfinding signs mark the new open-world districts.
+ for(const sign of [[520,-330,"EAST CITY"],[1120,-330,"PARK & ESTATES"]]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.28,5,.28),new THREE.MeshStandardMaterial({color:0x34404b}));
+  post.position.set(sign[0],2.5,sign[1]-13);scene.add(post);
+  const board=new THREE.Mesh(new THREE.BoxGeometry(12,2.2,.35),new THREE.MeshStandardMaterial({color:0x143d57,roughness:.55}));
+  board.position.set(sign[0]+5,5,sign[1]-13);scene.add(board);
+ }
  // Main street
  box(0,.02,0,260,.05,14,0x333333);
  box(0,.05,0,200,.02,.2,0xffffff);
