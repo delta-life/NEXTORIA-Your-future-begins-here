@@ -584,7 +584,7 @@ function phoneApp(app){
   document.getElementById("shopTitle").innerText="🗺️ NEXTORIA CITY MAP";
   document.getElementById("shopDescription").innerText="Explore NEXTORIA, now expanded with a second residential district and more places to discover.";
   document.getElementById("shopItems").innerHTML=
-   `<div class="decor-card"><strong>City locations</strong><div class="detail">🏠 Twelve residential homes across two neighbourhoods</div><div class="detail">🏥 NEXTORIA HOSPITAL</div><div class="detail">🎓 NEXTORIA ACADEMY</div><div class="detail">🏦 NEXTORIA BANK</div><div class="detail">☕ CITY CAFE</div><div class="detail">🎬 NEXTORIA CINEMA</div><div class="detail">🛒 DELTA SUPERMARKET</div><div class="detail">👕 DELTA FASHION STORE</div><div class="detail">🚘 NTRUDER AUTOS</div><div class="detail">🏠 Property ownership</div><div class="detail">💬 Social contacts</div><div class="detail">🌦️ Dynamic weather and time</div></div>`;
+   `<div class="decor-card"><strong>City locations</strong><div class="detail">🏠 Twelve residential homes across two neighbourhoods</div><div class="detail">🌉 Tower Bridge-style River Niger drawbridge to ONITSHA CITY</div><div class="detail">🏙️ ONITSHA CITY: mall, hotel, main market and city hall</div><div class="detail">🛥️ River Niger ferry route and boat dealership</div><div class="detail">🏥 NEXTORIA HOSPITAL</div><div class="detail">🎓 NEXTORIA ACADEMY</div><div class="detail">🏦 NEXTORIA BANK</div><div class="detail">☕ CITY CAFE</div><div class="detail">🎬 NEXTORIA CINEMA</div><div class="detail">🛒 DELTA SUPERMARKET</div><div class="detail">👕 DELTA FASHION STORE</div><div class="detail">🚘 NTRUDER AUTOS</div><div class="detail">🏠 Property ownership</div><div class="detail">💬 Social contacts</div><div class="detail">🌦️ Dynamic weather and time</div></div>`;
   document.getElementById("message").innerText="";
  }else if(app==="property")openProperties();
  else if(app==="social")openSocial();
@@ -952,6 +952,15 @@ function buildShop(x,z,color,name,label){
  }
 }
 
+function makeFerry(color=0xe8edf2){
+ const boat=new THREE.Group(),hullMat=new THREE.MeshStandardMaterial({color:0x24384c,metalness:.35,roughness:.5}),deckMat=new THREE.MeshStandardMaterial({color,metalness:.25,roughness:.48});
+ const hull=new THREE.Mesh(new THREE.BoxGeometry(7,.75,15),hullMat);hull.position.y=.15;boat.add(hull);
+ const bow=new THREE.Mesh(new THREE.ConeGeometry(3.5,5,4),hullMat);bow.rotation.x=Math.PI/2;bow.position.set(0,.12,-9);boat.add(bow);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(4,2.1,5),deckMat);cabin.position.set(0,1.45,1);boat.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(4.5,.25,5.5),new THREE.MeshStandardMaterial({color:0xe8bd63}));roof.position.set(0,2.62,1);boat.add(roof);
+ for(const x of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.BoxGeometry(.08,.9,3.5),new THREE.MeshStandardMaterial({color:0x70c9e8,metalness:.45,roughness:.15}));w.position.set(x,1.5,1);boat.add(w);}
+ boat.userData.vehicleStyle="boat";boat.userData.maxSpeedKmh=65;return boat;
+}
 function makeCar(color,style="sedan"){
  const g=new THREE.Group();
  g.userData.vehicleStyle=style;
@@ -1100,39 +1109,43 @@ function makeCity(){
  // Sandy riverbanks and a green riverside promenade.
  box(-25,-.05,-382,4,.3,274,0xb49a69);
  box(25,-.05,-382,4,.3,274,0xb49a69);
- // Delta-to-Onitsha Niger Bridge, with raised deck, guardrails and concrete piers.
- box(0,2.25,-330,100,.9,13,0x4b5661);
- box(0,2.78,-330,100,.16,.32,0xe7bd6d);
- for(const side of [-1,1]){
-  box(0,3.15,-330+side*6.1,100,.55,.35,0xb9c5cf);
-  for(let x=-46;x<=46;x+=8)box(x,3.55,-330+side*6.1,.22,.55,.22,0x344b5d);
-  for(let x of [-35,0,35])box(x,.65,-330,2,2.2,2,0x69747b);
+ // Tower Bridge-inspired NEXTORIA drawbridge across the River Niger.
+ // Twin hinged leaves open for ferries; clear road approaches keep cars moving.
+ box(-29,2.25,-330,42,.9,13,0x4b5661);box(29,2.25,-330,42,.9,13,0x4b5661);
+ box(-29,2.78,-330,42,.16,.32,0xe7bd6d);box(29,2.78,-330,42,.16,.32,0xe7bd6d);
+ window.nextoriaBridgeLeaves=[];window.nextoriaBridgeAngle=0;window.nextoriaBridgeTarget=0;
+ function makeBridgeLeaf(side){
+  const pivot=new THREE.Group();pivot.position.set(side*8,2.7,-330);
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(8,.9,13),new THREE.MeshStandardMaterial({color:0x4b5661,roughness:.86}));
+  slab.position.set(-side*4,0,0);slab.castShadow=true;slab.receiveShadow=true;pivot.add(slab);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.32),new THREE.MeshStandardMaterial({color:0xe7bd6d}));
+  stripe.position.set(-side*4,.53,0);pivot.add(stripe);
+  for(const edge of [-1,1]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(8,.55,.35),new THREE.MeshStandardMaterial({color:0xb9c5cf}));
+   rail.position.set(-side*4,.88,edge*6.1);pivot.add(rail);
+   for(let n=1;n<8;n++){const post=new THREE.Mesh(new THREE.BoxGeometry(.18,.55,.2),new THREE.MeshStandardMaterial({color:0x344b5d}));post.position.set(-side*n,.98,edge*6.1);pivot.add(post);}
+  }
+  scene.add(pivot);window.nextoriaBridgeLeaves.push({pivot,side});
  }
- // Sloped, drivable road ramps connect both riverbanks to the raised bridge deck.
- // The dark ramp surfaces meet the deck exactly, avoiding the old vertical step.
- function bridgeRamp(x1,y1,x2,y2){
-  const z1=-336.5,z2=-323.5;
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute("position",new THREE.Float32BufferAttribute([
-   x1,y1,z1, x2,y2,z1, x2,y2,z2,
-   x1,y1,z1, x2,y2,z2, x1,y1,z2
-  ],3));
-  geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x333333,side:THREE.DoubleSide,roughness:.92}));
-  mesh.position.y=.035;mesh.receiveShadow=true;scene.add(mesh);
- }
- bridgeRamp(-75,.08,-50,2.7);
- bridgeRamp(50,2.7,75,.08);
- box(-62,1.3,-330,26,2.55,13,0x59636a);
- box(62,1.3,-330,26,2.55,13,0x59636a);
- // Approach lane markings.
- box(-62,1.38,-330,22,.025,.18,0xf5e7b5);
- box(62,1.38,-330,22,.025,.18,0xf5e7b5);
- // Delta and Onitsha gateway signs mark the two ends of the crossing.
- box(-57,4,-330,1,8,13,0x1b4260);
- box(-57,8.7,-330,12,.6,.5,0xe8bd63);
- box(57,4,-330,1,8,13,0x1b4260);
- box(57,8.7,-330,12,.6,.5,0xe8bd63);
+ makeBridgeLeaf(-1);makeBridgeLeaf(1);
+ for(const x of [-35,0,35])box(x,.65,-330,2,2.2,2,0x69747b);
+ // Feeder roads join the existing city grid directly to both bridge approaches.
+ box(-97,.02,-330,44,.08,12,0x333333);box(97,.02,-330,44,.08,12,0x333333);
+ box(-97,.02,-215,10,.08,230,0x333333);box(97,.02,-215,10,.08,230,0x333333);
+ for(const x of [-57,57]){box(x,4,-337.7,1,8,1,0x1b4260);box(x,8.7,-337.7,12,.6,.5,0xe8bd63);}
+ const ferry=makeFerry(0xeeeeee);ferry.position.set(0,.05,-430);scene.add(ferry);
+ window.nextoriaFerry=ferry;window.nextoriaFerryDirection=1;
+ // ONITSHA CITY: the second destination across the eastern bank.
+ box(125,-.55,-300,170,1,270,0x399b45);
+ box(125,.02,-330,170,.08,12,0x333333);
+ box(105,.02,-270,10,.08,135,0x333333);box(155,.02,-270,10,.08,135,0x333333);
+ box(130,.02,-230,120,.08,10,0x333333);box(130,.02,-300,120,.08,10,0x333333);
+ buildShop(105,-275,0x416d8d,"onitshaMall","ONITSHA CITY MALL");
+ buildShop(155,-275,0x8b654c,"onitshaHotel","ONITSHA RIVER VIEW HOTEL");
+ buildShop(105,-365,0x536b50,"onitshaMarket","ONITSHA MAIN MARKET");
+ buildShop(155,-365,0x536080,"onitshaCivic","ONITSHA CITY HALL");
+ box(130,7,-405,2,14,2,0x203e58);box(130,14.5,-405,34,1.2,2,0xe8bd63);
+ box(130,12.5,-405,30,.5,1,0x183a55);
  // Waterfall at the far end of the town where the River Niger meets a deep basin.
  box(0,-.15,-518,66,.4,34,0x126c9b);
  box(0,8,-500,38,16,1.2,0x4b625e);
@@ -1530,10 +1543,12 @@ function openShop(type){
  }
  if(type==="autos"){
   document.getElementById("shopTitle").innerText="🚗 NTRUDER AUTOS";
-  document.getElementById("shopDescription").innerText="Choose your next ride.";
+  document.getElementById("shopDescription").innerText="Choose your next ride: cars, motorcycles, aircraft, helicopters and River Niger boats.";
   dealership.forEach((p,i)=>{
    html+=`<div class="decor-card"><strong>🚘 ${p[0]}</strong><div class="price">₦${p[1].toLocaleString()}</div><div class="detail">${p[3].toUpperCase()} CLASS · NTRUDER AUTOS</div><button onclick="buyCar(${i})">Buy car</button></div>`;
   });
+  html+='<h3>🛥️ BOATS & SEA VEHICLES</h3><div class="detail">Buy a boat and drive it on the River Niger. Use the arrow keys or joystick.</div>';
+  boatCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🛥️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><div class="detail">RIVER / SEA VEHICLE · NTRUDER MARINE</div><button onclick="buyBoat(${i})">Buy boat</button></div>`;});
   html+='<h3>🏍️ MOTORCYCLES</h3>';
   motorcycleCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🏍️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><button onclick="buyMotorcycle(${i})">Buy motorcycle</button></div>`;});
   html+='<h3>✈️ AIRCRAFT & PRIVATE JETS</h3><div class="detail">Buy an aircraft, then choose it from YOUR GARAGE and use the FLY / LAND control.</div>';
@@ -1591,6 +1606,13 @@ function buyClothes(i){
  msg(p[0]+" purchased! Outfit changed.");
 }
 
+const boatCatalog=[["NTRUDER River Cruiser",12500000,0xeeeeee],["NEXTORIA Passenger Ferry",28500000,0xe8bd63],["NTRUDER Speedboat",9500000,0xd51f2a],["NEXTORIA Luxury Yacht",85000000,0x1e7b91],["NEXTORIA Coast Guard Vessel",42000000,0x2f6d91]];
+function buyBoat(i){
+ const p=boatCatalog[i];if(!p)return;if(money<p[1])return msg("Not enough Naira to buy this boat.");
+ money-=p[1];const boat=makeFerry(p[2]);const slot=carsOwned.length;
+ boat.position.set(0,.05,-455-slot*18);scene.add(boat);carsOwned.push({object:boat,name:p[0],price:p[1]});
+ updateMoney();msg(p[0]+" purchased! It is waiting on the River Niger. Open YOUR GARAGE and choose DRIVE.");openShop("autos");
+}
 function buyCar(i){
  let p=dealership[i];
  if(money<p[1])return msg("Not enough Naira!");
@@ -2142,7 +2164,7 @@ function startDrivingPark(){
  msg(driving?"STUNT SESSION ON! Drift around the circular pad, then line up with the glowing ramp.":"STUNT SESSION ON! Get into a vehicle and head to the circular arena on the east side.");
 }
 function makeChurchOffering(amount,church){if(money<amount)return msg("Not enough Naira for that offering.");money-=amount;updateMoney();msg("Your optional virtual offering of ₦"+amount.toLocaleString("en-NG")+" was recorded at "+church+" Cathedral. Thank you.");}
-function openNewPlacesMenu(){shopOpen=true;currentShop="places";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🏙️ NEW NEXTORIA LOCATIONS";document.getElementById("shopDescription").innerText="Choose a destination to visit.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>✨ The Luxe Club</strong><div class="detail">Luxury non-alcoholic drinks</div><button onclick="openShop('club')">Visit club</button></div><div class="decor-card"><strong>🛢️ NEXTORIA Oil & Energy</strong><button onclick="openShop('oilCompany')">Visit oil company</button></div><div class="decor-card"><strong>🎓 Victoria Coker Memorial School</strong><button onclick="openShop('victoriaSchool')">Visit school</button></div><div class="decor-card"><strong>🏁 NEXTORIA Driving Park</strong><button onclick="openShop('drivingPark')">Visit driving park</button></div>${[["churchCatholic","Catholic Cathedral"],["churchAnglican","Anglican Cathedral"],["churchPentecostal","Pentecostal Cathedral"],["churchCelestial","Celestial Cathedral"],["churchJehovah","Jehovah Witness Cathedral"],["churchGodsKing","God's King Society Cathedral"]].map(([t,n])=>`<div class="decor-card"><strong>⛪ ${n}</strong><button onclick="openShop('${t}')">Visit</button></div>`).join("")}`;}
+function openNewPlacesMenu(){shopOpen=true;currentShop="places";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🏙️ NEW NEXTORIA LOCATIONS";document.getElementById("shopDescription").innerText="Choose a destination to visit.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🏙️ ONITSHA CITY</strong><div class="detail">Cross the River Niger drawbridge to explore the second city.</div><button onclick="msg('Follow the road to the Tower Bridge crossing, then continue into Onitsha.')">Visit Onitsha</button></div><div class="decor-card"><strong>✨ The Luxe Club</strong><div class="detail">Luxury non-alcoholic drinks</div><button onclick="openShop('club')">Visit club</button></div><div class="decor-card"><strong>🛢️ NEXTORIA Oil & Energy</strong><button onclick="openShop('oilCompany')">Visit oil company</button></div><div class="decor-card"><strong>🎓 Victoria Coker Memorial School</strong><button onclick="openShop('victoriaSchool')">Visit school</button></div><div class="decor-card"><strong>🏁 NEXTORIA Driving Park</strong><button onclick="openShop('drivingPark')">Visit driving park</button></div>${[["churchCatholic","Catholic Cathedral"],["churchAnglican","Anglican Cathedral"],["churchPentecostal","Pentecostal Cathedral"],["churchCelestial","Celestial Cathedral"],["churchJehovah","Jehovah Witness Cathedral"],["churchGodsKing","God's King Society Cathedral"]].map(([t,n])=>`<div class="decor-card"><strong>⛪ ${n}</strong><button onclick="openShop('${t}')">Visit</button></div>`).join("")}`;}
 function openCameraControls(){shopOpen=true;currentShop="camera";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🎥 CAMERA VIEWS";document.getElementById("shopDescription").innerText="Choose how you see NEXTORIA.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>Current view: ${cameraMode}</strong><button onclick="setCameraMode('chase')">🚗 Normal follow view</button><button onclick="setCameraMode('first')">👁️ Eye / First-person view</button><button onclick="setCameraMode('top')">⬆️ Top view</button><button onclick="setCameraMode('satellite')">🛰️ Satellite view</button></div>`;}
 function setCameraMode(mode){cameraMode=mode;openCameraControls();msg("Camera changed to "+mode+" view.");}
 function openWorldControls(){
@@ -2265,11 +2287,23 @@ bindTouchControls();
 function animate(){
  requestAnimationFrame(animate);
  updateWorldCycle();
+ // Ferry passage automatically raises both hinged bridge leaves.
+ if(window.nextoriaFerry){
+  const ferry=window.nextoriaFerry;ferry.position.z+=.42*window.nextoriaFerryDirection;
+  if(ferry.position.z>-270)window.nextoriaFerryDirection=-1;
+  if(ferry.position.z< -455)window.nextoriaFerryDirection=1;
+  window.nextoriaBridgeTarget=(ferry.position.z>-350&&ferry.position.z< -310)?1:0;
+ }
+ if(window.nextoriaBridgeLeaves&&window.nextoriaBridgeLeaves.length){
+  window.nextoriaBridgeAngle=THREE.MathUtils.lerp(window.nextoriaBridgeAngle||0,window.nextoriaBridgeTarget||0,.018);
+  window.nextoriaBridgeLeaves.forEach(leaf=>{leaf.pivot.rotation.z=(leaf.side<0?-1:1)*window.nextoriaBridgeAngle*1.18;});
+ }
 
  if(gameStarted && !phoneOpen){
   let target=driving?(drivingVehicle||car):player;
   if(driving){
    const vehicle=drivingVehicle||car;
+   const oldVehicleX=vehicle.position.x,oldVehicleZ=vehicle.position.z;
    // SKYLOOP ARCADE RIDE: entering the glowing approach starts a scripted,
    // fantasy anti-gravity loop sequence. This is an in-game animation only.
    if(!skyLoopRide&&!stuntJump&&!flying&&Math.abs(vehicle.position.x-82)<4.2&&vehicle.position.z<62&&vehicle.position.z>50&&vehicleSpeed>.12){
@@ -2302,6 +2336,10 @@ function animate(){
     const turnInput=steer+stickSteer;
     vehicle.rotation.y+=turnInput*(handbrake?.085:.045)*Math.min(1,Math.abs(vehicleSpeed)*2.2);
     if(vehicleSpeed)vehicle.translateZ(-vehicleSpeed);
+    if(vehicle.userData.vehicleStyle!=="boat"&&window.nextoriaBridgeAngle>.2&&Math.abs(vehicle.position.z+330)<8.5&&Math.abs(vehicle.position.x)<13){
+     vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;vehicleSpeed=0;
+     msg("The drawbridge is opening for a ferry. Please wait.");
+    }
     if(handbrake&&Math.abs(vehicleSpeed)>.16&&Math.abs(turnInput)>.05){
      vehicle.rotation.z=THREE.MathUtils.lerp(vehicle.rotation.z,turnInput*.16,.18);
      if(Date.now()-lastDriftAward>350){driftScore+=Math.round(Math.abs(vehicleSpeed)*100);lastDriftAward=Date.now();msg("DRIFT SCORE: "+driftScore.toLocaleString()+" pts");}
@@ -2335,16 +2373,16 @@ function animate(){
   }
  });
 }
-   // Keep grounded vehicles on the sloped bridge approaches and level deck.
-   if(!flying&&!stuntJump&&Math.abs(vehicle.position.z+330)<6.8){
-    const x=vehicle.position.x;
-    let bridgeY=0;
-    if(x>=-75&&x< -50)bridgeY=.08+((x+75)/25)*2.62;
-    else if(x>=-50&&x<=50)bridgeY=2.7;
-    else if(x>50&&x<=75)bridgeY=2.7-((x-50)/25)*2.62;
-    vehicle.position.y=bridgeY;
-   }else if(!flying&&!stuntJump&&vehicle.userData.vehicleStyle!=="roadster"&&vehicle.userData.vehicleStyle!=="aircraft"&&vehicle.userData.vehicleStyle!=="helicopter"){
-    vehicle.position.y=0;
+   // Match the vehicle to the bridge's X-axis ramp profile. The former
+   // solid approach blocks have been removed, so the car can climb smoothly.
+   if(!flying&&!stuntJump&&vehicle.userData.vehicleStyle!=="boat"){
+    const x=vehicle.position.x,z=vehicle.position.z;
+    if(Math.abs(z+330)<8.5&&x>=-75&&x<=75){
+     let bridgeY=x< -50?.08+((x+75)/25)*2.62:x<=50?2.7:2.7-((x-50)/25)*2.62;
+     vehicle.position.y=bridgeY;
+    }else vehicle.position.y=0;
+   }else if(vehicle.userData.vehicleStyle==="boat"){
+    vehicle.position.y=.05+Math.sin(Date.now()/380+vehicle.position.z*.03)*.08;
    }
   }else if(!shopOpen){
    const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
