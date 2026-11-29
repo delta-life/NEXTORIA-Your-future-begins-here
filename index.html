@@ -1914,9 +1914,9 @@ function openNextoriaMessages(){
  shopOpen=true;currentShop="messages";
  document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="💬 NEXTORIA MESSAGES";
- document.getElementById("shopDescription").innerText="Official messaging app for NEXTORIA players.";
+ document.getElementById("shopDescription").innerText="Chat without leaving the NEXTORIA world.";
  document.getElementById("shopItems").innerHTML=
-  '<div class="decor-card"><strong>Official NEXTORIA Messaging</strong><div class="detail">Open the NEXTORIA Messages service to chat with other users.</div><a href="https://msg.fadehost.app/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:14px;padding:13px 18px;border-radius:12px;background:linear-gradient(135deg,#e8bd63,#b98432);color:#102235;font-weight:800">OPEN NEXTORIA MESSAGES ↗</a><div class="detail" style="margin-top:12px">Messaging is hosted by the linked external service.</div></div>';
+  '<div class="decor-card" style="padding:8px"><div style="font-weight:800;margin:4px 4px 10px">💬 NEXTORIA MESSAGES</div><iframe title="NEXTORIA Messages" src="https://msg.fadehost.app/" loading="lazy" allow="clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height: min(68vh,620px);min-height:420px;border:1px solid rgba(232,189,99,.45);border-radius:12px;background:#101b2a"></iframe><div class="detail" style="margin:10px 4px 4px">Messages are displayed inside your NEXTORIA phone. If the messaging service does not allow embedded viewing, use <a href="https://msg.fadehost.app/" target="_blank" rel="noopener noreferrer" style="color:#e8bd63">this link</a>.</div></div>';
  document.getElementById("message").innerText="";
 }
 function openSocial(){
