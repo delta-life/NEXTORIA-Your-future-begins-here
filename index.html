@@ -1131,6 +1131,45 @@ function makeCity(){
   [59.5,"churchJehovah","JEHOVAH WITNESS CATHEDRAL",0xd7d8c9],[76.5,"churchGodsKing","GOD'S KING SOCIETY CATHEDRAL",0xd8c6b5]
  ];
  newDistrict.forEach(([x,type,name,color])=>buildShop(x,-120,color,type,name));
+ // NEXTORIA CITY STADIUM — a full outdoor football ground with pitch, stands and floodlights.
+ const stadiumGroup=new THREE.Group();stadiumGroup.position.set(0,0,-174);scene.add(stadiumGroup);
+ const stadiumMat=(color,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+ const stadiumPart=(w,h,d,x,y,z,color,material=null)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material||stadiumMat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;stadiumGroup.add(m);return m;};
+ // Outer concourse and green playing field.
+ stadiumPart(78,.8,58,0,.15,0,0x69747b);
+ stadiumPart(54,.28,34,0,.7,0,0x328b43);
+ // Alternating grass stripes.
+ for(let i=0;i<6;i++)stadiumPart(9,.025,33,-22.5+i*9,.855,0,i%2?0x328b43:0x3b9a4b);
+ // White pitch boundary, halfway line, centre circle and penalty boxes.
+ const lineMat=stadiumMat(0xf4f3e8,.55);
+ stadiumPart(53,.035,.18,0,.88,-16.5,0xffffff,lineMat);stadiumPart(53,.035,.18,0,.88,16.5,0xffffff,lineMat);
+ stadiumPart(.18,.035,33,-26.5,.88,0,0xffffff,lineMat);stadiumPart(.18,.035,33,26.5,.88,0,0xffffff,lineMat);
+ stadiumPart(.15,.035,33,0,.88,0,0xffffff,lineMat);
+ const centreRing=new THREE.Mesh(new THREE.TorusGeometry(5.2,.09,8,48),lineMat);centreRing.rotation.x=Math.PI/2;centreRing.position.set(0,.91,0);stadiumGroup.add(centreRing);
+ for(const x of [-1,1]){stadiumPart(9,.035,.16,x*21.5,.89,0,0xffffff,lineMat);stadiumPart(.16,.035,16,x*22,.89,0,0xffffff,lineMat);}
+ // Goal frames.
+ const goalMat=stadiumMat(0xf5f5f0,.35,.2);
+ for(const z of [-17.7,17.7]){stadiumPart(7,.18,.18,0,2.1,z,0xffffff,goalMat);stadiumPart(.18,2.1,.18,-3.5,1.05,z,0xffffff,goalMat);stadiumPart(.18,2.1,.18,3.5,1.05,z,0xffffff,goalMat);}
+ // Four stepped spectator stands with coloured seat rows.
+ const standColors=[0x263e59,0x315775,0xb68b43,0x263e59];
+ for(let row=0;row<5;row++){
+  const h=1.2+row*.72,depth=4.2;
+  stadiumPart(70,h,depth,0,h/2+0.65,-25-row*2.7,standColors[row%4]);
+  stadiumPart(70,h,depth,0,h/2+0.65,25+row*2.7,standColors[row%4]);
+  stadiumPart(depth,h,48,-34-row*2.2,h/2+0.65,0,standColors[row%4]);
+  stadiumPart(depth,h,48,34+row*2.2,h/2+0.65,0,standColors[row%4]);
+ }
+ // Stadium roof canopy and corner floodlight towers.
+ for(const z of [-34,34])stadiumPart(76,.65,5,0,8.5,z,0x26384b);
+ for(const x of [-43,43])for(const z of [-33,33]){
+  stadiumPart(.65,13,.65,x,6.5,z,0x8795a1);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(3,.35,1.1),stadiumMat(0xfff2c2,.3,.15));lamp.position.set(x,13.1,z);stadiumGroup.add(lamp);
+  const glow=new THREE.PointLight(0xfff0c2,1.5,28);glow.position.set(x,12.8,z);stadiumGroup.add(glow);
+ }
+ // Entrance plaza and NEXTORIA branding sign.
+ stadiumPart(18,2,.7,0,6.2,-38,0x18283a);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(17,.9,.18),stadiumMat(0xe8bd63,.35,.35));sign.position.set(0,7.1,-38.4);stadiumGroup.add(sign);
+ buildShop(0,-139,0x263e59,"stadium","NEXTORIA CITY STADIUM");
  // Closed-loop practice course, built as a visual in-game driving track.
  box(82,.03,35,48,.08,3,0x30343a);box(82,.03,75,48,.08,3,0x30343a);
  box(58,.03,55,3,.08,40,0x30343a);box(106,.03,55,3,.08,40,0x30343a);
@@ -1336,6 +1375,11 @@ function openShop(type){
   document.getElementById("shopTitle").innerText=publicPlaces[type][0];
   document.getElementById("shopDescription").innerText=publicPlaces[type][1];
   html='<div class="decor-card"><strong>Welcome!</strong><div class="detail">This location is part of the expanded NEXTORIA city.</div></div>';
+ }
+ if(type==="stadium"){
+  document.getElementById("shopTitle").innerText="🏟️ NEXTORIA CITY STADIUM";
+  document.getElementById("shopDescription").innerText="Welcome to the home of NEXTORIA football and city sports.";
+  html='<div class="decor-card"><strong>⚽ Match Day</strong><div class="detail">Explore the stands, pitch, goals and floodlit arena. Match simulations and multiplayer fixtures can be added in a later update.</div><button onclick="playSports('+"'football'"+')">PLAY FOOTBALL · ₦2,000</button><button onclick="playSports('+"'arena'"+')">VISIT STADIUM · FREE</button></div>';
  }
  if(type==="mall"){
   document.getElementById("shopTitle").innerText="🛍️ NEXTORIA MEGA MALL";
@@ -1725,7 +1769,7 @@ function buyInterior(id){
 
 function enterBuildingInterior(type){
  if(!scene||!player)return;
- const names={supermarket:"DELTA SUPERMARKET",fashion:"DELTA FASHION STORE",hospital:"NEXTORIA HOSPITAL",school:"NEXTORIA ACADEMY",bank:"NEXTORIA BANK",cafe:"CITY CAFE",cinema:"NEXTORIA CINEMA",club:"THE LUXE CLUB",oilCompany:"NEXTORIA OIL & ENERGY",victoriaSchool:"VICTORIA COKER MEMORIAL SCHOOL",drivingPark:"NEXTORIA DRIVING PARK",churchCatholic:"CATHOLIC CATHEDRAL",churchAnglican:"ANGLICAN CATHEDRAL",churchPentecostal:"PENTECOSTAL CATHEDRAL",churchCelestial:"CELESTIAL CATHEDRAL",churchJehovah:"JEHOVAH WITNESS CATHEDRAL",churchGodsKing:"GOD'S KING SOCIETY CATHEDRAL"};
+ const names={supermarket:"DELTA SUPERMARKET",fashion:"DELTA FASHION STORE",hospital:"NEXTORIA HOSPITAL",school:"NEXTORIA ACADEMY",bank:"NEXTORIA BANK",cafe:"CITY CAFE",cinema:"NEXTORIA CINEMA",stadium:"NEXTORIA CITY STADIUM",club:"THE LUXE CLUB",oilCompany:"NEXTORIA OIL & ENERGY",victoriaSchool:"VICTORIA COKER MEMORIAL SCHOOL",drivingPark:"NEXTORIA DRIVING PARK",churchCatholic:"CATHOLIC CATHEDRAL",churchAnglican:"ANGLICAN CATHEDRAL",churchPentecostal:"PENTECOSTAL CATHEDRAL",churchCelestial:"CELESTIAL CATHEDRAL",churchJehovah:"JEHOVAH WITNESS CATHEDRAL",churchGodsKing:"GOD'S KING SOCIETY CATHEDRAL"};
  const title=names[type]||"NEXTORIA BUILDING";
  savedPlayerPosition=player.position.clone();savedPlayerRotation=player.rotation.y;
  insideInterior=true;genericBuildingInterior=true;activeInterior=null;
