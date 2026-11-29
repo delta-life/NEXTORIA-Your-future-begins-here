@@ -1333,6 +1333,8 @@ function openShop(type){
   });
   html+='<h3>🏍️ MOTORCYCLES</h3>';
   motorcycleCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🏍️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><button onclick="buyMotorcycle(${i})">Buy motorcycle</button></div>`;});
+  html+='<h3>✈️ AIRCRAFT & PRIVATE JETS</h3><div class="detail">Buy an aircraft, then choose it from YOUR GARAGE and use the FLY / LAND control.</div>';
+  aircraftCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>✈️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><div class="detail">AIRCRAFT · NTRUDER AERO</div><button onclick="buyAircraft(${i})">Buy aircraft</button></div>`;});
   if(carsOwned.length){html+=`<div class="decor-card"><strong>YOUR GARAGE</strong><div class="detail">Your purchased vehicles are parked near the starting area.</div>${carsOwned.map((c,i)=>`<div class="detail">${c.name} <button onclick="driveOwnedCar(${i})">DRIVE</button></div>`).join("")}</div>`;}
   html+=`<button onclick="sellCar()">Sell a purchased car</button>`;
  }
@@ -1391,6 +1393,47 @@ function makeMotorcycle(color=0xd51f2a){
 }
 const motorcycleCatalog=[["NTRUDER Street 150",650000,0x2c83d5],["Yamaha MT-07",4200000,0x222222],["Kawasaki Ninja",6800000,0x19a84a],["Ducati Panigale",12500000,0xc91f2a],["BMW GS Adventure",9800000,0xdddddd],["Harley Cruiser",7500000,0x171717]];
 function buyMotorcycle(i){const p=motorcycleCatalog[i];if(!p)return;if(money<p[1])return msg("Not enough Naira!");money-=p[1];const bike=makeMotorcycle(p[2]);const slot=carsOwned.length;bike.position.set(5+(slot%3)*4,0,18+Math.floor(slot/3)*5);scene.add(bike);carsOwned.push({object:bike,name:p[0],price:p[1]});updateMoney();msg(p[0]+" purchased! It is parked by the starting area.");openShop("autos");}
+const aircraftCatalog=[["NEXTORIA Airways A320",85000000,0xe8edf2,1],["NTRUDER Executive Private Jet",125000000,0xc7a45b,0.72],["NEXTORIA Cargo Freighter",98000000,0x4d7894,1.18]];
+function makeAircraft(color=0xe8edf2,scale=1){
+ const plane=new THREE.Group();plane.userData.vehicleStyle="aircraft";
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.32});
+ const white=new THREE.MeshStandardMaterial({color:0xe9f0f5,metalness:.28,roughness:.4});
+ const glass=new THREE.MeshStandardMaterial({color:0x17364b,metalness:.55,roughness:.18});
+ const dark=new THREE.MeshStandardMaterial({color:0x202832,roughness:.82});
+ const metal=new THREE.MeshStandardMaterial({color:0xaebbc5,metalness:.82,roughness:.25});
+ function part(geometry,material,x,y,z,rx=0,ry=0,rz=0){
+  const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;plane.add(m);return m;
+ }
+ // Fuselage runs nose-first along the negative Z axis.
+ part(new THREE.CylinderGeometry(.42,.5,5.8,18),white,0,1.45,0,Math.PI/2);
+ part(new THREE.SphereGeometry(.43,18,12),white,0,1.45,-2.82,0,0,0);
+ part(new THREE.ConeGeometry(.43,.9,18),white,0,1.45,-3.35,-Math.PI/2);
+ // Main wings and tailplane.
+ part(new THREE.BoxGeometry(10.5*scale,.16,.95),paint,0,1.38,-.15);
+ part(new THREE.BoxGeometry(3.5*scale,.13,.62),paint,0,1.7,2.48);
+ part(new THREE.BoxGeometry(.16,1.35,.82),paint,0,2.12,2.55);
+ // Cockpit and passenger windows.
+ part(new THREE.BoxGeometry(.64,.34,.62),glass,0,1.76,-2.25,-.16);
+ for(let side of [-1,1])for(let i=0;i<9;i++)part(new THREE.BoxGeometry(.055,.16,.22),glass,side*.405,1.57,-1.65+i*.38);
+ // Twin engines and landing gear.
+ for(let side of [-1,1]){
+  part(new THREE.CylinderGeometry(.36,.36,1.25,16),metal,side*2.35,.92,-.05,Math.PI/2);
+  part(new THREE.CylinderGeometry(.28,.28,.08,16),dark,side*2.35,.92,-.69,Math.PI/2);
+  part(new THREE.BoxGeometry(.12,.62,.12),metal,side*.72,.72,-.72);
+  part(new THREE.CylinderGeometry(.22,.22,.12,14),dark,side*.72,.32,-.72,Math.PI/2);
+ }
+ plane.scale.setScalar(scale);
+ return plane;
+}
+function buyAircraft(i){
+ const p=aircraftCatalog[i];if(!p)return;
+ if(money<p[1])return msg("Not enough Naira to buy this aircraft.");
+ money-=p[1];const aircraft=makeAircraft(p[2],p[3]);
+ const slot=carsOwned.length;aircraft.position.set(8+(slot%3)*9,0,22+Math.floor(slot/3)*9);
+ scene.add(aircraft);carsOwned.push({object:aircraft,name:p[0],price:p[1]});
+ updateMoney();msg(p[0]+" purchased! It is parked by the starting area. Open YOUR GARAGE and choose FLY.");
+ openShop("autos");
+}
 function driveOwnedCar(index){
  const entry=carsOwned[index];if(!entry)return msg("That car is not in your garage.");
  drivingVehicle=entry.object;driving=true;flying=false;player.visible=false;updateFlightButton();closeShop();
@@ -1924,15 +1967,15 @@ function bindTouchControls(){
 }
 function updateFlightButton(){
  const b=document.getElementById("flightButton");if(!b)return;
- const canFly=!!(driving&&drivingVehicle&&drivingVehicle.userData.vehicleStyle==="roadster");
+ const canFly=!!(driving&&drivingVehicle&&["roadster","aircraft"].includes(drivingVehicle.userData.vehicleStyle));
  b.style.display=canFly?"flex":"none";
  b.innerHTML=flying?"🛬<small>LAND</small>":"✈️<small>FLY</small>";
 }
 function toggleRoadsterFlight(){
- if(!driving||!drivingVehicle||drivingVehicle.userData.vehicleStyle!=="roadster"){msg("Only the Tesla Roadster has flight mode.");return;}
+ if(!driving||!drivingVehicle||!["roadster","aircraft"].includes(drivingVehicle.userData.vehicleStyle)){msg("Choose the Tesla Roadster or an aircraft to use flight mode.");return;}
  flying=!flying;updateFlightButton();
- if(!flying)landingSmokeUntil=Date.now()+2800;
- msg(flying?"Tesla Roadster flight mode activated!":"Landing sequence started.");
+ if(!flying&&drivingVehicle.userData.vehicleStyle==="roadster")landingSmokeUntil=Date.now()+2800;
+ msg(flying?(drivingVehicle.userData.vehicleStyle==="aircraft"?"Aircraft take-off mode activated!":"Tesla Roadster flight mode activated!"):"Landing sequence started.");
 }
 bindTouchControls();
 
@@ -1949,9 +1992,9 @@ function animate(){
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    vehicle.rotation.y+=(steer*.04)+(stickSteer*.045);
    if(forward)vehicle.translateZ(-forward*(flying?.34:.26));
-   if(vehicle.userData.vehicleStyle==="roadster"){
- vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?5:0,.045);
- const smokeActive=Date.now()<landingSmokeUntil;
+   if(vehicle.userData.vehicleStyle==="roadster"||vehicle.userData.vehicleStyle==="aircraft"){
+ vehicle.position.y=THREE.MathUtils.lerp(vehicle.position.y,flying?(vehicle.userData.vehicleStyle==="aircraft"?9:5):0,.045);
+ const smokeActive=vehicle.userData.vehicleStyle==="roadster"&&Date.now()<landingSmokeUntil;
  (vehicle.userData.landingSmoke||[]).forEach((p,i)=>{
   p.visible=smokeActive;
   if(smokeActive){
