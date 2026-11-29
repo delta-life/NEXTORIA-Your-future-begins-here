@@ -1240,18 +1240,21 @@ function makeCity(){
  scene=new THREE.Scene();
  scene.background=new THREE.Color(0x87ceeb);
 
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+ // NEXTORIA immersive "5D-style" visual profile: cinematic depth with adaptive performance.
+ camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1400);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ const visualPixelRatio=innerWidth<900?1.25:1.75;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,visualPixelRatio));
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.08;
+ renderer.toneMappingExposure=1.14;
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.domElement.style.filter="saturate(1.09) contrast(1.035)";
  document.body.appendChild(renderer.domElement);
 
- scene.fog=new THREE.Fog(0x87ceeb,95,760);
+ scene.fog=new THREE.Fog(0x87ceeb,125,920);
  // Soft, slowly drifting 3D clouds across the NEXTORIA skyline.
  window.nextoriaClouds=[];
  const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.94});
@@ -1270,15 +1273,23 @@ function makeCity(){
   scene.add(cloud);cloud.userData.isCloud=true;window.nextoriaClouds.push(cloud);
  }
  createInteractiveSky();
- worldAmbient=new THREE.HemisphereLight(0xdceeff,0x59634d,1.65);
+ // Layered daylight, cool fill and rim lighting add depth to buildings and characters.
+ worldAmbient=new THREE.HemisphereLight(0xe5f2ff,0x526044,1.75);
  scene.add(worldAmbient);
- let sun=new THREE.DirectionalLight(0xfff1d6,2.25);
+ const cityFill=new THREE.DirectionalLight(0x9ecbff,.48);
+ cityFill.position.set(65,32,-55);scene.add(cityFill);
+ const skylineRim=new THREE.DirectionalLight(0xffd6a0,.32);
+ skylineRim.position.set(15,24,75);scene.add(skylineRim);
+ let sun=new THREE.DirectionalLight(0xfff1d6,2.35);
  sun.position.set(-35,55,28);
  sun.castShadow=true;
- sun.shadow.mapSize.set(1024,1024);
- sun.shadow.camera.left=-110;sun.shadow.camera.right=110;
- sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;
- sun.shadow.bias=-0.0005;
+ sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.camera.left=-135;sun.shadow.camera.right=135;
+ sun.shadow.camera.top=135;sun.shadow.camera.bottom=-135;
+ sun.shadow.camera.near=.5;sun.shadow.camera.far=420;
+ sun.shadow.bias=-0.00035;
+ sun.shadow.normalBias=.025;
+ sun.shadow.radius=3;
 
  scene.add(sun);playerSun=sun;
  // Night sky: a field of stars and a softly glowing moon.
