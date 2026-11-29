@@ -1071,7 +1071,7 @@ function makeCity(){
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  document.body.appendChild(renderer.domElement);
- scene.fog=new THREE.Fog(0x87ceeb,95,230);
+ scene.fog=new THREE.Fog(0x87ceeb,95,760);
  scene.add(new THREE.HemisphereLight(0xdceeff,0x59634d,1.65));
  let sun=new THREE.DirectionalLight(0xfff1d6,2.25);
  sun.position.set(-35,55,28);
@@ -1083,6 +1083,62 @@ function makeCity(){
  scene.add(sun);playerSun=sun;
 
  box(0,-.5,0,280,1,280,0x399b45);
+ // Extend NEXTORIA northward into a much larger Delta city district.
+ box(0,-.58,-285,320,1.05,470,0x399b45);
+ // Extra paved streets and neighbourhood connections beyond the old town.
+ box(-62,.02,-205,12,.05,210,0x333333);
+ box(62,.02,-205,12,.05,210,0x333333);
+ box(0,.02,-145,150,.05,10,0x333333);
+ box(0,.02,-235,150,.05,10,0x333333);
+ box(-62,.02,-285,12,.05,110,0x333333);
+ box(62,.02,-285,12,.05,110,0x333333);
+ // River Niger: a long blue channel flowing along the edge of the expanded city.
+ box(0,-.22,-382,42,.38,270,0x167db2);
+ box(-22,-.12,-382,2,.7,270,0x927b52);
+ box(22,-.12,-382,2,.7,270,0x927b52);
+ // Sandy riverbanks and a green riverside promenade.
+ box(-25,-.05,-382,4,.3,274,0xb49a69);
+ box(25,-.05,-382,4,.3,274,0xb49a69);
+ // Delta-to-Onitsha Niger Bridge, with raised deck, guardrails and concrete piers.
+ box(0,2.25,-330,100,.9,13,0x4b5661);
+ box(0,2.78,-330,100,.16,.32,0xe7bd6d);
+ for(const side of [-1,1]){
+  box(0,3.15,-330+side*6.1,100,.55,.35,0xb9c5cf);
+  for(let x=-46;x<=46;x+=8)box(x,3.55,-330+side*6.1,.22,.55,.22,0x344b5d);
+  for(let x of [-35,0,35])box(x,.65,-330,2,2.2,2,0x69747b);
+ }
+ // Road approaches tie the bridge into both riverbank districts.
+ box(-75,.04,-330,52,.08,10,0x333333);
+ box(75,.04,-330,52,.08,10,0x333333);
+ // Delta and Onitsha gateway signs mark the two ends of the crossing.
+ box(-57,4,-330,1,8,13,0x1b4260);
+ box(-57,8.7,-330,12,.6,.5,0xe8bd63);
+ box(57,4,-330,1,8,13,0x1b4260);
+ box(57,8.7,-330,12,.6,.5,0xe8bd63);
+ // Waterfall at the far end of the town where the River Niger meets a deep basin.
+ box(0,-.15,-518,66,.4,34,0x126c9b);
+ box(0,8,-500,38,16,1.2,0x4b625e);
+ const fallMat=new THREE.MeshStandardMaterial({color:0x62d5f5,transparent:true,opacity:.78,roughness:.18,metalness:.08,emissive:0x0b5e83,emissiveIntensity:.35,side:THREE.DoubleSide});
+ const waterfall=new THREE.Mesh(new THREE.PlaneGeometry(38,16,12,8),fallMat);
+ waterfall.position.set(0,8,-500.8);scene.add(waterfall);
+ // Whitewater at the foot of the falls.
+ for(let i=0;i<18;i++){
+  const foam=new THREE.Mesh(new THREE.SphereGeometry(.7+Math.random()*.8,8,6),new THREE.MeshStandardMaterial({color:0xc9f4ff,transparent:true,opacity:.62}));
+  foam.position.set(-17+Math.random()*34,.15,-505+Math.random()*8);foam.scale.y=.25;scene.add(foam);
+ }
+ // New neighbourhood blocks and landmarks on the Delta and Onitsha sides.
+ for(let i=0;i<5;i++){
+  const z=-175-i*36;
+  box(-92,3,z,15,6,14,[0xd7b18a,0xb8c8d5,0xd8c4a2][i%3]);
+  box(-92,6.2,z,16,1,15,0x34465a);
+  box(92,3,z-18,15,6,14,[0xc9a6a0,0xd6d0c2,0xb7c5ad][i%3]);
+  box(92,6.2,z-18,16,1,15,0x536b59);
+ }
+ // Roadside avenue markings through the new district.
+ for(let z=-160;z>=-300;z-=12){
+  box(-62,.09,z,5,.035,.16,0xf5e7b5);
+  box(62,.09,z,5,.035,.16,0xf5e7b5);
+ }
 
  // Main street
  box(0,.02,0,260,.05,14,0x333333);
@@ -1170,6 +1226,33 @@ function makeCity(){
  stadiumPart(18,2,.7,0,6.2,-38,0x18283a);
  const sign=new THREE.Mesh(new THREE.BoxGeometry(17,.9,.18),stadiumMat(0xe8bd63,.35,.35));sign.position.set(0,7.1,-38.4);stadiumGroup.add(sign);
  buildShop(0,-139,0x263e59,"stadium","NEXTORIA CITY STADIUM");
+ // Living stadium atmosphere: local supporter crowds and two teams on the pitch.
+ const crowdSkin=[0x8b542f,0x6f4028,0xa66a43,0x75452f];
+ const crowdShirts=[0x173f9a,0xf4f1e8,0xd43b35,0x18a56b];
+ function stadiumPerson(x,z,shirt,skin,scale=1){
+  const person=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.72,8),stadiumMat(shirt));
+  body.position.y=.85;person.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),stadiumMat(skin));
+  head.position.y=1.38;person.add(head);
+  const legs=new THREE.Mesh(new THREE.BoxGeometry(.32,.48,.2),stadiumMat(0x202b3a));
+  legs.position.y=.25;person.add(legs);
+  person.position.set(x,0,z);person.scale.setScalar(scale);stadiumGroup.add(person);
+ }
+ // Players on the pitch in two coloured teams, plus a referee.
+ for(let i=0;i<11;i++){
+  const leftX=-21+(i%4)*4.2,leftZ=-12+Math.floor(i/4)*11;
+  const rightX=5+(i%4)*4.2,rightZ=-12+Math.floor(i/4)*11;
+  stadiumPerson(leftX,leftZ,crowdShirts[0],crowdSkin[i%4],.9);
+  stadiumPerson(rightX,rightZ,crowdShirts[1],crowdSkin[(i+2)%4],.9);
+ }
+ stadiumPerson(0,0,0xe8bd63,0x8b542f,.92);
+ // Supporters seated in colourful rows on both long stands.
+ for(let row=0;row<4;row++)for(let seat=0;seat<19;seat++){
+  const x=-30+seat*3.3;
+  stadiumPerson(x,-24-row*2.1,crowdShirts[(seat+row)%4],crowdSkin[(seat+row)%4],.66);
+  stadiumPerson(x,24+row*2.1,crowdShirts[(seat+row+1)%4],crowdSkin[(seat+row+2)%4],.66);
+ }
  // Closed-loop practice course, built as a visual in-game driving track.
  box(82,.03,35,48,.08,3,0x30343a);box(82,.03,75,48,.08,3,0x30343a);
  box(58,.03,55,3,.08,40,0x30343a);box(106,.03,55,3,.08,40,0x30343a);
@@ -1273,7 +1356,7 @@ function upgradeCityGraphics(){
  renderer.toneMappingExposure=1.16;
  camera.fov=59;
  camera.updateProjectionMatrix();
- scene.fog=new THREE.Fog(0x9cc8df,115,290);
+ scene.fog=new THREE.Fog(0x9cc8df,145,780);
 
  // Brighter, more natural sky and soft fill light.
  scene.add(new THREE.HemisphereLight(0xeaf6ff,0x52634e,.65));
@@ -2190,9 +2273,9 @@ function animate(){
     const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
     const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
     const handbrake=!!keys[" "],boost=!!keys.shift;
-    const maxSpeed=flying?.48:(boost?0.72:0.48);
-    if(forward>0)vehicleSpeed=Math.min(maxSpeed,vehicleSpeed+(boost?.012:.007));
-    else if(forward<0)vehicleSpeed=Math.max(-.2,vehicleSpeed-.012);
+    const maxSpeed=flying?.62:(boost?1.35:0.92);
+    if(forward>0)vehicleSpeed=Math.min(maxSpeed,vehicleSpeed+(boost?.025:.014));
+    else if(forward<0)vehicleSpeed=Math.max(-.32,vehicleSpeed-.02);
     else vehicleSpeed*=.986;
     if(handbrake)vehicleSpeed*=.992;
     const turnInput=steer+stickSteer;
@@ -2236,7 +2319,7 @@ function animate(){
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    player.rotation.y+=(steer*.04)+(stickSteer*.045);
-   if(forward)player.translateZ(-forward*.13);
+   if(forward)player.translateZ(-forward*.16);
   }
 
   doors.forEach(d=>{
