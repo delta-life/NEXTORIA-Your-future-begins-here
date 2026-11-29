@@ -441,6 +441,7 @@ body{
    <button onclick="phoneApp('autos')"><span>🚘</span>Autos</button>
    <button onclick="phoneApp('map')"><span>🗺️</span>City Map</button>
    <button onclick="phoneApp('property')"><span>🏠</span>Properties</button>
+   <button onclick="phoneApp('messages')"><span>💬</span>Messages</button>
    <button onclick="phoneApp('social')"><span>💬</span>Social</button>
    <button onclick="phoneApp('contacts')"><span>👥</span>Contact</button>
    <button onclick="phoneApp('world')"><span>🌦️</span>World & Weather</button>
@@ -563,7 +564,8 @@ function phoneApp(app){
   document.getElementById("shopItems").innerHTML=
    `<div class="decor-card"><strong>Available balance</strong><div class="price">₦${money.toLocaleString("en-NG")}</div><div class="detail">NEXTCREDIT loan balance: ₦${loanBalance.toLocaleString("en-NG")}</div></div><button class="gold-action" style="margin:8px 0;width:100%" onclick="openSendMoney()">↗️ Send Money</button><button class="quiet-action" style="width:100%" onclick="phoneApp('credit')">🏦 Open NEXTCREDIT</button><div class="decor-card"><strong>Recent transfers</strong>${virtualTransfers.length?virtualTransfers.slice(-5).reverse().map(t=>`<div class="detail">Sent ₦${t.amount.toLocaleString("en-NG")} to ${escapeTransferName(t.name)}</div>`).join(""):`<div class="detail">No transfers yet.</div>`}</div>`;
   document.getElementById("message").innerText="";
- }else if(app==="send")openSendMoney();
+ }else if(app==="messages")openNextoriaMessages();
+ else if(app==="send")openSendMoney();
  else if(app==="credit")openNextCredit();
  else if(app==="inventory")showInventory();
  else if(app==="jobs")openJobs();
@@ -1908,6 +1910,15 @@ function removeNextoriaContact(index){
  const removed=nextoriaContacts.splice(index,1)[0];saveNextoriaContacts();openContacts();msg("@"+removed+" removed.");
 }
 
+function openNextoriaMessages(){
+ shopOpen=true;currentShop="messages";
+ document.getElementById("shop").style.display="block";
+ document.getElementById("shopTitle").innerText="💬 NEXTORIA MESSAGES";
+ document.getElementById("shopDescription").innerText="Official messaging app for NEXTORIA players.";
+ document.getElementById("shopItems").innerHTML=
+  '<div class="decor-card"><strong>Official NEXTORIA Messaging</strong><div class="detail">Open the NEXTORIA Messages service to chat with other users.</div><a href="https://msg.fadehost.app/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:14px;padding:13px 18px;border-radius:12px;background:linear-gradient(135deg,#e8bd63,#b98432);color:#102235;font-weight:800">OPEN NEXTORIA MESSAGES ↗</a><div class="detail" style="margin-top:12px">Messaging is hosted by the linked external service.</div></div>';
+ document.getElementById("message").innerText="";
+}
 function openSocial(){
  shopOpen=true;currentShop='social';document.getElementById('shop').style.display='block';
  document.getElementById('shopTitle').innerText='💬 NEXTORIA SOCIAL';
