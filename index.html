@@ -452,6 +452,9 @@ body{
    <button onclick="phoneApp('university')"><span>🎓</span>University</button>
    <button onclick="phoneApp('health')"><span>🏥</span>Health Centre</button>
    <button onclick="phoneApp('sports')"><span>🏟️</span>Sports & Fun</button>
+   <button onclick="phoneApp('citizens')"><span>🚶</span>Citizens & Online</button>
+   <button onclick="phoneApp('services')"><span>🚑</span>City Services</button>
+   <button onclick="phoneApp('airport')"><span>✈️</span>Airport & Flights</button>
   </div>
   <div class="phone-bottom"><span></span></div>
  </div>
@@ -597,6 +600,9 @@ function phoneApp(app){
  else if(app==="university")openShop("university");
  else if(app==="health")openShop("hospital");
  else if(app==="sports")openShop("sports");
+ else if(app==="citizens")openCitizensHub();
+ else if(app==="services")openCityServices();
+ else if(app==="airport")openAirport();
 }
 
 function escapeTransferName(value){
@@ -1067,6 +1073,50 @@ for(let i=0;i<9;i++){
 g.add(exhaust);
 return g;
 }
+
+/* Living city pedestrians: these are local NPCs, not live online players. */
+window.nextoriaCitizens=[];
+function makeCitizen(index){
+ const g=new THREE.Group(),skins=[0x8b542f,0x70452e,0xa66a43,0x593522],shirts=[0x1769aa,0x2f8b67,0xb44b42,0x9b7bce,0xd39b42,0xe5e9ef];
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.27,.32,.82,9),new THREE.MeshStandardMaterial({color:shirts[index%shirts.length]}));body.position.y=1.05;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:skins[index%skins.length]}));head.position.y=1.62;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,10,8),new THREE.MeshStandardMaterial({color:0x17110e}));hair.scale.y=.42;hair.position.y=1.78;g.add(hair);
+ const legs=[];for(const x of [-.12,.12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.16),new THREE.MeshStandardMaterial({color:0x202c3a}));leg.position.set(x,.32,0);g.add(leg);legs.push(leg);}
+ const routes=[[[-60,5],[-60,-55],[0,-55],[0,-12],[55,-12],[55,-55]],[[-95,-190],[-62,-190],[-62,-235],[-20,-235],[20,-235]],[[105,-260],[155,-260],[155,-315],[105,-315],[105,-360]],[[-25,20],[25,20],[25,58],[-25,58]]];
+ const route=routes[index%routes.length],p=route[index%route.length];g.userData={legs,route,routeIndex:index%route.length,speed:.025+(index%4)*.008,phase:index*.7};
+ g.position.set(p[0]+(index%3-1)*1.5,0,p[1]+(index%2?1:-1)*1.5);scene.add(g);window.nextoriaCitizens.push(g);
+}
+function spawnNextoriaCitizens(){window.nextoriaCitizens.forEach(c=>scene.remove(c));window.nextoriaCitizens=[];for(let i=0;i<24;i++)makeCitizen(i);}
+function updateNextoriaCitizens(){
+ if(!window.nextoriaCitizens)return;const now=Date.now()*.006;
+ window.nextoriaCitizens.forEach(c=>{const route=c.userData.route;let idx=c.userData.routeIndex,target=route[idx],dx=target[0]-c.position.x,dz=target[1]-c.position.z,len=Math.hypot(dx,dz);
+  if(len<1.4){c.userData.routeIndex=(idx+1)%route.length;return;}
+  const step=Math.min(c.userData.speed,len);c.position.x+=dx/len*step;c.position.z+=dz/len*step;c.rotation.y=Math.atan2(-dx,-dz);
+  c.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now+c.userData.phase+i*Math.PI)*.48);
+ });
+}
+function openCitizensHub(){
+ shopOpen=true;currentShop="citizens";document.getElementById("shop").style.display="block";
+ document.getElementById("shopTitle").innerText="🚶 NEXTORIA CITIZENS & ONLINE";document.getElementById("shopDescription").innerText="The cities now have local residents walking around.";
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 24 city residents</strong><div class="detail">Residents walk around streets in Delta and Onitsha. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
+ document.getElementById("message").innerText="";
+}
+function visitCityPlace(x,z,name){if(insideInterior)exitInterior();driving=false;drivingVehicle=null;player.visible=true;player.position.set(x,0,z+9);closeShop();msg("You arrived at "+name+".");}
+function openCityServices(){
+ shopOpen=true;currentShop="services";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🚑 NEXTORIA CITY SERVICES";document.getElementById("shopDescription").innerText="Explore public services across the city.";
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚓 NEXTORIA Police Station</strong><div class="detail">Community safety and city assistance.</div><button onclick="visitCityPlace(-95,-67,'Police Station')">Visit station</button></div><div class="decor-card"><strong>🚒 NEXTORIA Fire & Rescue</strong><div class="detail">Fire response and rescue services.</div><button onclick="visitCityPlace(-95,-91,'Fire & Rescue')">Visit station</button></div><div class="decor-card"><strong>🚑 NEXTORIA Ambulance Service</strong><div class="detail">Virtual ambulance dispatch and hospital transport.</div><button onclick="visitCityPlace(95,-91,'Ambulance Depot')">Visit depot</button></div><div class="decor-card"><strong>🚌 NEXTORIA Public Transport</strong><div class="detail">City bus and transit depot.</div><button onclick="visitCityPlace(95,-120,'Transit Depot')">Visit depot</button></div><div class="decor-card"><strong>🏥 City Hospital</strong><div class="detail">The existing hospital is available in the city.</div><button onclick="visitCityPlace(-48,-67,'Hospital')">Visit hospital</button></div>`;
+ document.getElementById("message").innerText="";
+}
+function openAirport(){
+ shopOpen=true;currentShop="airport";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="✈️ NEXTORIA INTERNATIONAL AIRPORT";document.getElementById("shopDescription").innerText="Welcome to the new Delta City terminal. Choose an in-game destination.";
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🛫 Delta City Terminal</strong><div class="detail">Check-in hall, passenger gates, runway and aircraft display.</div><button onclick="visitCityPlace(-130,-230,'Airport Terminal')">Go to terminal</button></div><div class="decor-card"><strong>🌉 Onitsha City</strong><div class="detail">Virtual flight · ₦35,000</div><button onclick="bookCityFlight('Onitsha',130,-270,35000)">Book flight</button></div><div class="decor-card"><strong>🏙️ Delta City</strong><div class="detail">Virtual flight · ₦35,000</div><button onclick="bookCityFlight('Delta City',0,5,35000)">Book flight</button></div><div class="decor-card"><strong>🌴 Port Harcourt</strong><div class="detail">Future destination — an explorable Port Harcourt area is not included in this update.</div><button disabled>Coming soon</button></div><div class="decor-card"><strong>ℹ️ Flight information</strong><div class="detail">These are game-world journeys, not real airline bookings.</div></div>`;
+ document.getElementById("message").innerText="";
+}
+function bookCityFlight(name,x,z,fare){
+ if(money<fare)return msg("You need ₦"+fare.toLocaleString("en-NG")+" for this flight.");
+ money-=fare;updateMoney();if(insideInterior)exitInterior();driving=false;drivingVehicle=null;flying=false;player.visible=true;player.position.set(x,0,z);closeShop();msg("✈️ Your virtual flight to "+name+" has arrived.");
+}
+
 function makeCity(){
  scene=new THREE.Scene();
  scene.background=new THREE.Color(0x87ceeb);
@@ -1262,6 +1312,19 @@ function makeCity(){
  buildShop(72,-67,0xc8d8e8,"mall","NEXTORIA MEGA MALL");
  buildShop(-72,-91,0xd7c7a8,"university","NEXTORIA UNIVERSITY");
  buildShop(72,-91,0x9db7c8,"sports","NEXTORIA SPORTS CITY");
+ buildShop(-95,-67,0x54718b,"police","NEXTORIA POLICE STATION");
+ buildShop(-95,-91,0x8c6252,"fireStation","NEXTORIA FIRE & RESCUE");
+ buildShop(95,-91,0x8e6b68,"ambulanceDepot","NEXTORIA AMBULANCE DEPOT");
+ buildShop(95,-120,0x527b68,"transitDepot","NEXTORIA TRANSIT DEPOT");
+ // Delta City international airport terminal and runway.
+ buildShop(-130,-230,0x426b88,"airport","NEXTORIA INTERNATIONAL AIRPORT");
+ box(-130,.04,-285,150,.12,20,0x30363d);
+ for(let ax=-198;ax<=-62;ax+=12)box(ax,.12,-285,5,.025,.22,0xf4f0dc);
+ box(-130,.14,-275,34,.12,18,0x59636b);
+ for(let ax=-140;ax<=-120;ax+=5)box(ax,2.9,-223,3,2.2,.12,0x8bd0e8);
+ box(-130,.08,-250,75,.1,24,0x555d65);
+ const airportAircraft=makeCar(0xe9edf2,"van");airportAircraft.scale.set(2.8,1.6,4.2);airportAircraft.position.set(-155,.15,-250);scene.add(airportAircraft);
+ box(-130,.03,-205,12,.08,42,0x333333);
  // New city district: recreation, education, business and six denomination cathedrals.
  const newDistrict=[
   [-76.5,"club","THE LUXE CLUB",0x29233e],[-59.5,"oilCompany","NEXTORIA OIL & ENERGY",0x9b8b55],
@@ -1390,6 +1453,11 @@ function makeCity(){
  display2.position.set(34,0,-22);
  scene.add(display2);
 
+ // Parked emergency and public transport fleet.
+ [{x:-105,z:-78,c:0xffffff,l:0xe53935,style:"suv"},{x:-105,z:-103,c:0xf4f4f4,l:0xff8a24,style:"van"},{x:105,z:-103,c:0xffffff,l:0xe53935,style:"van"},{x:105,z:-132,c:0x2475a8,l:0xf0c875,style:"van"}].forEach(v=>{
+  const unit=makeCar(v.c,v.style);unit.position.set(v.x,0,v.z);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,.35),new THREE.MeshStandardMaterial({color:v.l,emissive:v.l,emissiveIntensity:.35}));bar.position.set(0,2.05,-.1);unit.add(bar);scene.add(unit);
+ });
  // Character
  player=new THREE.Group();
 
@@ -1426,6 +1494,7 @@ function makeCity(){
 
  // NEXTORIA CITY GRAPHICS UPGRADE: road detail, street furniture and richer lighting.
  upgradeCityGraphics();
+ spawnNextoriaCitizens();
 
  camera.position.set(0,12,25);
  camera.lookAt(0,0,-10);
@@ -2371,6 +2440,7 @@ bindTouchControls();
 
 function animate(){
  requestAnimationFrame(animate);
+ updateNextoriaCitizens();
  updateWorldCycle();
  applyWorldLighting();
  updateSkyEffects();
