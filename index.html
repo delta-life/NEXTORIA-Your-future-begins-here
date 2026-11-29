@@ -1847,8 +1847,11 @@ function makeCity(){
 function upgradeCityGraphics(){
  // Improve the renderer without forcing an expensive maximum setting on older PCs.
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
- renderer.toneMappingExposure=1.16;
- camera.fov=59;
+ renderer.toneMappingExposure=1.18;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.domElement.style.filter="saturate(1.12) contrast(1.045) brightness(1.015)";
+ camera.fov=58;
  camera.updateProjectionMatrix();
  scene.fog=new THREE.Fog(0x9cc8df,145,780);
 
@@ -1884,11 +1887,26 @@ function upgradeCityGraphics(){
   const base=new THREE.Mesh(new THREE.BoxGeometry(w+2,.8,d+2),concrete);base.position.set(x,.4,z);base.castShadow=true;scene.add(base);
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),glassMats[index%glassMats.length]);body.position.set(x,h/2+.8,z);body.castShadow=true;body.receiveShadow=true;scene.add(body);
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.55,d+1),detailMat(index%2?0xd6b56d:0x34485c,.4,.5));roof.position.set(x,h+.95,z);scene.add(roof);
-  // Repeated illuminated window bands make the high-rises readable from street level.
+  // Detailed glass-and-steel facade: window bands, metal mullions and floor ledges.
+  const frame=detailMat(0xb7c6d1,.38,.62),ledge=detailMat(0x526678,.52,.48);
   for(let y=3;y<h-1;y+=3.4)for(let side=-1;side<=1;side+=2){
    const strip=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.72,.045),windowLit);strip.position.set(x,y,z+side*(d/2+.025));scene.add(strip);
    const sideStrip=new THREE.Mesh(new THREE.BoxGeometry(.045,.72,d*.76),windowLit);sideStrip.position.set(x+side*(w/2+.025),y,z);scene.add(sideStrip);
+   const frontBand=new THREE.Mesh(new THREE.BoxGeometry(w+.28,.11,.22),ledge);frontBand.position.set(x,y-1.12,z+side*(d/2+.07));scene.add(frontBand);
+   const sideBand=new THREE.Mesh(new THREE.BoxGeometry(.22,.11,d+.28),ledge);sideBand.position.set(x+side*(w/2+.07),y-1.12,z);scene.add(sideBand);
   }
+  for(const side of [-1,1]){
+   for(let offset=-w/2+2;offset<=w/2-1;offset+=Math.max(3.5,w/4)){
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.12,h-.9,.13),frame);mullion.position.set(x+offset,h/2+.8,z+side*(d/2+.075));scene.add(mullion);
+   }
+   for(let offset=-d/2+2;offset<=d/2-1;offset+=Math.max(3.5,d/4)){
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.13,h-.9,.12),frame);mullion.position.set(x+side*(w/2+.075),h/2+.8,z+offset);scene.add(mullion);
+   }
+  }
+  // Rooftop plant room, antenna and entrance canopy.
+  const roofRoom=new THREE.Mesh(new THREE.BoxGeometry(w*.42,2.4,d*.42),detailMat(0x40566a,.72,.25));roofRoom.position.set(x,h+2.1,z);roofRoom.castShadow=true;scene.add(roofRoom);
+  const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,Math.min(8,h*.16),8),frame);antenna.position.set(x+w*.24,h+6,z-d*.18);scene.add(antenna);
+  const canopy=new THREE.Mesh(new THREE.BoxGeometry(w*.58,.35,2.2),detailMat(0x253e55,.35,.5));canopy.position.set(x,.95,z-d/2-1.1);canopy.castShadow=true;scene.add(canopy);
   const sign=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.85,.12),detailMat(index%2?0xf0c875:0x5ab4df,.3,.3));sign.position.set(x,h*.55+.8,z-d/2-.09);scene.add(sign);
  }
  const towers=[[-75,-57,15,15,39],[-25,-57,18,16,55],[25,-57,17,15,32],[75,-57,16,16,46],[-75,58,18,17,48],[-25,58,16,16,34],[25,58,19,17,58],[75,58,16,16,41],[-115,5,14,14,27],[115,5,14,14,31],[-115,91,17,16,37],[115,91,17,16,43]];
@@ -1927,12 +1945,14 @@ function upgradeCityGraphics(){
  }
  // A few planted trees add scale and soften the blocky skyline.
  function tree(x,z,scale=1){
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,2.2*scale,8),detailMat(0x765033));
+  const bark=detailMat(0x765033,.96),leafA=detailMat(0x246b3d,.94),leafB=detailMat(0x32834a,.92),leafC=detailMat(0x4b9854,.92);
+  const planter=new THREE.Mesh(new THREE.CylinderGeometry(1.25*scale,1.35*scale,.18,12),detailMat(0x8b9690,.9));planter.position.set(x,.1,z);scene.add(planter);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,2.2*scale,10),bark);
   trunk.position.set(x,1.1*scale,z);trunk.castShadow=true;scene.add(trunk);
-  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35*scale,12,10),detailMat(0x287a48));
-  crown.position.set(x,2.8*scale,z);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);
-  const crown2=new THREE.Mesh(new THREE.SphereGeometry(.9*scale,10,8),detailMat(0x3b9658));
-  crown2.position.set(x+.55*scale,3.15*scale,z-.18*scale);crown2.castShadow=true;scene.add(crown2);
+  for(const [dx,dy,dz,r,mat] of [[0,2.8,0,1.35,leafA],[.68,3.15,-.2,.92,leafB],[-.62,3.22,.18,.88,leafC],[.08,3.72,.1,.82,leafB]]){
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(r*scale,12,10),mat);
+   crown.position.set(x+dx*scale,dy*scale,z+dz*scale);crown.scale.set(1.08,1,.96);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);
+  }
  }
  for(const x of [-83,-62,-22,22,62,83]){
   tree(x,13,0.9);tree(x,-13,0.82);
