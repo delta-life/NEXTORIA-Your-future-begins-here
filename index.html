@@ -2840,7 +2840,7 @@ function animate(){
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
    player.rotation.y+=(steer*.04)+(stickSteer*.045);
-   if(forward){player.translateZ(-forward*.16);const walk=Date.now()*.012;playerLegs.forEach((leg,i)=>leg.rotation.x=Math.sin(walk+i*Math.PI)*.48);playerArms.forEach((arm,i)=>arm.rotation.x=Math.sin(walk+(1-i)*Math.PI)*.32);}else{playerLegs.forEach(leg=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,0,.18));playerArms.forEach(arm=>arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,0,.18));}
+   if(forward){const sprint=keys.shift?1.8:1;player.translateZ(-forward*.30*sprint);const walk=Date.now()*.018*sprint;playerLegs.forEach((leg,i)=>leg.rotation.x=Math.sin(walk+i*Math.PI)*.52);playerArms.forEach((arm,i)=>arm.rotation.x=Math.sin(walk+(1-i)*Math.PI)*.38);}else{playerLegs.forEach(leg=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,0,.18));playerArms.forEach(arm=>arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,0,.18));}
   }
 
   doors.forEach(d=>{
