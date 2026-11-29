@@ -1966,6 +1966,16 @@ function quitJob(){
 
 
 // Open the Decor Mode menu.
+function inviteHouseVisitor(){
+ if(!insideInterior||!interiorGroup)return msg("Enter one of your unlocked rooms first.");
+ if(window.nextoriaHouseVisitor){interiorGroup.remove(window.nextoriaHouseVisitor);window.nextoriaHouseVisitor=null;}
+ const guest=new THREE.Group();
+ const skin=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0x8b542f}));skin.position.y=1.62;guest.add(skin);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.85,9),new THREE.MeshStandardMaterial({color:0x2f8b67}));body.position.y=1.02;guest.add(body);
+ const legs=new THREE.Mesh(new THREE.BoxGeometry(.34,.55,.2),new THREE.MeshStandardMaterial({color:0x26384b}));legs.position.y=.3;guest.add(legs);
+ guest.position.set(3.2,0,1.5);interiorGroup.add(guest);window.nextoriaHouseVisitor=guest;
+ msg("A local guest has arrived! This is a single-player visitor, not another online player.");
+}
 function openDecorMode(){
  shopOpen=true;
  currentShop="decor";
@@ -1977,6 +1987,7 @@ function openDecorMode(){
  if(insideInterior){
   html+=`<div class="decor-card"><strong>You're decorating: ${activeInterior.name}</strong>
    <div class="detail">Furniture you buy will appear inside this room.</div>
+   <button onclick="inviteHouseVisitor()">👋 Invite a local guest</button>
    <button onclick="exitInterior()">← Return to city</button></div>`;
   const items=decorFurniture.filter(f=>f.room===activeInterior.id);
   items.forEach(item=>{
