@@ -506,7 +506,7 @@ let money=5000000,inventory=[],carsOwned=[];
 let loanBalance=0,virtualTransfers=[];
 let driving=false,shopOpen=false,gameStarted=false,flying=false,landingSmokeUntil=0;
 let skyLoopRide=null;
-let nextoriaFrameCounter=0,nextoriaFpsFrames=0,nextoriaFpsStart=performance.now(),nextoriaLowFpsSeconds=0;
+let nextoriaFrameCounter=0,nextoriaFpsFrames=0,nextoriaFpsStart=performance.now(),nextoriaLowFpsSeconds=0,nextoriaLastFrame=performance.now(),nextoriaDeltaScale=1;
 let vehicleSpeed=0,stuntJump=null,driftScore=0,lastDriftAward=0;
 let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
@@ -1292,7 +1292,7 @@ function updateNextoriaCitizens(){
  if(!window.nextoriaCitizens)return;const now=Date.now()*.006;
  window.nextoriaCitizens.forEach(c=>{const route=c.userData.route;let idx=c.userData.routeIndex,target=route[idx],dx=target[0]-c.position.x,dz=target[1]-c.position.z,len=Math.hypot(dx,dz);
   if(len<1.4){c.userData.routeIndex=(idx+1)%route.length;return;}
-  const step=Math.min(c.userData.speed,len);c.position.x+=dx/len*step;c.position.z+=dz/len*step;c.rotation.y=Math.atan2(-dx,-dz);
+  const step=Math.min(c.userData.speed*nextoriaDeltaScale*2,len);c.position.x+=dx/len*step;c.position.z+=dz/len*step;c.rotation.y=Math.atan2(-dx,-dz);
   c.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now+c.userData.phase+i*Math.PI)*.48);c.userData.arms.forEach((arm,i)=>arm.rotation.x=Math.sin(now+c.userData.phase+(1-i)*Math.PI)*.34);
  });
 }
@@ -1386,7 +1386,7 @@ function makeCity(){
  // NEXTORIA immersive "5D-style" visual profile: cinematic depth with adaptive performance.
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1400);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
- const visualPixelRatio=innerWidth<900?1.0:1.25;
+ const visualPixelRatio=innerWidth<900?1.08:1.32;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,visualPixelRatio));
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -2013,11 +2013,12 @@ function applyNextoriaGraphicsQuality(mode="auto"){
  const cores=navigator.hardwareConcurrency||4,memory=navigator.deviceMemory||4,smallScreen=innerWidth<760;
  let profile=mode;
  if(mode==="auto")profile=(smallScreen||cores<=4||memory<=4)?"balanced":"high";
- const settings={low:{ratio:.85,shadows:false,size:512,exposure:1.12},balanced:{ratio:1.1,shadows:true,size:1024,exposure:1.16},high:{ratio:1.4,shadows:true,size:1536,exposure:1.18}};
+ const settings={low:{ratio:.95,shadows:false,size:768,exposure:1.13},balanced:{ratio:1.25,shadows:true,size:1536,exposure:1.18},high:{ratio:1.6,shadows:true,size:2048,exposure:1.2}};
  const chosen=settings[profile]||settings.balanced;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,smallScreen?Math.min(chosen.ratio,1.05):chosen.ratio));
  renderer.setSize(innerWidth,innerHeight);
  renderer.shadowMap.enabled=chosen.shadows;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.toneMappingExposure=chosen.exposure;
  if(playerSun){playerSun.shadow.mapSize.set(chosen.size,chosen.size);playerSun.shadow.needsUpdate=true;}
  window.nextoriaGraphicsMode=mode;
@@ -3153,6 +3154,9 @@ bindTouchControls();
 
 function animate(){
  requestAnimationFrame(animate);
+ const frameNow=performance.now();
+ nextoriaDeltaScale=Math.min(2.5,Math.max(.35,(frameNow-nextoriaLastFrame)/16.6667));
+ nextoriaLastFrame=frameNow;
  if(window.nextoriaFunWheel)window.nextoriaFunWheel.rotation.z+=.0018;
  if(window.nextoriaCarousel)window.nextoriaCarousel.rotation.y+=.018;
  updateWorldCycle();
@@ -3160,7 +3164,7 @@ function animate(){
  updatePassengerFlight();
  // Keep the cloud layer gently moving and recycle clouds at the skyline edges.
  if(window.nextoriaClouds)window.nextoriaClouds.forEach(cloud=>{
-  cloud.position.x+=cloud.userData.drift||.015;
+  cloud.position.x+=(cloud.userData.drift||.015)*nextoriaDeltaScale;
   if(cloud.position.x>190)cloud.position.x=-190;
  });
  nextoriaFrameCounter++;
@@ -3206,14 +3210,14 @@ function animate(){
     const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
     const handbrake=!!keys[" "],boost=!!keys.shift;
     const vehicleMaxKmh=vehicle.userData.maxSpeedKmh||150;
-    const maxSpeed=flying?.62:Math.min(1.4,vehicleMaxKmh/357.14);
-    if(forward>0)vehicleSpeed=Math.min(maxSpeed,vehicleSpeed+(boost?.035:.018));
-    else if(forward<0)vehicleSpeed=Math.max(-.32,vehicleSpeed-.02);
+    const maxSpeed=flying?.72:Math.min(1.65,vehicleMaxKmh/300);
+    if(forward>0)vehicleSpeed=Math.min(maxSpeed,vehicleSpeed+(boost?.045:.024)*nextoriaDeltaScale);
+    else if(forward<0)vehicleSpeed=Math.max(-.38,vehicleSpeed-.026*nextoriaDeltaScale);
     else vehicleSpeed*=.986;
     if(handbrake)vehicleSpeed*=.992;
     const turnInput=steer+stickSteer;
-    vehicle.rotation.y+=turnInput*(handbrake?.085:.045)*Math.min(1,Math.abs(vehicleSpeed)*2.2);
-    if(vehicleSpeed)vehicle.translateZ(-vehicleSpeed);
+    vehicle.rotation.y+=turnInput*(handbrake?.095:.055)*Math.min(1,Math.abs(vehicleSpeed)*2.2)*nextoriaDeltaScale;
+    if(vehicleSpeed)vehicle.translateZ(-vehicleSpeed*nextoriaDeltaScale);
     if(vehicle.userData.vehicleStyle!=="boat"&&window.nextoriaBridgeAngle>.2&&Math.abs(vehicle.position.z+330)<8.5&&Math.abs(vehicle.position.x)<13){
      vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;vehicleSpeed=0;
      msg("The drawbridge is opening for a ferry. Please wait.");
@@ -3266,8 +3270,8 @@ function animate(){
    const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
    const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
    const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
-   player.rotation.y+=(steer*.04)+(stickSteer*.045);
-   if(forward){const sprint=keys.shift?1.8:1;player.translateZ(-forward*.30*sprint);const walk=Date.now()*.018*sprint;playerLegs.forEach((leg,i)=>leg.rotation.x=Math.sin(walk+i*Math.PI)*.52);playerArms.forEach((arm,i)=>arm.rotation.x=Math.sin(walk+(1-i)*Math.PI)*.38);}else{playerLegs.forEach(leg=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,0,.18));playerArms.forEach(arm=>arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,0,.18));}
+   player.rotation.y+=((steer*.052)+(stickSteer*.058))*nextoriaDeltaScale;
+   if(forward){const sprint=keys.shift?1.8:1;player.translateZ(-forward*.36*sprint*nextoriaDeltaScale);const walk=Date.now()*.022*sprint;playerLegs.forEach((leg,i)=>leg.rotation.x=Math.sin(walk+i*Math.PI)*.52);playerArms.forEach((arm,i)=>arm.rotation.x=Math.sin(walk+(1-i)*Math.PI)*.38);}else{playerLegs.forEach(leg=>leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,0,.18));playerArms.forEach(arm=>arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,0,.18));}
   }
 
   doors.forEach(d=>{
