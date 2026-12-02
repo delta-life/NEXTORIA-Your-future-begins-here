@@ -692,6 +692,9 @@ const NEXTORIA_SUPABASE_KEY="sb_publishable_vdjrhQ6E0MRnPzvaig1Wlw_v02dfAkt";
 let supabaseClient=null;
 let onlineUser=null;
 let onlineProfile=null;
+let hasLoadedPlayerState=false;
+let saveInProgress=false;
+let restoredVehicleData=[];
 let selectedGender="Male";
 let selectedGeneration=null;
 let characterProfile={name:"Chukwudi",gender:"Male",skin:"Brown",head:"Round",hair:"Low cut",outfit:"Shirt and shorts",body:"Balanced build"};
@@ -718,6 +721,15 @@ async function ensureOnlineProfile(user){
   if(onlineProfile.character&&typeof onlineProfile.character==="object"){
    characterProfile={...characterProfile,...onlineProfile.character};
    selectedGender=characterProfile.gender||selectedGender;
+  }
+  if(onlineProfile.game_state&&typeof onlineProfile.game_state==="object"&&Object.keys(onlineProfile.game_state).length){
+   applyNextoriaState(onlineProfile.game_state);
+   hasLoadedPlayerState=true;
+  }else if(Number(onlineProfile.balance)>0||Number(onlineProfile.loan_balance)>0){
+   money=Number(onlineProfile.balance)||0;
+   loanBalance=Number(onlineProfile.loan_balance)||0;
+   selectedGeneration=onlineProfile.generation&&onlineProfile.generation!=="Pending"?onlineProfile.generation:null;
+   hasLoadedPlayerState=!!selectedGeneration;
   }
  }else{
   const created=await supabaseClient.from("player_profiles").insert({
@@ -746,6 +758,89 @@ async function saveOnlineCharacter(){
   onlineProfile.generation=selectedGeneration||"Pending";
  }
 }
+function captureNextoriaState(){
+ const vehicles=carsOwned.map(item=>{
+  const object=item.object;
+  let color=0x287bb8;
+  if(object&&object.children){
+   const part=object.children.find(child=>child.material&&child.material.color);
+   if(part)color=part.material.color.getHex();
+  }
+  return {name:item.name,price:item.price||0,style:object&&object.userData?object.userData.vehicleStyle:"sedan",maxSpeedKmh:object&&object.userData?object.userData.maxSpeedKmh:150,color};
+ });
+ return {
+  version:1, money, loanBalance, generation:selectedGeneration,
+  character:{...characterProfile}, inventory:inventory.slice(),
+  ownedProperties:ownedProperties.slice(), vehicles, virtualTransfers:virtualTransfers.slice(),
+  oilBusinessOwned,oilBusinessProfit,schoolEnrolled,
+  universityEnrolled:typeof universityEnrolled!=="undefined"?universityEnrolled:false,
+  universitySessions:typeof universitySessions!=="undefined"?universitySessions:0,
+  sportsPoints:typeof sportsPoints!=="undefined"?sportsPoints:0,
+  leagueWins:typeof leagueWins!=="undefined"?leagueWins:0,
+  leagueDraws:typeof leagueDraws!=="undefined"?leagueDraws:0,
+  leagueLosses:typeof leagueLosses!=="undefined"?leagueLosses:0,
+  lifeMissions:typeof lifeMissions!=="undefined"?lifeMissions:null,
+  contacts:typeof nextoriaContacts!=="undefined"?nextoriaContacts.slice():[]
+ };
+}
+function applyNextoriaState(state){
+ if(!state||typeof state!=="object")return;
+ if(Number.isFinite(Number(state.money)))money=Number(state.money);
+ if(Number.isFinite(Number(state.loanBalance)))loanBalance=Number(state.loanBalance);
+ if(state.generation&&state.generation!=="Pending")selectedGeneration=state.generation;
+ if(state.character&&typeof state.character==="object")characterProfile={...characterProfile,...state.character};
+ if(Array.isArray(state.inventory))inventory=state.inventory;
+ if(Array.isArray(state.ownedProperties))ownedProperties=state.ownedProperties;
+ if(Array.isArray(state.vehicles))restoredVehicleData=state.vehicles;
+ if(Array.isArray(state.virtualTransfers))virtualTransfers=state.virtualTransfers;
+ oilBusinessOwned=!!state.oilBusinessOwned;
+ oilBusinessProfit=Number(state.oilBusinessProfit)||0;
+ schoolEnrolled=!!state.schoolEnrolled;
+ if(typeof universityEnrolled!=="undefined")universityEnrolled=!!state.universityEnrolled;
+ if(typeof universitySessions!=="undefined")universitySessions=Number(state.universitySessions)||0;
+ if(typeof sportsPoints!=="undefined")sportsPoints=Number(state.sportsPoints)||0;
+ if(typeof leagueWins!=="undefined")leagueWins=Number(state.leagueWins)||0;
+ if(typeof leagueDraws!=="undefined")leagueDraws=Number(state.leagueDraws)||0;
+ if(typeof leagueLosses!=="undefined")leagueLosses=Number(state.leagueLosses)||0;
+ if(state.lifeMissions&&typeof lifeMissions!=="undefined")lifeMissions=state.lifeMissions;
+ if(Array.isArray(state.contacts)&&typeof nextoriaContacts!=="undefined")nextoriaContacts=state.contacts;
+}
+function restoreSavedVehicles(){
+ if(!scene||!Array.isArray(restoredVehicleData))return;
+ carsOwned=[];
+ restoredVehicleData.forEach((saved,index)=>{
+  let object;
+  if(saved.style==="boat")object=makeFerry(saved.color||0xe8edf2);
+  else if(saved.style==="motorcycle")object=makeMotorcycle(saved.color||0xd51f2a);
+  else object=makeCar(saved.color||0x287bb8,saved.style||"sedan");
+  object.userData.maxSpeedKmh=Number(saved.maxSpeedKmh)||150;
+  object.position.set(5+(index%3)*4,0,13+Math.floor(index/3)*5);
+  scene.add(object);
+  carsOwned.push({object,name:saved.name||"NEXTORIA Vehicle",price:Number(saved.price)||0});
+ });
+ restoredVehicleData=[];
+}
+async function saveNextoriaProgress(){
+ if(!gameStarted||saveInProgress)return;
+ saveInProgress=true;
+ try{
+  const state=captureNextoriaState();
+  if(onlineUser&&supabaseClient){
+   const result=await supabaseClient.from("player_profiles").update({
+    balance:money,loan_balance:loanBalance,generation:selectedGeneration||"Pending",
+    character:characterProfile,game_state:state
+   }).eq("id",onlineUser.id);
+   if(result.error)throw result.error;
+   if(onlineProfile){onlineProfile.balance=money;onlineProfile.loan_balance=loanBalance;onlineProfile.game_state=state;}
+  }else{
+   localStorage.setItem("nextoriaGuestSave",JSON.stringify(state));
+  }
+ }catch(error){console.error("NEXTORIA progress save failed:",error);}
+ finally{saveInProgress=false;}
+}
+setInterval(()=>{if(gameStarted)saveNextoriaProgress();},12000);
+window.addEventListener("pagehide",()=>{if(gameStarted)saveNextoriaProgress();});
+
 const hairOptions={Male:["Taper fade","Round cut","Low cut","Baldy","Afro"],Female:["Bone straight","Pixie curls","All back","Ghana weaving","Two puffed buns (two shuku)","Jada Wader braids"]};
 const outfitOptions={Male:["Boy crop top and baggy jeans","Shirt and shorts","Jalabia and cap","Native wear","Office wear","Corporate two-piece"],Female:["Bubu gown","Adire baggy","Crop top and palazzo","Floral dress","Mini skirt and crop top","Ruffle skirt","Pencil skirt","Pleated skirt"]};
 function showWelcomePage(id,progress){
@@ -776,7 +871,12 @@ function playAsGuest(){
   const name=(nameInput&&nameInput.value.trim())||"Guest";
   onlineUser=null;
   onlineProfile=null;
-  characterProfile={...characterProfile,name};
+  hasLoadedPlayerState=false;
+  try{
+   const saved=JSON.parse(localStorage.getItem("nextoriaGuestSave")||"null");
+   if(saved){applyNextoriaState(saved);hasLoadedPlayerState=true;}
+  }catch(error){console.warn("NEXTORIA guest save could not be read:",error);}
+  characterProfile={...characterProfile,name:characterProfile.name||name};
   selectedGeneration=null;
   document.getElementById("previewName").textContent=name;
   accountMessage("Guest mode: you can play now. Guest progress stays in this browser and is not linked to an online account.");
@@ -904,6 +1004,14 @@ function continueFromPreview(){
 
 function spinGeneration(){
  const button=document.getElementById("spinButton");
+ if(hasLoadedPlayerState&&selectedGeneration){
+  const result=document.getElementById("generationResult");
+  const enter=document.getElementById("enterGameButton");
+  button.style.display="none";
+  result.innerHTML='Welcome back! Your saved <strong>'+selectedGeneration+'</strong> profile is ready.<br>Saved balance: <strong>₦'+money.toLocaleString("en-NG")+'</strong>';
+  enter.style.display="flex";
+  return;
+ }
  const wheel=document.getElementById("generationWheel");
  const result=document.getElementById("generationResult");
  const enter=document.getElementById("enterGameButton");
@@ -940,9 +1048,10 @@ function applyCharacterAppearance(){
 }
 
 function enterNextoria(){
- if(onlineUser){saveOnlineCharacter().catch(error=>{console.error("NEXTORIA profile save:",error);msg("Your character could not sync right now. Please check your connection.");});}
- money=selectedGeneration==="Gen Z"?100000000:50000000;
- loanBalance=selectedGeneration==="Gen X"?50000000:0;
+ if(!hasLoadedPlayerState){
+  money=selectedGeneration==="Gen Z"?100000000:50000000;
+  loanBalance=selectedGeneration==="Gen X"?50000000:0;
+ }
  const moneyEl=document.getElementById("money");
  if(moneyEl)moneyEl.textContent=money.toLocaleString("en-NG");
  const hud=document.getElementById("hud");
@@ -952,7 +1061,9 @@ function enterNextoria(){
  document.getElementById("hud").style.display="block";
  document.getElementById("help").style.display="block";
  const bottomNav=document.getElementById("bottomNav");if(bottomNav)bottomNav.style.display="flex";
- makeCity();gameStarted=true;
+ makeCity();restoreSavedVehicles();gameStarted=true;
+ if(onlineUser){saveOnlineCharacter().catch(error=>console.error("NEXTORIA character sync:",error));}
+ saveNextoriaProgress();
 }
 function startGame(){showWelcomePage("accountPage",25);}
 
@@ -2688,7 +2799,9 @@ function msg(t){
 }
 
 function updateMoney(){
- document.getElementById("money").innerText=money.toLocaleString();
+ const moneyEl=document.getElementById("money");
+ if(moneyEl)moneyEl.innerText=money.toLocaleString("en-NG");
+ if(gameStarted)saveNextoriaProgress();
 }
 
 const propertyCatalog=[
@@ -2763,9 +2876,9 @@ function openNextoriaMessages(){
  shopOpen=true;currentShop="messages";
  document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="💬 NEXTORIA MESSAGES";
- document.getElementById("shopDescription").innerText="Chat without leaving the NEXTORIA world.";
+ document.getElementById("shopDescription").innerText="Open the messaging service in its own tab for the most reliable sign-in and chat experience.";
  document.getElementById("shopItems").innerHTML=
-  '<div class="decor-card" style="padding:8px"><div style="font-weight:800;margin:4px 4px 10px">💬 NEXTORIA MESSAGES</div><iframe title="NEXTORIA Messages" src="https://msg.fadehost.app/" loading="lazy" allow="clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height: min(68vh,620px);min-height:420px;border:1px solid rgba(232,189,99,.45);border-radius:12px;background:#101b2a"></iframe><div class="detail" style="margin:10px 4px 4px">Messages are displayed inside your NEXTORIA phone. If the messaging service does not allow embedded viewing, use <a href="https://msg.fadehost.app/" target="_blank" rel="noopener noreferrer" style="color:#e8bd63">this link</a>.</div></div>';
+  '<div class="decor-card" style="padding:16px"><div style="font-size:24px;margin-bottom:8px">💬 NEXTORIA MESSAGES</div><strong>Continue to the messaging app</strong><div class="detail" style="margin:8px 0 14px">The messaging provider may block display inside another website. Opening it directly avoids that embedded-window problem.</div><a href="https://msg.fadehost.app/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;padding:13px 16px;border-radius:11px;background:linear-gradient(135deg,#ffe2a0,#dca84e);color:#182333;font-weight:900;text-decoration:none">OPEN MESSAGES IN A NEW TAB ↗</a><div class="detail" style="margin-top:14px">If the page still does not load, the messaging service itself may be offline or still waking up. Please try again shortly.</div></div>';
  document.getElementById("message").innerText="";
 }
 function openSocial(){
