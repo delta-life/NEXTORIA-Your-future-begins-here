@@ -356,6 +356,17 @@ body{
 }
 .generation-wheel span:first-child{top:25%;transform:translateY(-50%)}
 .generation-wheel span:nth-child(2){top:75%;transform:translateY(-50%)}
+
+/* NEXTORIA 11-a-side match UI */
+#shop:has(#nextoriaPitch){width:min(900px,calc(100vw - 24px));max-height:94vh;padding:18px}
+#shop:has(#nextoriaPitch) #shopItems{gap:12px}
+#nextoriaPitch{display:block;width:100%;height:auto;max-height:56vh;border:2px solid #eaf4e9;border-radius:10px;background:#167b43;touch-action:none}
+.nextoria-scoreboard{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;margin:10px 0;background:#071827;border:1px solid rgba(240,200,117,.3);border-radius:10px;color:#ffebba;font-weight:900;font-size:13px}
+.nextoria-scoreboard span{white-space:nowrap;color:#fff}
+.nextoria-foot-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}
+.nextoria-foot-controls button{min-width:48px;padding:11px 14px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:#17466b;color:white;font-weight:800}
+@media(max-width:600px){#shop:has(#nextoriaPitch){padding:12px}#nextoriaPitch{max-height:40vh}.nextoria-scoreboard{font-size:10px;padding:8px}}
+
 </style>
 </head>
 <body>
@@ -640,58 +651,76 @@ function phoneApp(app){
  else if(app==="football")openNextoriaFootball();
 }
 
-let nextoriaPenalty={shots:0,goals:0,finished:false};
-function openNextoriaBet(){
- shopOpen=true;currentShop="nextoria-bet";
+let nextoriaMatch=null,nextoriaMatchTimer=null,nextoriaMatchFrame=null;
+function openNextoriaFootball(){
+ shopOpen=true;currentShop="nextoria-football";
  document.getElementById("shop").style.display="block";
- document.getElementById("shopTitle").innerText="⚽ NEXTORIA BET";
- document.getElementById("shopDescription").innerText="Free football predictions with virtual fan points only. No money, stakes, deposits or cash-outs.";
- const points=Math.max(0,Number(localStorage.getItem("nextoriaFanPoints")||0));
+ document.getElementById("shopTitle").innerText="🏆 NEXTORIA FOOTBALL — 11-A-SIDE";
+ document.getElementById("shopDescription").innerText="A full 11-versus-11 arcade match. You control the blue team; your teammates and the opposition are computer-controlled.";
  document.getElementById("shopItems").innerHTML=
-  '<div class="decor-card"><strong>Fan points</strong><div class="price" id="fanPoints">'+points.toLocaleString("en-NG")+' pts</div><div class="detail">Free game scores only. Points cannot be bought, transferred or exchanged for money.</div></div>'+
-  '<div class="decor-card"><strong>Featured match</strong><div class="detail">DELTA UNITED vs PORT HARCOURT CITY</div><div class="detail">Predict the result:</div>'+
-  '<button class="gold-action" onclick="makeNextoriaPrediction(\'home\')">Delta United wins</button>'+
-  '<button class="gold-action" onclick="makeNextoriaPrediction(\'draw\')">Draw</button>'+
-  '<button class="gold-action" onclick="makeNextoriaPrediction(\'away\')">Port Harcourt wins</button>'+
-  '<p id="predictionResult" class="detail">A correct prediction earns 50 free fan points. One prediction per visit.</p></div>';
+  '<div class="decor-card" style="text-align:center"><strong>⚽ NEXTORIA PREMIER MATCH</strong><div class="detail">NEXTORIA FC (BLUE) vs DELTA UNITED (RED)</div><div class="detail">11 players per side · 22 players on the pitch · 90-minute match simulation</div>'+
+  '<button class="gold-action" style="width:100%;justify-content:center" onclick="startNextoriaMatch()">▶ KICK OFF</button>'+
+  '<div class="detail" style="margin-top:10px">Controls: Arrow keys / WASD to move · SPACE to shoot · Q to pass · SHIFT to sprint</div>'+
+  '<div class="detail">On touchscreens, use the on-screen controls below the pitch.</div></div>'+
+  '<div id="nextoriaMatchArea" style="display:none"><div id="nextoriaScoreboard" class="nextoria-scoreboard">NEXTORIA FC 0 — 0 DELTA UNITED <span>00:00</span></div><canvas id="nextoriaPitch" width="800" height="500" aria-label="11-a-side football pitch"></canvas><div class="nextoria-foot-controls"><button onclick="nextoriaMove(-1,0)">◀</button><button onclick="nextoriaMove(0,-1)">▲</button><button onclick="nextoriaMove(0,1)">▼</button><button onclick="nextoriaMove(1,0)">▶</button><button onclick="nextoriaKick(false)">PASS</button><button onclick="nextoriaKick(true)">SHOOT</button></div><p id="nextoriaMatchStatus" class="detail">Kick-off! Move your blue players and score.</p><button class="quiet-action" style="width:100%" onclick="startNextoriaMatch()">↻ RESTART MATCH</button></div>';
  document.getElementById("message").innerText="";
 }
-function makeNextoriaPrediction(choice){
- const result=document.getElementById("predictionResult");if(!result)return;
- if(result.dataset.done==="yes"){result.textContent="You have already predicted this match during this visit.";return;}
- const outcomes=["home","draw","away"],actual=outcomes[Math.floor(Math.random()*3)];
- const labels={home:"Delta United wins",draw:"The match ends in a draw",away:"Port Harcourt City wins"};
- const points=Math.max(0,Number(localStorage.getItem("nextoriaFanPoints")||0));
- const updated=points+(choice===actual?50:0);localStorage.setItem("nextoriaFanPoints",String(updated));
- const score=document.getElementById("fanPoints");if(score)score.textContent=updated.toLocaleString("en-NG")+" pts";
- result.dataset.done="yes";
- result.textContent=(choice===actual?"Correct! +50 fan points. ":"Good try! " )+"Simulated result: "+labels[actual]+".";
+function startNextoriaMatch(){
+ if(nextoriaMatchTimer)clearInterval(nextoriaMatchTimer);
+ if(nextoriaMatchFrame)cancelAnimationFrame(nextoriaMatchFrame);
+ const makeTeam=(home)=>Array.from({length:11},(_,i)=>({x:home?125+(i%4)*42:675-(i%4)*42,y:70+Math.floor(i/4)*125+(i%2)*22,home,keeper:i===0,speed:i===0?1.1:1.55}));
+ const blue=makeTeam(true),red=makeTeam(false);
+ blue[0].x=65;blue[0].y=250;red[0].x=735;red[0].y=250;
+ blue[1].x=185;blue[1].y=250;blue[2].x=260;blue[2].y=130;blue[3].x=260;blue[3].y=370;
+ red[1].x=615;red[1].y=250;red[2].x=540;red[2].y=130;red[3].x=540;red[3].y=370;
+ nextoriaMatch={blue,red,ball:{x:400,y:250,vx:0,vy:0},score:[0,0],seconds:0,active:true,keys:{},last:performance.now(),controlled:1};
+ document.getElementById("nextoriaMatchArea").style.display="block";
+ document.getElementById("nextoriaMatchStatus").textContent="Kick-off! Arrow keys move, Q passes, SPACE shoots.";
+ const keyDown=e=>{if(!nextoriaMatch||!nextoriaMatch.active)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();nextoriaMatch.keys[k]=true;if(k==="q")nextoriaKick(false);if(k===" ")nextoriaKick(true);};
+ const keyUp=e=>{if(nextoriaMatch)nextoriaMatch.keys[e.key.toLowerCase()]=false;};
+ if(window.nextoriaFootballKeyDown)document.removeEventListener("keydown",window.nextoriaFootballKeyDown);
+ if(window.nextoriaFootballKeyUp)document.removeEventListener("keyup",window.nextoriaFootballKeyUp);
+ window.nextoriaFootballKeyDown=keyDown;window.nextoriaFootballKeyUp=keyUp;
+ document.addEventListener("keydown",keyDown);document.addEventListener("keyup",keyUp);
+ nextoriaMatchTimer=setInterval(()=>{if(!nextoriaMatch||!nextoriaMatch.active)return;nextoriaMatch.seconds++;if(nextoriaMatch.seconds>=90){nextoriaMatch.active=false;clearInterval(nextoriaMatchTimer);document.getElementById("nextoriaMatchStatus").textContent="FULL TIME! Final score: "+nextoriaMatch.score[0]+" – "+nextoriaMatch.score[1]+". Press RESTART MATCH to play again."; }},2000);
+ nextoriaDrawMatch();
 }
-function openNextoriaFootball(){
- nextoriaPenalty={shots:0,goals:0,finished:false};shopOpen=true;currentShop="nextoria-football";
- document.getElementById("shop").style.display="block";
- document.getElementById("shopTitle").innerText="NEXTORIA FOOTBALL";
- document.getElementById("shopDescription").innerText="Penalty Shootout: take five shots and beat the goalkeeper.";
- renderNextoriaFootball();document.getElementById("message").innerText="";
+function nextoriaMove(x,y){if(!nextoriaMatch||!nextoriaMatch.active)return;const p=nextoriaMatch.blue[nextoriaMatch.controlled];p.x=Math.max(35,Math.min(765,p.x+x*19));p.y=Math.max(35,Math.min(465,p.y+y*19));nextoriaDrawMatch();}
+function nextoriaKick(shoot){
+ if(!nextoriaMatch||!nextoriaMatch.active)return;
+ const m=nextoriaMatch,p=m.blue[m.controlled],b=m.ball,dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);
+ if(d>68){document.getElementById("nextoriaMatchStatus").textContent="Move closer to the ball before passing or shooting.";return;}
+ const length=Math.max(1,d),power=shoot?13:8;
+ b.vx=(dx/length)*power+(shoot?5:0);b.vy=(dy/length)*power;
+ document.getElementById("nextoriaMatchStatus").textContent=shoot?"Shot taken!":"Pass played!";
 }
-function renderNextoriaFootball(){
- const area=document.getElementById("shopItems");if(!area)return;const p=nextoriaPenalty;
- area.innerHTML=
-  '<div class="decor-card" style="text-align:center"><div style="font-size:14px;color:#75d6ff">NEXTORIA STADIUM</div>'+
-  '<div style="margin:14px auto;padding:18px 8px;border:3px solid white;border-radius:10px;background:linear-gradient(90deg,#167b42,#239b50);max-width:440px;color:white"><div style="font-size:42px">🥅</div><div style="font-size:34px">🧤</div><div style="font-size:44px">⚽</div></div>'+
-  '<div class="price">'+p.goals+' / 5 GOALS</div><div class="detail">Shots taken: '+p.shots+' of 5</div><div class="detail" id="footballMessage">'+(p.finished?"Shootout complete!":"Choose a direction for your shot.")+'</div>'+
-  '<button class="gold-action" '+(p.finished?"disabled":"")+' onclick="takeNextoriaPenalty(\'left\')">LEFT</button>'+
-  '<button class="gold-action" '+(p.finished?"disabled":"")+' onclick="takeNextoriaPenalty(\'center\')">CENTRE</button>'+
-  '<button class="gold-action" '+(p.finished?"disabled":"")+' onclick="takeNextoriaPenalty(\'right\')">RIGHT</button>'+
-  '<button class="quiet-action" style="width:100%" onclick="openNextoriaFootball()">PLAY AGAIN</button></div>';
-}
-function takeNextoriaPenalty(direction){
- if(nextoriaPenalty.finished)return;
- const keeper=["left","center","right"][Math.floor(Math.random()*3)];nextoriaPenalty.shots++;
- const scored=keeper!==direction;if(scored)nextoriaPenalty.goals++;
- if(nextoriaPenalty.shots>=5)nextoriaPenalty.finished=true;
- renderNextoriaFootball();const message=document.getElementById("footballMessage");
- if(message)message.textContent=(scored?"GOAL! Keeper dived "+keeper+". ":"SAVED! Keeper guessed "+keeper+". ")+(nextoriaPenalty.finished?"Final score: "+nextoriaPenalty.goals+" out of 5.":"Take your next shot.");
+function nextoriaDrawMatch(){
+ const m=nextoriaMatch,canvas=document.getElementById("nextoriaPitch");if(!m||!canvas)return;
+ const ctx=canvas.getContext("2d");ctx.clearRect(0,0,800,500);
+ ctx.fillStyle="#167b43";ctx.fillRect(0,0,800,500);
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.035)";ctx.fillRect(i*80,0,80,500);}
+ ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(18,18,764,464);ctx.beginPath();ctx.moveTo(400,18);ctx.lineTo(400,482);ctx.stroke();ctx.beginPath();ctx.arc(400,250,68,0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(18,145,105,210);ctx.strokeRect(677,145,105,210);ctx.strokeRect(18,195,42,110);ctx.strokeRect(740,195,42,110);
+ ctx.fillStyle="#fff";ctx.fillRect(0,218,18,64);ctx.fillRect(782,218,18,64);
+ const drawTeam=(team,color)=>team.forEach((p,i)=>{ctx.beginPath();ctx.fillStyle=color;ctx.arc(p.x,p.y,p.keeper?13:10,0,Math.PI*2);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText(String(i+1),p.x,p.y+3);});
+ drawTeam(m.blue,"#198bff");drawTeam(m.red,"#e33e4c");
+ ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(m.ball.x,m.ball.y,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#222";ctx.lineWidth=1;ctx.stroke();
+ const board=document.getElementById("nextoriaScoreboard");if(board)board.innerHTML="NEXTORIA FC "+m.score[0]+" — "+m.score[1]+" DELTA UNITED <span>"+String(Math.floor(m.seconds/90*90)).padStart(2,"0")+":00</span>";
+ if(m.active){
+  const now=performance.now(),dt=Math.min(2,(now-m.last)/16.67);m.last=now;
+  const p=m.blue[m.controlled],k=m.keys;
+  const dx=(k.arrowright||k.d?1:0)-(k.arrowleft||k.a?1:0),dy=(k.arrowdown||k.s?1:0)-(k.arrowup||k.w?1:0);
+  p.x=Math.max(25,Math.min(775,p.x+dx*2.6*dt*(k.shift?1.6:1)));p.y=Math.max(25,Math.min(475,p.y+dy*2.6*dt*(k.shift?1.6:1)));
+  const chase=(team)=>team.forEach((q,i)=>{if(i===0)return;const tx=m.ball.x+(q.home?38:-38),ty=m.ball.y+(i-5)*12;const vx=tx-q.x,vy=ty-q.y,l=Math.hypot(vx,vy)||1;q.x+=vx/l*.65*dt;q.y+=vy/l*.65*dt;});
+  chase(m.blue);chase(m.red);
+  const nearest=m.red.reduce((a,q)=>Math.hypot(q.x-m.ball.x,q.y-m.ball.y)<Math.hypot(a.x-m.ball.x,a.y-m.ball.y)?q:a,m.red[0]);
+  if(Math.hypot(nearest.x-m.ball.x,nearest.y-m.ball.y)<20){m.ball.vx-=.12;m.ball.vy+=(Math.random()-.5)*.3;}
+  m.ball.x+=m.ball.vx*dt;m.ball.y+=m.ball.vy*dt;m.ball.vx*=Math.pow(.985,dt);m.ball.vy*=Math.pow(.985,dt);
+  if(m.ball.y<27||m.ball.y>473)m.ball.vy*=-.8;
+  if(m.ball.x<17){if(m.ball.y>210&&m.ball.y<290){m.score[1]++;m.ball.x=400;m.ball.y=250;m.ball.vx=0;m.ball.vy=0;}else m.ball.vx=Math.abs(m.ball.vx);}
+  if(m.ball.x>783){if(m.ball.y>210&&m.ball.y<290){m.score[0]++;m.ball.x=400;m.ball.y=250;m.ball.vx=0;m.ball.vy=0;}else m.ball.vx=-Math.abs(m.ball.vx);}
+  nextoriaMatchFrame=requestAnimationFrame(nextoriaDrawMatch);
+ }
 }
 
 
