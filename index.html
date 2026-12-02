@@ -1830,31 +1830,56 @@ function makeCity(){
  const sign=new THREE.Mesh(new THREE.BoxGeometry(17,.9,.18),stadiumMat(0xe8bd63,.35,.35));sign.position.set(0,7.1,-38.4);stadiumGroup.add(sign);
  buildShop(0,-139,0x263e59,"stadium","NEXTORIA CITY STADIUM");
  // Living stadium atmosphere: local supporter crowds and two teams on the pitch.
- const crowdSkin=[0x8b542f,0x6f4028,0xa66a43,0x75452f];
- const crowdShirts=[0x173f9a,0xf4f1e8,0xd43b35,0x18a56b];
- function stadiumPerson(x,z,shirt,skin,scale=1){
+ const crowdSkin=[0x8b542f,0x6f4028,0xa66a43,0x75452f,0xb77b52];
+ const crowdShirts=[0x173f9a,0xf4f1e8,0xd43b35,0x18a56b,0xf0b52d,0x7139a8];
+ const stadiumCrowd=[];
+ function stadiumPerson(x,z,shirt,skin,scale=1,y=0,cheer=false,number=0){
   const person=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.72,8),stadiumMat(shirt));
-  body.position.y=.85;person.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),stadiumMat(skin));
-  head.position.y=1.38;person.add(head);
-  const legs=new THREE.Mesh(new THREE.BoxGeometry(.32,.48,.2),stadiumMat(0x202b3a));
-  legs.position.y=.25;person.add(legs);
-  person.position.set(x,0,z);person.scale.setScalar(scale);stadiumGroup.add(person);
+  const shortsMat=stadiumMat(0x172234),shirtMat=stadiumMat(shirt,.82),skinMat=stadiumMat(skin,.9);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.22,.29,.68,10),shirtMat);
+  torso.position.y=1.02;person.add(torso);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.13,8),skinMat);neck.position.y=1.39;person.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.205,12,10),skinMat);head.position.y=1.57;person.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.208,10,7,0,Math.PI*2,0,Math.PI*.55),stadiumMat(0x17191e));hair.position.y=1.66;person.add(hair);
+  const legL=new THREE.Mesh(new THREE.CylinderGeometry(.085,.075,.48,8),shortsMat);legL.position.set(-.12,.42,0);person.add(legL);
+  const legR=legL.clone();legR.position.x=.12;person.add(legR);
+  const armL=new THREE.Group(),armR=new THREE.Group();
+  for(const [arm,side] of [[armL,-1],[armR,1]]){
+   const upper=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.39,8),shirtMat);upper.position.y=-.2;arm.add(upper);
+   const fore=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.34,8),skinMat);fore.position.y=-.55;arm.add(fore);
+   arm.position.set(side*.27,1.25,0);arm.rotation.z=cheer?side*-.95:side*.12;person.add(arm);
+  }
+  const bootL=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.25),stadiumMat(0xf3f3ed));bootL.position.set(-.12,.13,.055);person.add(bootL);
+  const bootR=bootL.clone();bootR.position.x=.12;person.add(bootR);
+  person.position.set(x,y,z);person.scale.setScalar(scale);stadiumGroup.add(person);
+  if(cheer){person.userData.cheerArms=[armL,armR];person.userData.cheerOffset=number*.7;stadiumCrowd.push(person);}
+  return person;
  }
- // Players on the pitch in two coloured teams, plus a referee.
- for(let i=0;i<11;i++){
-  const leftX=-21+(i%4)*4.2,leftZ=-12+Math.floor(i/4)*11;
-  const rightX=5+(i%4)*4.2,rightZ=-12+Math.floor(i/4)*11;
-  stadiumPerson(leftX,leftZ,crowdShirts[0],crowdSkin[i%4],.9);
-  stadiumPerson(rightX,rightZ,crowdShirts[1],crowdSkin[(i+2)%4],.9);
+ // Two complete 11-player teams, with keepers, a referee and a visible match ball.
+ const homePlayers=[],awayPlayers=[];
+ for(let i=0;i<10;i++){
+  const hx=-19+(i%4)*4.5,hz=-11+Math.floor(i/4)*10.5;
+  const ax=4+(i%4)*4.5,az=-11+Math.floor(i/4)*10.5;
+  homePlayers.push(stadiumPerson(hx,hz,0x173f9a,crowdSkin[i%5],.92,.95,false,i));
+  awayPlayers.push(stadiumPerson(ax,az,0xf4f1e8,crowdSkin[(i+2)%5],.92,.95,false,i+10));
  }
- stadiumPerson(0,0,0xe8bd63,0x8b542f,.92);
- // Supporters seated in colourful rows on both long stands.
- for(let row=0;row<4;row++)for(let seat=0;seat<19;seat++){
-  const x=-30+seat*3.3;
-  stadiumPerson(x,-24-row*2.1,crowdShirts[(seat+row)%4],crowdSkin[(seat+row)%4],.66);
-  stadiumPerson(x,24+row*2.1,crowdShirts[(seat+row+1)%4],crowdSkin[(seat+row+2)%4],.66);
+ homePlayers.push(stadiumPerson(-24,0,0x173f9a,crowdSkin[2],.94,.95));
+ awayPlayers.push(stadiumPerson(24,0,0xf4f1e8,crowdSkin[3],.94,.95));
+ stadiumPerson(0,0,0xe8bd63,0x8b542f,.92,.95);
+ const matchBall=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),stadiumMat(0xf8f8f3,.4));
+ matchBall.position.set(1,1.25,1.2);stadiumGroup.add(matchBall);
+ // Packed home and away stands: supporters are placed ON the raised seating tiers.
+ for(let row=0;row<5;row++)for(let seat=0;seat<26;seat++){
+  const x=-32+seat*2.55, y=1.2+row*.72+.72, z=25+row*2.7;
+  const idx=(seat*3+row*5)%crowdShirts.length;
+  stadiumPerson(x,-z,crowdShirts[idx],crowdSkin[(seat+row)%5],.7,y,true,seat+row*26);
+  stadiumPerson(x,z,crowdShirts[(idx+2)%crowdShirts.length],crowdSkin[(seat+row+2)%5],.7,y,true,seat+row*31+3);
+ }
+ // Fill both end stands too, with more supporters and colourful fan sections.
+ for(let row=0;row<4;row++)for(let seat=0;seat<13;seat++){
+  const z=-19+seat*3.1,y=1.2+row*.72+.72, x=34+row*2.2;
+  stadiumPerson(-x,z,crowdShirts[(seat+row+1)%6],crowdSkin[(seat+2*row)%5],.68,y,true,seat+row*13+2);
+  stadiumPerson(x,z,crowdShirts[(seat+row+3)%6],crowdSkin[(seat+row+1)%5],.68,y,true,seat+row*17+1);
  }
  // Closed-loop practice course, built as a visual in-game driving track.
  box(82,.03,35,48,.08,3,0x30343a);box(82,.03,75,48,.08,3,0x30343a);
