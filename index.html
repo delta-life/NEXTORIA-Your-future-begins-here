@@ -471,6 +471,8 @@ body{
    <button onclick="phoneApp('nigeria')"><span>🇳🇬</span>Nigeria Explorer</button>
    <button onclick="phoneApp('life')"><span>🎯</span>Life & Missions</button>
    <button onclick="phoneApp('hangout')"><span>🧑‍🤝‍🧑</span>Friends & Hangouts</button>
+   <button onclick="phoneApp('bet')"><span>⚽</span>NEXTORIA BET</button>
+   <button onclick="phoneApp('football')"><span>🏆</span>NEXTORIA FOOTBALL</button>
   </div>
   <div class="phone-bottom"><span></span></div>
  </div>
@@ -632,7 +634,64 @@ function phoneApp(app){
  else if(app==="citizens")openCitizensHub();
  else if(app==="services")openCityServices();
  else if(app==="airport")openAirport();
+
  else if(app==="nigeria")openNigeriaExplorer();
+ else if(app==="bet")openNextoriaBet();
+ else if(app==="football")openNextoriaFootball();
+}
+
+let nextoriaPenalty={shots:0,goals:0,finished:false};
+function openNextoriaBet(){
+ shopOpen=true;currentShop="nextoria-bet";
+ document.getElementById("shop").style.display="block";
+ document.getElementById("shopTitle").innerText="⚽ NEXTORIA BET";
+ document.getElementById("shopDescription").innerText="Free football predictions with virtual fan points only. No money, stakes, deposits or cash-outs.";
+ const points=Math.max(0,Number(localStorage.getItem("nextoriaFanPoints")||0));
+ document.getElementById("shopItems").innerHTML=
+  '<div class="decor-card"><strong>Fan points</strong><div class="price" id="fanPoints">'+points.toLocaleString("en-NG")+' pts</div><div class="detail">Free game scores only. Points cannot be bought, transferred or exchanged for money.</div></div>'+
+  '<div class="decor-card"><strong>Featured match</strong><div class="detail">DELTA UNITED vs PORT HARCOURT CITY</div><div class="detail">Predict the result:</div>'+
+  '<button class="gold-action" onclick="makeNextoriaPrediction(\'home\')">Delta United wins</button>'+
+  '<button class="gold-action" onclick="makeNextoriaPrediction(\'draw\')">Draw</button>'+
+  '<button class="gold-action" onclick="makeNextoriaPrediction(\'away\')">Port Harcourt wins</button>'+
+  '<p id="predictionResult" class="detail">A correct prediction earns 50 free fan points. One prediction per visit.</p></div>';
+ document.getElementById("message").innerText="";
+}
+function makeNextoriaPrediction(choice){
+ const result=document.getElementById("predictionResult");if(!result)return;
+ if(result.dataset.done==="yes"){result.textContent="You have already predicted this match during this visit.";return;}
+ const outcomes=["home","draw","away"],actual=outcomes[Math.floor(Math.random()*3)];
+ const labels={home:"Delta United wins",draw:"The match ends in a draw",away:"Port Harcourt City wins"};
+ const points=Math.max(0,Number(localStorage.getItem("nextoriaFanPoints")||0));
+ const updated=points+(choice===actual?50:0);localStorage.setItem("nextoriaFanPoints",String(updated));
+ const score=document.getElementById("fanPoints");if(score)score.textContent=updated.toLocaleString("en-NG")+" pts";
+ result.dataset.done="yes";
+ result.textContent=(choice===actual?"Correct! +50 fan points. ":"Good try! " )+"Simulated result: "+labels[actual]+".";
+}
+function openNextoriaFootball(){
+ nextoriaPenalty={shots:0,goals:0,finished:false};shopOpen=true;currentShop="nextoria-football";
+ document.getElementById("shop").style.display="block";
+ document.getElementById("shopTitle").innerText="NEXTORIA FOOTBALL";
+ document.getElementById("shopDescription").innerText="Penalty Shootout: take five shots and beat the goalkeeper.";
+ renderNextoriaFootball();document.getElementById("message").innerText="";
+}
+function renderNextoriaFootball(){
+ const area=document.getElementById("shopItems");if(!area)return;const p=nextoriaPenalty;
+ area.innerHTML=
+  '<div class="decor-card" style="text-align:center"><div style="font-size:14px;color:#75d6ff">NEXTORIA STADIUM</div>'+
+  '<div style="margin:14px auto;padding:18px 8px;border:3px solid white;border-radius:10px;background:linear-gradient(90deg,#167b42,#239b50);max-width:440px;color:white"><div style="font-size:42px">🥅</div><div style="font-size:34px">🧤</div><div style="font-size:44px">⚽</div></div>'+
+  '<div class="price">'+p.goals+' / 5 GOALS</div><div class="detail">Shots taken: '+p.shots+' of 5</div><div class="detail" id="footballMessage">'+(p.finished?"Shootout complete!":"Choose a direction for your shot.")+'</div>'+
+  '<button class="gold-action" '+(p.finished?"disabled":"")+' onclick="takeNextoriaPenalty(\'left\')">LEFT</button>'+
+  '<button class="gold-action" '+(p.finished?"disabled":"")+' onclick="takeNextoriaPenalty(\'center\')">CENTRE</button>'+
+  '<button class="gold-action" '+(p.finished?"disabled":"")+' onclick="takeNextoriaPenalty(\'right\')">RIGHT</button>'+
+  '<button class="quiet-action" style="width:100%" onclick="openNextoriaFootball()">PLAY AGAIN</button></div>';
+}
+function takeNextoriaPenalty(direction){
+ if(nextoriaPenalty.finished)return;
+ const keeper=["left","center","right"][Math.floor(Math.random()*3)];nextoriaPenalty.shots++;
+ const scored=keeper!==direction;if(scored)nextoriaPenalty.goals++;
+ if(nextoriaPenalty.shots>=5)nextoriaPenalty.finished=true;
+ renderNextoriaFootball();const message=document.getElementById("footballMessage");
+ if(message)message.textContent=(scored?"GOAL! Keeper dived "+keeper+". ":"SAVED! Keeper guessed "+keeper+". ")+(nextoriaPenalty.finished?"Final score: "+nextoriaPenalty.goals+" out of 5.":"Take your next shot.");
 }
 
 
