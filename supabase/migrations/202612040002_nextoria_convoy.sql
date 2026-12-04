@@ -223,7 +223,7 @@ begin
  if p_convoy is not null and not public.nextoria_convoy_is_member(p_convoy,v_uid) then raise exception 'You must be in that convoy to report a member.'; end if;
  insert into public.nextoria_convoy_reports(convoy_id,reporter_id,reported_id,reason) values(p_convoy,v_uid,v_target,left(trim(p_reason),500));
  return jsonb_build_object('status','submitted');
-end; $;
+end; $$;
 
 do $$
 declare f text;
