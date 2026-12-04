@@ -542,6 +542,7 @@ body{
    <button onclick="phoneApp('citizens')"><span>🚶</span>Citizens & Online</button>
    <button onclick="phoneApp('live')"><span>🌐</span>NEXTORIA LIVE</button>
    <button onclick="phoneApp('convoy')"><span>🚘</span>NEXTORIA CONVOY</button>
+   <button onclick="phoneApp('status')"><span>🏆</span>Status & Reputation</button>
    <button onclick="phoneApp('services')"><span>🚑</span>City Services</button>
    <button onclick="phoneApp('airport')"><span>✈️</span>Airport & Flights</button>
    <button onclick="phoneApp('nigeria')"><span>🇳🇬</span>Nigeria Explorer</button>
@@ -832,6 +833,7 @@ function syncNextoriaConvoyPlayers(){
 function nextoriaConvoyRemoteVehicle(p){const style=String(p.vehicle_style||"sedan"),color=Number(p.vehicle_color)||0x287bb8;const v=style==="motorcycle"?makeMotorcycle(color):makeCar(color,style);const cv=document.createElement("canvas");cv.width=512;cv.height=96;const cx=cv.getContext("2d");cx.fillStyle="rgba(4,15,28,.88)";cx.fillRect(0,0,512,96);cx.fillStyle="#ffe2a0";cx.font="bold 34px Arial";cx.textAlign="center";cx.fillText(String(p.display_name||p.username||"Player").slice(0,24),256,61);const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));tag.scale.set(4.5,.85,1);tag.position.y=4;v.add(tag);v.userData.convoyRemoteVehicle=true;return v;}
 
 function phoneApp(app){
+ if(app==='status'){openNextoriaStatus();return;}
  if(app==="convoy"){openNextoriaConvoy();return;}
  if(app==="live"){openNextoriaLive();return;}
  phoneOpen=false;
@@ -4363,6 +4365,21 @@ window.addEventListener("resize",()=>{
  });
 })();
 
+/* NEXTORIA_STATUS_STAGE1 */
+async function openNextoriaStatus(){
+ shopOpen=true;currentShop='nextoria-status';document.getElementById('shop').style.display='block';
+ document.getElementById('shopTitle').innerText='🏆 NEXTORIA STATUS & REPUTATION';
+ document.getElementById('shopDescription').innerText='Player identity, NXP and rankings';
+ const h=document.getElementById('shopItems');
+ if(!onlineUser||!supabaseClient){h.textContent='Sign in to use player status.';return;}
+ h.textContent='Loading profile…';
+ try{
+  const r=await supabaseClient.rpc('nextoria_reputation_sync_profile');if(r.error)throw r.error;
+  const p=r.data;window.nxReputationProfile=p;
+  h.innerHTML='<div style="padding:16px;background:#10263d;color:white;border-radius:12px"><h2>'+p.display_name+'</h2><p>Player ID: '+p.public_player_id+'</p><h2>'+(p.total_nxp||0)+' NXP</h2><b>'+nxReputationRank(p.total_nxp||0)+'</b><p>Season: '+(p.season_nxp||0)+' NXP</p><p>Bio: '+(p.bio||'No biography yet')+'</p><p>Theme: '+p.profile_theme+'</p></div><p>NXP cannot be bought with virtual money. Verified NXP rewards will be added in a later stage.</p>';
+ }catch(e){h.textContent='Apply supabase/migrations/202612040003_nextoria_reputation.sql in Supabase SQL Editor. '+e.message;}
+}
+function nxReputationRank(n){return n>=50000?'NEXTORIA ICON':n>=25000?'Legend':n>=10000?'Superstar':n>=4000?'Elite':n>=1500?'VIP':n>=500?'Trendsetter':n>=100?'Rising Star':'Newcomer';}
 </script>
 </body>
 </html>
