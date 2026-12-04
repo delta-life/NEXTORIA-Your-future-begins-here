@@ -691,13 +691,7 @@ function phoneApp(app){
  else if(app==="fashion")openShop("fashion");
  else if(app==="autos")openShop("autos");
  else if(app==="map"){
-  shopOpen=true;currentShop="map";
-  document.getElementById("shop").style.display="block";
-  document.getElementById("shopTitle").innerText="🗺️ NEXTORIA CITY MAP";
-  document.getElementById("shopDescription").innerText="Explore NEXTORIA, now expanded with a second residential district and more places to discover.";
-  document.getElementById("shopItems").innerHTML=
-   `<div class="decor-card"><strong>City locations</strong><div class="detail">🏠 Twelve residential homes across two neighbourhoods</div><div class="detail">🌉 Tower Bridge-style River Niger drawbridge to ONITSHA CITY</div><div class="detail">🏙️ ONITSHA CITY: mall, hotel, main market and city hall</div><div class="detail">🛥️ River Niger ferry route and boat dealership</div><div class="detail">🏥 NEXTORIA HOSPITAL</div><div class="detail">🎓 NEXTORIA ACADEMY</div><div class="detail">🏦 NEXTORIA BANK</div><div class="detail">☕ CITY CAFE</div><div class="detail">🎬 NEXTORIA CINEMA</div><div class="detail">🛒 DELTA SUPERMARKET</div><div class="detail">👕 DELTA FASHION STORE</div><div class="detail">🚘 NTRUDER AUTOS</div><div class="detail">🏠 Property ownership</div><div class="detail">💬 Social contacts</div><div class="detail">🌦️ Dynamic weather and time</div></div>`;
-  document.getElementById("message").innerText="";
+  openNextoriaUniverseMap();
  }else if(app==="property")openProperties();
  else if(app==="social")openSocial();
  else if(app==="contacts")openContacts();
@@ -1706,6 +1700,34 @@ function openCitizensHub(){
  document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 84 city residents</strong><div class="detail">84 residents with faces, arms, hands, legs and walking animations move around the city districts. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
  document.getElementById("message").innerText="";
 }
+
+const nextoriaCurrentDestinations=[
+ {name:"Metro City",tag:"Main city centre",icon:"🏙️",x:0,z:5,detail:"Your main NEXTORIA city and residential neighbourhoods."},
+ {name:"Mega Mall",tag:"Shopping district",icon:"🛍️",x:72,z:-67,detail:"Fashion, shopping and city services."},
+ {name:"University Town",tag:"Education district",icon:"🎓",x:-72,z:-91,detail:"NEXTORIA University and learning facilities."},
+ {name:"Sports City",tag:"Stadium district",icon:"🏟️",x:0,z:-139,detail:"NEXTORIA stadium and football activities."},
+ {name:"Airport City",tag:"Travel terminal",icon:"✈️",x:-130,z:-230,detail:"International airport and virtual flights."},
+ {name:"Entertainment City",tag:"Fun and events",icon:"🎡",x:0,z:108,detail:"NEXTORIA Live Arena, funfair and recreation."},
+ {name:"Business District",tag:"Careers and commerce",icon:"🏢",x:-59.5,z:-120,detail:"NEXTORIA Oil & Energy and nearby businesses."},
+ {name:"Riverfront Beach",tag:"Coastal leisure",icon:"🏖️",x:70,z:-430,detail:"The existing NEXTORIA beach and waterfront."},
+ {name:"Onitsha City",tag:"Connected city",icon:"🌉",x:130,z:-270,detail:"Travel to the existing Onitsha district."},
+ {name:"Port Harcourt",tag:"Waterfront district",icon:"🌴",x:350,z:-270,detail:"Travel to the existing Port Harcourt district."}
+];
+function openNextoriaUniverseMap(){
+ shopOpen=true;currentShop="universe-map";document.getElementById("shop").style.display="block";
+ document.getElementById("shopTitle").innerText="🌐 NEXTORIA UNIVERSE MAP";
+ document.getElementById("shopDescription").innerText="Choose a destination in the connected NEXTORIA world.";
+ const cards=nextoriaCurrentDestinations.map((d,i)=>'<div class="decor-card" style="min-width:0"><strong>'+d.icon+' '+d.name+'</strong><div class="detail"><b>'+d.tag+'</b><br>'+d.detail+'</div><button class="gold-action" style="width:100%;margin-top:8px" onclick="travelNextoriaDestination('+i+')">TRAVEL HERE</button></div>').join("");
+ document.getElementById("shopItems").innerHTML='<div class="ns-hero"><div class="ns-kicker">YOUR WORLD. YOUR LIFE. YOUR STORY.</div><h2>Explore NEXTORIA</h2><p>10 destinations connected through your existing game world.</p></div><div class="ns-grid">'+cards+'</div><div class="ns-notice">Travel uses existing in-game city locations and the flight system. New independent world environments such as Green Valley and Sky Island have not been built yet.</div>';
+ document.getElementById("message").innerText="";
+}
+function travelNextoriaDestination(index){
+ const d=nextoriaCurrentDestinations[index];if(!d)return;
+ if(index===8){bookCityFlight(d.name,d.x,d.z,35000);return;}
+ if(index===9){bookCityFlight(d.name,d.x,d.z,45000);return;}
+ visitCityPlace(d.x,d.z,d.name);
+}
+
 function visitCityPlace(x,z,name){if(insideInterior)exitInterior();driving=false;drivingVehicle=null;player.visible=true;player.position.set(x,0,z+9);closeShop();msg("You arrived at "+name+".");}
 function openCityServices(){
  shopOpen=true;currentShop="services";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🚑 NEXTORIA CITY SERVICES";document.getElementById("shopDescription").innerText="Explore public services across the city.";
