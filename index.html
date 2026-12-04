@@ -416,7 +416,7 @@ body{
 
     <button class="gold-action" type="button" onclick="handleSignup(event)">CREATE ACCOUNT <span>→</span></button>
    </form>
-   <button class="gold-action" type="button" style="margin-top:10px;background:linear-gradient(135deg,#243b5a,#101d32);border:1px solid rgba(232,196,112,.55)" onclick="window.playAsGuest()">PLAY AS GUEST <span>→</span></button>
+   <button class="gold-action" type="button" style="margin-top:10px;background:linear-gradient(135deg,#243b5a,#101d32);border:1px solid rgba(232,196,112,.55)" id="playAsGuestButton">PLAY AS GUEST <span>→</span></button>
     <p class="welcome-switch" id="signupSwitch">Already have an account? <button type="button" onclick="showLogin()">Log in</button></p>
    <form id="loginForm" class="welcome-form" style="display:none">
     <label>Username<input id="loginUsername" required minlength="3" maxlength="20" autocomplete="username" placeholder="Your NEXTORIA username"></label>
@@ -3988,6 +3988,35 @@ window.addEventListener("resize",()=>{
  });
 })();
 
+</script>
+
+<script>
+// Independent guest-entry fallback: this remains available even if the main game script has an error.
+(function(){
+ function attachGuestEntry(){
+  var button=document.getElementById("playAsGuestButton");
+  if(!button || button.dataset.guestFallbackAttached) return;
+  button.dataset.guestFallbackAttached="yes";
+  button.addEventListener("click",function(event){
+   event.preventDefault();
+   try{ if(typeof window.playAsGuest==="function") window.playAsGuest(); }catch(error){ console.error("Guest entry:",error); }
+   var pages=document.querySelectorAll(".welcome-page");
+   pages.forEach(function(page){page.classList.remove("active");});
+   var characterPage=document.getElementById("characterPage");
+   if(characterPage) characterPage.classList.add("active");
+   var progress=document.getElementById("progressFill");
+   if(progress) progress.style.width="55%";
+   var nameInput=document.getElementById("characterNameInput");
+   var previewName=document.getElementById("previewName");
+   if(previewName) previewName.textContent=(nameInput && nameInput.value.trim()) || "Guest";
+   var message=document.getElementById("accountError");
+   if(message) message.textContent="Guest mode: create your character to enter NEXTORIA.";
+   try{ if(typeof window.prepareCharacterChoices==="function") window.prepareCharacterChoices(); }catch(error){ console.error("Character choices:",error); }
+  });
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",attachGuestEntry);
+ else attachGuestEntry();
+})();
 </script>
 </body>
 </html>
