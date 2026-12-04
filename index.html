@@ -4376,10 +4376,23 @@ async function openNextoriaStatus(){
  try{
   const r=await supabaseClient.rpc('nextoria_reputation_sync_profile');if(r.error)throw r.error;
   const p=r.data;window.nxReputationProfile=p;
-  h.innerHTML='<div style="padding:16px;background:#10263d;color:white;border-radius:12px"><h2>'+p.display_name+'</h2><p>Player ID: '+p.public_player_id+'</p><h2>'+(p.total_nxp||0)+' NXP</h2><b>'+nxReputationRank(p.total_nxp||0)+'</b><p>Season: '+(p.season_nxp||0)+' NXP</p><p>Bio: '+(p.bio||'No biography yet')+'</p><p>Theme: '+p.profile_theme+'</p></div><p>NXP cannot be bought with virtual money. Verified NXP rewards will be added in a later stage.</p>';
+  h.innerHTML='<div style="padding:16px;background:#10263d;color:white;border-radius:12px"><h2>'+p.display_name+'</h2><p>Player ID: '+p.public_player_id+'</p><h2>'+(p.total_nxp||0)+' NXP</h2><b>'+nxReputationRank(p.total_nxp||0)+'</b><p>Season: '+(p.season_nxp||0)+' NXP</p><p>Bio: '+(p.bio||'No biography yet')+'</p><p>Theme: '+p.profile_theme+'</p></div><button onclick="editNxProfile()">EDIT PROFILE</button><button onclick="loadNxReputationBoard()">LEADERBOARD</button><div id="nxBoard"></div><p>NXP cannot be bought with virtual money. Verified NXP rewards will be added in a later stage.</p>';
  }catch(e){h.textContent='Apply supabase/migrations/202612040003_nextoria_reputation.sql in Supabase SQL Editor. '+e.message;}
 }
 function nxReputationRank(n){return n>=50000?'NEXTORIA ICON':n>=25000?'Legend':n>=10000?'Superstar':n>=4000?'Elite':n>=1500?'VIP':n>=500?'Trendsetter':n>=100?'Rising Star':'Newcomer';}
+
+async function editNxProfile(){
+ const p=window.nxReputationProfile;if(!p)return;
+ const display=prompt('Choose your public display name (max 24 characters):',p.display_name||p.username);if(display===null)return;
+ const bio=prompt('Write a short biography (max 280 characters):',p.bio||'');if(bio===null)return;
+ const avatar=prompt('Avatar image URL (leave blank for default):',p.avatar_url||'');if(avatar===null)return;
+ const theme=prompt('Profile theme: midnight, royal, emerald, sunset or aurora',p.profile_theme||'midnight');if(theme===null)return;
+ try{const r=await supabaseClient.rpc('nextoria_reputation_update_profile',{p_display_name:display,p_bio:bio,p_avatar_url:avatar,p_profile_theme:theme});if(r.error)throw r.error;window.nxReputationProfile=r.data;msg('Your NEXTORIA profile has been saved.');openNextoriaStatus();}catch(e){msg('Profile update failed: '+e.message);}
+}
+async function loadNxReputationBoard(){
+ const box=document.getElementById('nxBoard');if(!box)return;box.textContent='Loading leaderboard…';
+ try{const r=await supabaseClient.rpc('nextoria_reputation_leaderboard',{p_period:'all'});if(r.error)throw r.error;box.innerHTML='<h3>🌟 OVERALL LEADERBOARD</h3>'+(r.data||[]).map((p,i)=>'<p>'+(i+1)+'. '+String(p.display_name||p.username).replace(/[&<>]/g,'')+' — '+p.total_nxp+' NXP · '+p.rank_name+'</p>').join('')||'No ranked players yet.';}catch(e){box.textContent='Leaderboard unavailable: '+e.message;}
+}
 </script>
 </body>
 </html>
