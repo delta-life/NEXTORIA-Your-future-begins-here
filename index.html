@@ -428,6 +428,48 @@ body{
 
 /* NEXTORIA CONVOY */
 .nxc-wrap{display:grid;gap:12px;color:#f3f7fb}.nxc-hero{padding:18px;border:1px solid rgba(239,197,111,.35);border-radius:17px;background:linear-gradient(135deg,#142e49,#071522)}.nxc-hero h2{margin:0 0 6px;color:#ffe4a8}.nxc-muted{color:#aebfd0;font-size:11px;line-height:1.6}.nxc-card{padding:13px;border:1px solid #ffffff1c;border-radius:14px;background:#ffffff08}.nxc-card h3{margin:0 0 9px;color:#ffe4a8;font-size:14px}.nxc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nxc-field{display:grid;gap:5px;margin:8px 0;color:#dce8f2;font-size:11px;font-weight:700}.nxc-field input,.nxc-field select,.nxc-field textarea{width:100%;min-width:0;padding:10px;border:1px solid #ffffff24;border-radius:9px;background:#091a2b;color:#fff;font:inherit;font-size:12px}.nxc-actions{display:flex;gap:7px;flex-wrap:wrap}.nxc-actions button,.nxc-btn{padding:10px 12px;border:1px solid #eac77c55;border-radius:9px;background:linear-gradient(135deg,#234d6b,#142b42);color:#fff;font-size:11px;font-weight:800}.nxc-actions button.primary,.nxc-btn.primary{background:linear-gradient(135deg,#ffe2a0,#d49a40);color:#172538}.nxc-item{padding:11px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff08;margin:7px 0}.nxc-item b{color:#ffedc5}.nxc-map{height:180px;position:relative;overflow:hidden;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(145deg,#102b3d,#0b1a2a);background-size:28px 28px}.nxc-dot{position:absolute;z-index:2;width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#52d5ff}.nxc-dot.me{background:#ffd16c}.nxc-chat{max-height:130px;overflow:auto;display:grid;gap:6px;font-size:11px;color:#dbe8f2}.nxc-chip{display:inline-block;margin:2px;padding:5px 8px;border-radius:99px;background:#28435b;color:#ffe4a8;font-size:10px}@media(max-width:520px){.nxc-grid{grid-template-columns:1fr 1fr}}
+
+/* NEXTORIA PREMIUM PLAYER DASHBOARD */
+#nextoriaPlayerDashboard{display:none;position:fixed;inset:0;z-index:20;overflow:auto;padding:clamp(12px,3vw,30px);background:radial-gradient(ellipse at 12% 0%,rgba(48,105,153,.25),transparent 38%),linear-gradient(145deg,#06111e,#0b2034 58%,#071321);color:#f4f7fb}
+#nextoriaPlayerDashboard .nx-dash-wrap{width:min(1180px,100%);margin:0 auto}
+#nextoriaPlayerDashboard .nx-dash-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+#nextoriaPlayerDashboard .nx-dash-brand{font-size:12px;font-weight:900;letter-spacing:3px;color:#ffe2a0}
+#nextoriaPlayerDashboard .nx-dash-top button,#nextoriaPlayerDashboard .nx-dash-card button{border:1px solid #ffffff24;border-radius:10px;padding:10px 13px;background:#183a57;color:#f5f8fc;font-weight:700}
+#nextoriaPlayerDashboard .nx-dash-hero{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin-bottom:16px}
+#nextoriaPlayerDashboard .nx-dash-card{min-width:0;padding:clamp(16px,2.5vw,24px);border:1px solid #ffffff19;border-radius:20px;background:linear-gradient(145deg,rgba(24,54,80,.9),rgba(8,24,40,.94));box-shadow:0 16px 42px #0005}
+#nextoriaPlayerDashboard .nx-dash-profile{display:flex;align-items:center;gap:16px}
+#nextoriaPlayerDashboard .nx-dash-avatar{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;overflow:hidden;border:2px solid #e8bd63;border-radius:22px;background:linear-gradient(145deg,#315b7a,#10263b);font-size:30px;color:#ffe2a0}
+#nextoriaPlayerDashboard .nx-dash-avatar img{width:100%;height:100%;object-fit:cover}
+#nextoriaPlayerDashboard h1{font-size:clamp(23px,4vw,36px);margin:0 0 5px;letter-spacing:-.8px}
+#nextoriaPlayerDashboard h2{font-size:14px;letter-spacing:1px;color:#ffe2a0;margin:0 0 15px}
+#nextoriaPlayerDashboard .nx-muted{color:#a9b8c9;font-size:12px;line-height:1.6}
+#nextoriaPlayerDashboard .nx-dash-id{font-size:10px;color:#9eb1c4;overflow-wrap:anywhere}
+#nextoriaPlayerDashboard .nx-dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#nextoriaPlayerDashboard .nx-dash-stat{padding:16px;border:1px solid #ffffff16;border-radius:16px;background:#10283e}
+#nextoriaPlayerDashboard .nx-dash-stat small{display:block;color:#a9b8c9;font-size:9px;letter-spacing:1px;margin-bottom:9px}
+#nextoriaPlayerDashboard .nx-dash-stat strong{font-size:clamp(17px,2.4vw,25px);color:#fff;overflow-wrap:anywhere}
+#nextoriaPlayerDashboard .nx-dash-progress{height:8px;border-radius:20px;background:#ffffff19;overflow:hidden;margin:12px 0 7px}
+#nextoriaPlayerDashboard .nx-dash-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#c18c3b,#ffe2a0);transition:width .5s}
+#nextoriaPlayerDashboard .nx-dash-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#nextoriaPlayerDashboard .nx-dash-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#nextoriaPlayerDashboard .nx-dash-shortcuts button{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#ffffff09;font-size:10px}
+#nextoriaPlayerDashboard .nx-dash-shortcuts button span{font-size:21px;color:#ffe2a0}
+#nextoriaPlayerDashboard .nx-dash-list{display:grid;gap:9px}
+#nextoriaPlayerDashboard .nx-dash-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:12px}
+#nextoriaPlayerDashboard .nx-dash-row:last-child{border:0}
+#nextoriaPlayerDashboard .nx-dash-row b{color:#ffe2a0;text-align:right}
+#nextoriaPlayerDashboard .nx-dash-edit{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#nextoriaPlayerDashboard .nx-dash-edit input,#nextoriaPlayerDashboard .nx-dash-edit select{min-width:0;flex:1;padding:10px;border:1px solid #ffffff22;border-radius:9px;background:#071a2b;color:white}
+#nextoriaPlayerDashboard.nx-light{background:linear-gradient(145deg,#edf3f8,#dce8f1);color:#142638}
+#nextoriaPlayerDashboard.nx-light .nx-dash-card{background:linear-gradient(145deg,#fff,#e8f0f6);border-color:#b9c9d6;box-shadow:0 12px 30px #19334a18}
+#nextoriaPlayerDashboard.nx-light .nx-dash-stat{background:#fff;border-color:#cbd8e2}
+#nextoriaPlayerDashboard.nx-light .nx-dash-stat strong{color:#142638}
+#nextoriaPlayerDashboard.nx-light .nx-muted,#nextoriaPlayerDashboard.nx-light .nx-dash-id,#nextoriaPlayerDashboard.nx-light .nx-dash-stat small{color:#536a7c}
+#nextoriaPlayerDashboard.nx-light .nx-dash-row{border-color:#d5e0e8}
+#nextoriaPlayerDashboard.nx-light .nx-dash-shortcuts button{background:#e7eff5;color:#142638}
+@media(max-width:760px){#nextoriaPlayerDashboard .nx-dash-hero{grid-template-columns:1fr}#nextoriaPlayerDashboard .nx-dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#nextoriaPlayerDashboard .nx-dash-columns{grid-template-columns:1fr}#nextoriaPlayerDashboard .nx-dash-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#nextoriaPlayerDashboard .nx-dash-profile{align-items:flex-start}#nextoriaPlayerDashboard .nx-dash-avatar{width:58px;height:58px;flex-basis:58px;border-radius:16px}#nextoriaPlayerDashboard .nx-dash-card{padding:15px}}
+
 </style>
 </head>
 <body>
@@ -519,6 +561,7 @@ body{
    <p>Choose an app to continue.</p>
   </div>
   <div class="phone-grid">
+   <button onclick="openNextoriaDashboard()"><span>◈</span>Player Dashboard</button>
    <button onclick="phoneApp('wallet')"><span>₦</span>Wallet</button>
    <button onclick="phoneApp('send')"><span>↗️</span>Send Money</button>
    <button onclick="phoneApp('credit')"><span>🏦</span>OPay</button>
@@ -557,6 +600,34 @@ body{
  </div>
 </div>
 
+
+<div id="nextoriaPlayerDashboard" aria-label="NEXTORIA Player Dashboard">
+ <div class="nx-dash-wrap">
+  <div class="nx-dash-top"><div><div class="nx-dash-brand">NEXTORIA / PLAYER CENTER</div><div class="nx-muted">Your world. Your progress. Your story.</div></div><div style="display:flex;gap:8px"><button onclick="toggleNextoriaDashboardTheme()">☼ Theme</button><button onclick="closeNextoriaDashboard()">✕ Close</button></div></div>
+  <div class="nx-dash-hero">
+   <section class="nx-dash-card">
+    <div class="nx-dash-profile"><div class="nx-dash-avatar" id="nxDashAvatar">N</div><div style="min-width:0"><div class="nx-muted">PLAYER PROFILE</div><h1 id="nxDashName">Player</h1><div class="nx-dash-id" id="nxDashUsername">@— · Player ID: —</div><div class="nx-muted" id="nxDashRank">Sign in to load your profile</div></div></div>
+    <div class="nx-dash-edit"><input id="nxDashDisplayName" maxlength="24" placeholder="Display name"><input id="nxDashBio" maxlength="280" placeholder="Short player bio"><button onclick="saveNextoriaDashboardProfile()">Save profile</button></div>
+    <p class="nx-muted" id="nxDashMessage" aria-live="polite">Player details load from your signed-in NEXTORIA account.</p>
+   </section>
+   <section class="nx-dash-card"><h2>LEVEL & EXPERIENCE</h2><div style="display:flex;align-items:baseline;gap:10px"><strong style="font-size:42px;color:#ffe2a0" id="nxDashLevel">—</strong><span class="nx-muted">PLAYER LEVEL</span></div><div class="nx-dash-progress"><span id="nxDashLevelBar"></span></div><div class="nx-muted" id="nxDashXp">XP / reputation data will appear when available.</div><div class="nx-dash-row"><span>Reputation</span><b id="nxDashRep">—</b></div><div class="nx-dash-row"><span>Achievements</span><b id="nxDashAchievements">Not connected</b></div></section>
+  </div>
+  <div class="nx-dash-stats">
+   <div class="nx-dash-stat"><small>VM WALLET BALANCE</small><strong id="nxDashBalance">—</strong></div>
+   <div class="nx-dash-stat"><small>PROPERTIES OWNED</small><strong id="nxDashProperties">—</strong></div>
+   <div class="nx-dash-stat"><small>VEHICLES OWNED</small><strong id="nxDashVehicles">—</strong></div>
+   <div class="nx-dash-stat"><small>FRIENDS</small><strong id="nxDashFriends">—</strong></div>
+  </div>
+  <div class="nx-dash-columns">
+   <section class="nx-dash-card"><h2>QUICK ACCESS</h2><div class="nx-dash-shortcuts">
+    <button onclick="nxDashGo('map')"><span>🌍</span>NEXTORIA WORLD</button><button onclick="nxDashGo('autos')"><span>🚘</span>Garage</button><button onclick="nxDashGo('property')"><span>🏠</span>Properties</button><button onclick="nxDashGo('hangout')"><span>👥</span>Friends</button><button onclick="nxDashGo('sports')"><span>🏟️</span>Sports</button><button onclick="nxDashGo('fashion')"><span>👕</span>Fashion</button><button onclick="nxDashGo('life')"><span>🎯</span>Missions</button><button onclick="nxDashGo('status')"><span>🏆</span>Achievements</button><button onclick="nxDashGo('wallet')"><span>₦</span>Wallet</button><button onclick="toggleNextoriaDashboardTheme()"><span>⚙️</span>Settings</button>
+   </div></section>
+   <section class="nx-dash-card"><h2>MISSIONS & WEEKLY CHALLENGES</h2><div class="nx-dash-list"><div class="nx-dash-row"><span>Daily missions</span><b id="nxDashDaily">Open Life & Missions</b></div><div class="nx-dash-row"><span>Weekly challenges</span><b id="nxDashWeekly">Open Life & Missions</b></div></div><p class="nx-muted">Mission progress and rewards are not yet stored in a verified server-side mission ledger. Open the existing missions app to play; this dashboard will not invent progress or award unverified VM.</p><button onclick="nxDashGo('life')">Open missions →</button></section>
+   <section class="nx-dash-card"><h2>RECENT ACTIVITY</h2><div class="nx-dash-list" id="nxDashActivity"><div class="nx-muted">No server-backed activity feed is connected yet.</div></div></section>
+   <section class="nx-dash-card"><h2>ACCOUNT OVERVIEW</h2><div class="nx-dash-list"><div class="nx-dash-row"><span>Account status</span><b id="nxDashAccount">—</b></div><div class="nx-dash-row"><span>Generation</span><b id="nxDashGeneration">—</b></div><div class="nx-dash-row"><span>Loan balance</span><b id="nxDashLoan">—</b></div><div class="nx-dash-row"><span>Saved character</span><b id="nxDashCharacter">—</b></div></div></section>
+  </div>
+ </div>
+</div>
 <div id="help" style="display:none">
  ARROW KEYS / W A S D = Drive & steer<br>
  SPACE = Handbrake drift · SHIFT = Nitro boost<br>
@@ -4444,6 +4515,73 @@ if(supabaseClient){
    }
   }catch(error){console.warn("NEXTORIA saved session could not be resumed:",error);}
  });
+}
+
+
+/* NEXTORIA PREMIUM PLAYER DASHBOARD · additive integration */
+function nxDashText(id,value){const el=document.getElementById(id);if(el)el.textContent=value===null||value===undefined||value===""?"—":String(value);}
+function nxDashCount(value){return Array.isArray(value)?value.length:(Number.isFinite(Number(value))?Number(value):0);}
+function nxDashFormat(value){return "₦"+Number(value||0).toLocaleString("en-NG",{maximumFractionDigits:0});}
+function openNextoriaDashboard(){
+ const panel=document.getElementById("nextoriaPlayerDashboard");if(!panel)return;
+ panel.style.display="block";panel.classList.toggle("nx-light",localStorage.getItem("nextoriaDashboardTheme")==="light");
+ loadNextoriaDashboard();
+}
+function closeNextoriaDashboard(){const panel=document.getElementById("nextoriaPlayerDashboard");if(panel)panel.style.display="none";}
+function toggleNextoriaDashboardTheme(){
+ const panel=document.getElementById("nextoriaPlayerDashboard");if(!panel)return;
+ const light=!panel.classList.contains("nx-light");panel.classList.toggle("nx-light",light);
+ try{localStorage.setItem("nextoriaDashboardTheme",light?"light":"dark");}catch(e){}
+}
+function nxDashGo(app){closeNextoriaDashboard();phoneApp(app);}
+async function loadNextoriaDashboard(){
+ const message=document.getElementById("nxDashMessage");
+ if(!supabaseClient||!onlineUser){nxDashText("nxDashMessage","Sign in to view your private player dashboard.");nxDashText("nxDashAccount","Not signed in");return;}
+ nxDashText("nxDashMessage","Loading your account data securely…");
+ try{
+  const result=await supabaseClient.from("player_profiles").select("id,username,display_name,generation,balance,loan_balance,character,game_state").eq("id",onlineUser.id).maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data)throw new Error("Your player profile was not found. Apply the NEXTORIA account foundation migration first.");
+  const p=result.data,game=p.game_state&&typeof p.game_state==="object"?p.game_state:{};
+  const repResult=await supabaseClient.rpc("nextoria_reputation_sync_profile");
+  let rep=null;if(!repResult.error)rep=repResult.data;
+  const username=p.username||onlineUser.user_metadata?.username||"Player";
+  const display=p.display_name||username;
+  nxDashText("nxDashName",rep?.display_name||display);
+  nxDashText("nxDashUsername","@"+username+" · Player ID: "+(rep?.public_player_id||String(onlineUser.id).replace(/-/g,"").slice(0,10).toUpperCase()));
+  nxDashText("nxDashRank",rep?nxReputationRank(Number(rep.total_nxp||0)):"Reputation profile not set up yet");
+  nxDashText("nxDashBalance",nxDashFormat(p.balance));
+  nxDashText("nxDashProperties",nxDashCount(game.ownedProperties??ownedProperties));
+  nxDashText("nxDashVehicles",nxDashCount(game.vehicles??carsOwned));
+  nxDashText("nxDashFriends",Array.isArray(game.contacts)?game.contacts.length:"Not connected");
+  nxDashText("nxDashRep",rep?Number(rep.total_nxp||0).toLocaleString()+" NXP":"Not connected");
+  const xp=Number(rep?.total_nxp||0),level=Math.floor(xp/500)+1,intoLevel=xp%500;
+  nxDashText("nxDashLevel",rep?level:"—");
+  nxDashText("nxDashXp",rep?xp.toLocaleString()+" total NXP · "+intoLevel+"/500 to next level":"Apply the reputation migration to enable XP and levels.");
+  const bar=document.getElementById("nxDashLevelBar");if(bar)bar.style.width=rep?(intoLevel/500*100)+"%":"0%";
+  nxDashText("nxDashAchievements","Not connected");
+  nxDashText("nxDashGeneration",p.generation||"Pending");
+  nxDashText("nxDashLoan",nxDashFormat(p.loan_balance));
+  nxDashText("nxDashCharacter",p.character?.name||"Not created");
+  nxDashText("nxDashAccount",onlineUser.email_confirmed_at?"Verified":"Signed in");
+  const avatar=document.getElementById("nxDashAvatar");
+  if(avatar){avatar.textContent="N";if(rep?.avatar_url&&/^https:\/\//i.test(rep.avatar_url)){const img=document.createElement("img");img.src=rep.avatar_url;img.alt="Player avatar";img.referrerPolicy="no-referrer";img.onerror=()=>{avatar.textContent="N";};avatar.textContent="";avatar.appendChild(img);}}
+  const nameInput=document.getElementById("nxDashDisplayName"),bioInput=document.getElementById("nxDashBio");
+  if(nameInput)nameInput.value=rep?.display_name||display;if(bioInput)bioInput.value=rep?.bio||"";
+  nxDashText("nxDashMessage",rep?"Profile, wallet and game-save data loaded from your account. Some social and activity statistics are not yet stored in the database.":"Wallet and game-save data loaded. Apply the reputation migration to enable the full player identity card.");
+ }catch(e){nxDashText("nxDashMessage","Dashboard could not load: "+(e.message||e));}
+}
+async function saveNextoriaDashboardProfile(){
+ if(!supabaseClient||!onlineUser){nxDashText("nxDashMessage","Sign in first to edit your profile.");return;}
+ const display=(document.getElementById("nxDashDisplayName").value||"").trim();
+ const bio=(document.getElementById("nxDashBio").value||"").trim();
+ if(display.length<1||display.length>24||bio.length>280){nxDashText("nxDashMessage","Display name must be 1–24 characters and bio no more than 280.");return;}
+ try{
+  const r=await supabaseClient.rpc("nextoria_reputation_update_profile",{p_display_name:display,p_bio:bio});
+  if(r.error)throw r.error;
+  nxDashText("nxDashMessage","Profile changes saved to your NEXTORIA account.");
+  await loadNextoriaDashboard();
+ }catch(e){nxDashText("nxDashMessage","Profile save unavailable. Make sure migration 003 is applied: "+(e.message||e));}
 }
 
 </script>
