@@ -4109,7 +4109,7 @@ window.addEventListener("resize",()=>{
  function showError(error){
   const msgText=String(error&&error.message||error||"Unknown error");
   console.error("NEXTORIA BANK:",error);
-  bankShell("NEXTORIA BANK · SETUP REQUIRED","The bank could not complete this request.",section("What happened",'<p class="nxb-muted">'+esc(msgText)+'</p><p class="nxb-muted">The NEXTORIA BANK SQL migration must be run in the connected Supabase project's SQL Editor before online banking can operate. It is saved in your GitHub repository under supabase/migrations.</p>')+btn("Try again","openNextoriaBank()",true));
+  bankShell("NEXTORIA BANK · SETUP REQUIRED","The bank could not complete this request.",section("What happened",'<p class="nxb-muted">'+esc(msgText)+'</p><p class="nxb-muted">The NEXTORIA BANK SQL migration must be run in the connected Supabase SQL Editor before online banking can operate. It is saved in your GitHub repository under supabase/migrations.</p>')+btn("Try again","openNextoriaBank()",true));
  }
  async function loadBank(){
   if(!onlineUser||!supabaseClient)throw new Error("Please log in with a NEXTORIA player account. Guest mode cannot open an online bank account.");
