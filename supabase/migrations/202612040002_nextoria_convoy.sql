@@ -243,7 +243,7 @@ drop policy if exists "NEXTORIA convoy members send private broadcasts" on realt
 create policy "NEXTORIA convoy members send private broadcasts"
 on realtime.messages for insert to authenticated
 with check (
-  extension='broadcast'
+  extension in ('broadcast','presence')
   and exists (
     select 1 from public.nextoria_convoy_members m
     where m.user_id=auth.uid()
@@ -251,7 +251,7 @@ with check (
   )
 );
 
-do $
+do $$
 declare f text;
 begin
  foreach f in array array[
