@@ -684,7 +684,8 @@ function phoneApp(app){
 
 let nextoriaMatch=null,nextoriaMatchTimer=null,nextoriaMatchFrame=null;
 
-let nextoriaSportsState={vm:120,dailyClaim:"",bestFlight:0,flightRuns:0,skins:["sky"],skin:"sky",predictions:[],badges:[],history:[]};
+let nextoriaSportsState={vm:120,dailyClaim:"",bestFlight:0,dailyFlightBest:0,dailyFlightDay:"",flightRuns:0,skins:["sky"],skin:"sky",predictions:[],badges:[],history:[]};
+let nextoriaSportsAudio=null;
 const nextoriaSportsFixtures=[
 {id:"f1",sport:"⚽ Football",kind:"Winner",a:"Delta City FC",b:"Port Harcourt Stars",choices:["Delta City FC","Draw","Port Harcourt Stars"],result:"Delta City FC"},
 {id:"b1",sport:"🏀 Basketball",kind:"Winner",a:"Coastal Hoopers",b:"Metro Titans",choices:["Coastal Hoopers","Metro Titans"],result:"Metro Titans"},
@@ -730,7 +731,20 @@ function renderNextoriaSports(tab){
 function submitSportsPrediction(id,pick){let m=nextoriaSportsFixtures.find(x=>x.id===id);if(!m||nextoriaSportsState.predictions.some(p=>p.id===id))return;nextoriaSportsState.predictions.push({id:id,sport:m.sport,pick:pick,correct:false,revealed:false,date:new Date().toLocaleDateString("en-NG")});sportsSave();renderNextoriaSports("challenges");}
 function revealSportsPrediction(id){let p=nextoriaSportsState.predictions.find(x=>x.id===id),m=nextoriaSportsFixtures.find(x=>x.id===id);if(!p||!m||p.revealed)return;p.revealed=true;p.correct=p.pick===m.result;if(p.correct){nextoriaSportsState.vm+=25;sportsBadge("sharp-predictor","Sharp Predictor");}sportsSave();renderNextoriaSports("challenges");}
 function buyNextoriaSkin(id){let k=nextoriaPlaneSkins.find(x=>x.id===id);if(!k||nextoriaSportsState.skins.includes(id))return;if(nextoriaSportsState.vm<k.price){msg("Earn more VM by flying or claiming the daily reward.");return;}nextoriaSportsState.vm-=k.price;nextoriaSportsState.skins.push(id);sportsSave();renderNextoriaSports("skins");}
-function equipNextoriaSkin(id){if(!nextoriaSportsState.skins.includes(id))return;nextoriaSportsState.skin=id;sportsSave();renderNextoriaSports("skins");}
+function equipNextoriaSkin(id){if(!nextoriaSportsState.skins.includes(id))return;nextoriaSportsState.skin=id;let skin=nextoriaPlaneSkins.find(x=>x.id===id);if(skin&&nextoriaFlight.plane){let parts=nextoriaFlight.plane.children;if(parts[0]&&parts[0].material)parts[0].material.color.setHex(skin.color);if(parts[1]&&parts[1].material)parts[1].material.color.setHex(skin.trim);if(parts[2]&&parts[2].material)parts[2].material.color.setHex(skin.trim);if(parts[3]&&parts[3].material)parts[3].material.color.setHex(skin.color);}sportsSave();renderNextoriaSports("skins");}
+function nextoriaSportsTone(freq,duration){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!nextoriaSportsAudio)nextoriaSportsAudio=new AC();
+  if(nextoriaSportsAudio.state==="suspended")nextoriaSportsAudio.resume();
+  const osc=nextoriaSportsAudio.createOscillator(),gain=nextoriaSportsAudio.createGain();
+  osc.type="sine";osc.frequency.setValueAtTime(freq,nextoriaSportsAudio.currentTime);
+  gain.gain.setValueAtTime(.0001,nextoriaSportsAudio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.055,nextoriaSportsAudio.currentTime+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,nextoriaSportsAudio.currentTime+duration);
+  osc.connect(gain);gain.connect(nextoriaSportsAudio.destination);osc.start();osc.stop(nextoriaSportsAudio.currentTime+duration+.02);
+ }catch(e){}
+}
 function nextoriaFlightMove(dir){nextoriaFlight.move=dir;}
 function initNextoriaFlight3D(){
  let c=document.getElementById("nextoriaFlightCanvas");if(!c||!window.THREE)return;
@@ -753,16 +767,16 @@ function initNextoriaFlight3D(){
 }
 function resizeNextoriaFlight3D(){let c=document.getElementById("nextoriaFlightCanvas");if(!c||!nextoriaFlight.renderer)return;let w=Math.max(240,c.clientWidth),h=Math.max(170,c.clientHeight);nextoriaFlight.renderer.setSize(w,h,false);nextoriaFlight.camera.aspect=w/h;nextoriaFlight.camera.updateProjectionMatrix();}
 function drawNextoriaFlight3D(){let f=nextoriaFlight;f.raf=requestAnimationFrame(drawNextoriaFlight3D);let t=performance.now()*.001;if(f.plane){f.plane.userData.prop.rotation.z=t*16;f.plane.position.y=THREE.MathUtils.lerp(f.plane.position.y,f.move===-1?1.7:f.move===1?-1.7:0,.08);f.plane.rotation.z+=(f.move*.08-f.plane.rotation.z)*.08;(f.clouds||[]).forEach((c,i)=>{c.position.z+=f.active?.23:.035;if(c.position.z>12)c.position.z=-65-i*2;});}if(f.renderer)f.renderer.render(f.scene,f.camera);if(f.active)updateNextoriaFlightRun();}
-function startNextoriaFlight(){if(!nextoriaFlight.renderer)initNextoriaFlight3D();let f=nextoriaFlight;f.active=true;f.start=performance.now();f.elapsed=0;f.score=0;f.multiplier=1;f.hit=0;f.spawn=f.start+1300;f.obstacles=[];let n=document.getElementById("nsFlightMessage");if(n)n.textContent="Take-off! Avoid the glowing gates to keep your combo.";}
+function startNextoriaFlight(){nextoriaSportsTone(540,.16);if(!nextoriaFlight.renderer)initNextoriaFlight3D();let f=nextoriaFlight;f.active=true;f.start=performance.now();f.elapsed=0;f.score=0;f.multiplier=1;f.hit=0;f.spawn=f.start+1300;f.obstacles=[];let n=document.getElementById("nsFlightMessage");if(n)n.textContent="Take-off! Avoid the glowing gates to keep your combo.";}
 function updateNextoriaFlightRun(){
  let f=nextoriaFlight,now=performance.now();f.elapsed=(now-f.start)/1000;let remain=Math.max(0,20-f.elapsed);
  f.multiplier=Math.min(5,1+Math.floor(Math.max(0,f.elapsed-f.hit)/3)*.4);f.score=Math.floor(f.elapsed*100*f.multiplier);
  if(now>f.spawn){let y=[-1.7,0,1.7][Math.floor(f.elapsed*1.7)%3],ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.13,8,20),new THREE.MeshStandardMaterial({color:0xffd36a,emissive:0x7a4c0a,emissiveIntensity:.7}));ring.position.set(0,y,-45);f.scene.add(ring);f.obstacles.push({mesh:ring,passed:false});f.spawn=now+1600;}
- f.obstacles.forEach(o=>{o.mesh.position.z+=.34;if(!o.passed&&o.mesh.position.z>-.9){o.passed=true;if(Math.abs(o.mesh.position.y-f.plane.position.y)<1.12){f.hit=f.elapsed;let n=document.getElementById("nsFlightMessage");if(n)n.textContent="Turbulence! Combo reset. Keep flying.";}else{f.score+=180;f.multiplier=Math.min(5,f.multiplier+.15);}}});
+ f.obstacles.forEach(o=>{o.mesh.position.z+=.34;if(!o.passed&&o.mesh.position.z>-.9){o.passed=true;if(Math.abs(o.mesh.position.y-f.plane.position.y)<1.12){f.hit=f.elapsed;nextoriaSportsTone(180,.22);let n=document.getElementById("nsFlightMessage");if(n)n.textContent="Turbulence! Combo reset. Keep flying.";}else{f.score+=180;f.multiplier=Math.min(5,f.multiplier+.15);}}});
  f.obstacles=f.obstacles.filter(o=>{if(o.mesh.position.z>13){f.scene.remove(o.mesh);o.mesh.geometry.dispose();o.mesh.material.dispose();return false;}return true;});
  let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent=remain.toFixed(1)+"s";if(b)b.textContent=f.score.toLocaleString();if(c)c.textContent="×"+f.multiplier.toFixed(1);if(remain<=0)finishNextoriaFlight();
 }
-function finishNextoriaFlight(){let f=nextoriaFlight;if(!f.active)return;f.active=false;let multi=f.multiplier,score=Math.floor(f.score),reward=Math.max(10,Math.min(60,Math.floor(score/160)));nextoriaSportsState.vm+=reward;nextoriaSportsState.flightRuns++;nextoriaSportsState.bestFlight=Math.max(nextoriaSportsState.bestFlight,multi);nextoriaSportsState.history.push({date:new Date().toLocaleString("en-NG"),multiplier:multi,score:score});nextoriaSportsState.history=nextoriaSportsState.history.slice(-30);sportsBadge("first-flight","First Flight");if(multi>=3)sportsBadge("sky-ace","Sky Ace");let text="Flight complete! "+score+" points · ×"+multi.toFixed(1)+" · +"+reward+" VM";let n=document.getElementById("nsFlightMessage");if(n)n.textContent=text;let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent="FINISH";if(b)b.textContent=score.toLocaleString();if(c)c.textContent="×"+multi.toFixed(1);sportsSave();}
+function finishNextoriaFlight(){let f=nextoriaFlight;if(!f.active)return;f.active=false;let multi=f.multiplier,score=Math.floor(f.score),reward=Math.max(10,Math.min(60,Math.floor(score/160)));nextoriaSportsState.vm+=reward;nextoriaSportsState.flightRuns++;nextoriaSportsState.bestFlight=Math.max(nextoriaSportsState.bestFlight,multi);let today=new Date().toISOString().slice(0,10);if(nextoriaSportsState.dailyFlightDay!==today){nextoriaSportsState.dailyFlightDay=today;nextoriaSportsState.dailyFlightBest=0;}nextoriaSportsState.dailyFlightBest=Math.max(nextoriaSportsState.dailyFlightBest,multi);nextoriaSportsTone(820,.35);nextoriaSportsState.history.push({date:new Date().toLocaleString("en-NG"),multiplier:multi,score:score});nextoriaSportsState.history=nextoriaSportsState.history.slice(-30);sportsBadge("first-flight","First Flight");if(multi>=3)sportsBadge("sky-ace","Sky Ace");let text="Flight complete! "+score+" points · ×"+multi.toFixed(1)+" · +"+reward+" VM";let n=document.getElementById("nsFlightMessage");if(n)n.textContent=text;let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent="FINISH";if(b)b.textContent=score.toLocaleString();if(c)c.textContent="×"+multi.toFixed(1);sportsSave();}
 document.addEventListener("keydown",e=>{if(currentShop!=="nextoria-sports"||!nextoriaFlight.active)return;let k=e.key.toLowerCase();if(k==="arrowup"||k==="w"){nextoriaFlightMove(-1);e.preventDefault();}if(k==="arrowdown"||k==="s"){nextoriaFlightMove(1);e.preventDefault();}});
 document.addEventListener("keyup",e=>{let k=e.key.toLowerCase();if(k==="arrowup"||k==="w"||k==="arrowdown"||k==="s")nextoriaFlightMove(0);});
 window.addEventListener("resize",()=>{if(currentShop==="nextoria-sports")resizeNextoriaFlight3D();});
