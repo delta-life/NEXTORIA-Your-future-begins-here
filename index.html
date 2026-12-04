@@ -369,6 +369,32 @@ body{
 .nextoria-foot-controls button:active{transform:translateY(2px);background:#b78b43}
 @media(max-width:600px){#shop:has(#nextoriaPitch){padding:10px}#nextoriaPitch{max-height:44vh}.nextoria-scoreboard{gap:6px;font-size:11px;padding:9px}.nextoria-foot-controls button{min-width:44px;padding:10px}}
 
+
+#shop .ns-wrap{max-width:980px;margin:auto;color:#edf6ff}
+.ns-hero{border-radius:19px;padding:20px;background:linear-gradient(120deg,#071a35,#10527b 60%,#17a3a0);box-shadow:0 12px 30px #0005}
+.ns-kicker{font-size:11px;letter-spacing:2px;font-weight:900;color:#9af1ed}
+.ns-hero h2{font-size:clamp(23px,4vw,34px);margin:7px 0;color:white}
+.ns-hero p,.ns-card p,.ns-muted{color:#c1d5e6;font-size:13px;line-height:1.5}
+.ns-wallet{display:inline-block;background:#071a35;border:1px solid #80dfe4;border-radius:99px;padding:9px 14px;color:#ffe18a;font-weight:900;margin:5px}
+.ns-tabs,.ns-pick,.ns-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.ns-card{background:linear-gradient(145deg,#152e47,#0d1c30);border:1px solid #47627b;border-radius:15px;padding:14px}
+.ns-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px;margin-top:12px}
+.ns-card h3{margin:4px 0 8px;color:#fff}
+.ns-card button,.ns-tabs button,.ns-actions button{border:1px solid #52738c;background:#142a40;color:#eef8ff;border-radius:11px;padding:10px 12px;font-weight:800;cursor:pointer}
+.ns-card button.primary,.ns-tabs button.active,.ns-actions button.primary{background:linear-gradient(110deg,#17a7a1,#2778d4);border-color:#53d8da;color:white}
+.ns-stat{font-size:26px;font-weight:950;color:#ffe18a}
+.ns-pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#20465f;color:#9ee7ed;font-size:11px;font-weight:900}
+.ns-flight{border:1px solid #42617b;background:radial-gradient(ellipse at 50% 10%,#27658c,#0b1a31 75%);border-radius:16px;overflow:hidden}
+#nextoriaFlightCanvas{display:block;width:100%;height:250px;touch-action:pan-y}
+.ns-flight-hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px;background:#09182a}
+.ns-flight-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+.ns-flight-controls button{min-height:44px}
+.ns-notice{border-radius:11px;padding:10px 12px;background:#173a4d;color:#d8f5ff;font-size:13px;margin:10px 0}
+.ns-pick button{flex:1;min-width:90px}
+.ns-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff20}
+.ns-badge{display:inline-block;padding:7px 10px;border-radius:9px;background:#3b3150;color:#f7d9ff;font-size:12px;margin:3px}
+@media(max-width:600px){#shop .ns-wrap{padding:0 2px}.ns-hero{padding:16px}.ns-grid{grid-template-columns:1fr}#nextoriaFlightCanvas{height:215px}}
+
 </style>
 </head>
 <body>
@@ -478,7 +504,7 @@ body{
    <button onclick="phoneApp('estate')"><span>🏡</span>Luxury Estates</button>
    <button onclick="phoneApp('university')"><span>🎓</span>University</button>
    <button onclick="phoneApp('health')"><span>🏥</span>Health Centre</button>
-   <button onclick="phoneApp('sports')"><span>🏟️</span>Sports & Fun</button>
+   <button onclick="phoneApp('sports')"><span>🏟️</span>NEXTORIA SPORTS</button>
    <button onclick="phoneApp('citizens')"><span>🚶</span>Citizens & Online</button>
    <button onclick="phoneApp('services')"><span>🚑</span>City Services</button>
    <button onclick="phoneApp('airport')"><span>✈️</span>Airport & Flights</button>
@@ -644,7 +670,7 @@ function phoneApp(app){
  else if(app==="estate")openProperties();
  else if(app==="university")openShop("university");
  else if(app==="health")openShop("hospital");
- else if(app==="sports")openShop("sports");
+ else if(app==="sports")openNextoriaSports();
  else if(app==="life")openLifeHub();
  else if(app==="hangout")openHangoutHub();
  else if(app==="citizens")openCitizensHub();
@@ -652,11 +678,95 @@ function phoneApp(app){
  else if(app==="airport")openAirport();
 
  else if(app==="nigeria")openNigeriaExplorer();
- else if(app==="bet")openNextoriaBet();
+ else if(app==="bet")openNextoriaSports("challenges");
  else if(app==="football")openNextoriaFootball();
 }
 
 let nextoriaMatch=null,nextoriaMatchTimer=null,nextoriaMatchFrame=null;
+
+let nextoriaSportsState={vm:120,dailyClaim:"",bestFlight:0,flightRuns:0,skins:["sky"],skin:"sky",predictions:[],badges:[],history:[]};
+const nextoriaSportsFixtures=[
+{id:"f1",sport:"⚽ Football",kind:"Winner",a:"Delta City FC",b:"Port Harcourt Stars",choices:["Delta City FC","Draw","Port Harcourt Stars"],result:"Delta City FC"},
+{id:"b1",sport:"🏀 Basketball",kind:"Winner",a:"Coastal Hoopers",b:"Metro Titans",choices:["Coastal Hoopers","Metro Titans"],result:"Metro Titans"},
+{id:"t1",sport:"🎾 Tennis",kind:"Winner",a:"A. Okafor",b:"M. Bello",choices:["A. Okafor","M. Bello"],result:"A. Okafor"},
+{id:"f2",sport:"⚽ Football",kind:"Exact score",a:"Lagos Waves",b:"Asaba United",choices:["1–0","2–1","1–1","0–2"],result:"2–1"},
+{id:"b2",sport:"🏀 Basketball",kind:"Tournament",a:"River Hoopers",b:"City Flyers",choices:["River Hoopers","City Flyers"],result:"River Hoopers"},
+{id:"t2",sport:"🎾 Tennis",kind:"Tournament",a:"J. Eze",b:"K. James",choices:["J. Eze","K. James"],result:"K. James"}
+];
+const nextoriaPlaneSkins=[
+{id:"sky",name:"Sky Blue",price:0,color:0x36bce8,trim:0xffffff},
+{id:"sunset",name:"Sunset Racer",price:100,color:0xff765b,trim:0xffd36a},
+{id:"emerald",name:"Emerald Jet",price:180,color:0x22a879,trim:0xe5fff2},
+{id:"midnight",name:"Midnight Pro",price:260,color:0x263b68,trim:0x9be9ff}
+];
+let nextoriaFlight={renderer:null,scene:null,camera:null,plane:null,raf:0,active:false,start:0,elapsed:0,score:0,multiplier:1,hit:0,spawn:0,obstacles:[],move:0};
+function sportsSave(){try{localStorage.setItem("nextoriaSports_"+(onlineUser&&onlineUser.id?onlineUser.id:"guest"),JSON.stringify(nextoriaSportsState));}catch(e){}if(gameStarted)saveNextoriaProgress();}
+function sportsLoad(){try{let k="nextoriaSports_"+(onlineUser&&onlineUser.id?onlineUser.id:"guest"),v=JSON.parse(localStorage.getItem(k)||"null");if(v)nextoriaSportsState={...nextoriaSportsState,...v};}catch(e){}}
+function sportsDailyReward(){let d=new Date().toISOString().slice(0,10);if(nextoriaSportsState.dailyClaim===d){msg("Your daily VM reward has already been claimed.");return;}nextoriaSportsState.dailyClaim=d;nextoriaSportsState.vm+=40;sportsSave();renderNextoriaSports("home");msg("Daily reward: +40 VM coins!");}
+function sportsBadge(id,label){if(!nextoriaSportsState.badges.includes(id)){nextoriaSportsState.badges.push(id);msg("Achievement unlocked: "+label);}}
+function openNextoriaSports(tab){sportsLoad();shopOpen=true;currentShop="nextoria-sports";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="🏅 NEXTORIA SPORTS";document.getElementById("shopDescription").innerText="Skill arcade, free sports challenges and VM rewards.";renderNextoriaSports(tab||"home");}
+function renderNextoriaSports(tab){
+ let root=document.getElementById("shopItems"),vm=nextoriaSportsState.vm||0,claimed=nextoriaSportsState.dailyClaim===new Date().toISOString().slice(0,10);
+ let nav='<div class="ns-tabs"><button class="'+(tab==="home"?"active":"")+'" onclick="renderNextoriaSports(\'home\')">Overview</button><button class="'+(tab==="flight"?"active":"")+'" onclick="renderNextoriaSports(\'flight\')">✈️ Flight arcade</button><button class="'+(tab==="challenges"?"active":"")+'" onclick="renderNextoriaSports(\'challenges\')">🏆 Challenges</button><button class="'+(tab==="skins"?"active":"")+'" onclick="renderNextoriaSports(\'skins\')">🎨 Plane skins</button><button class="'+(tab==="records"?"active":"")+'" onclick="renderNextoriaSports(\'records\')">📋 Records</button></div>';
+ let hero='<div class="ns-hero"><div class="ns-kicker">NEXTORIA • PLAY • IMPROVE • UNLOCK</div><h2>SPORTS, YOUR WAY.</h2><p>Fly a skill-based 3D arcade course, try free football, basketball and tennis challenges, and collect virtual rewards. No real-money betting, deposits or cash-outs.</p><span class="ns-wallet">🪙 '+vm.toLocaleString("en-NG")+' VM COINS</span> <button onclick="sportsDailyReward()" '+(claimed?'disabled':'')+'>'+(claimed?'✓ DAILY CLAIMED':'🎁 CLAIM DAILY +40 VM')+'</button></div>';
+ let body="";
+ if(tab==="home"){
+ body='<div class="ns-grid"><div class="ns-card"><span class="ns-pill">SKILL ARCADE</span><h3>✈️ SKYRUN FLIGHT</h3><div class="ns-stat">×'+nextoriaSportsState.bestFlight.toFixed(1)+'</div><p>Guide your plane through the sky course and build a score multiplier.</p><button class="primary" onclick="renderNextoriaSports(\'flight\')">START FLIGHT</button></div><div class="ns-card"><span class="ns-pill">FREE ENTRY</span><h3>🏆 SPORTS CHALLENGES</h3><div class="ns-stat">'+nextoriaSportsState.predictions.length+'</div><p>Practice winner and score predictions for football, basketball and tennis.</p><button class="primary" onclick="renderNextoriaSports(\'challenges\')">ENTER CHALLENGES</button></div><div class="ns-card"><span class="ns-pill">COLLECTION</span><h3>🎨 AIRCRAFT GARAGE</h3><div class="ns-stat">'+nextoriaSportsState.skins.length+'/'+nextoriaPlaneSkins.length+'</div><p>Unlock original paint styles using VM earned in the hub.</p><button onclick="renderNextoriaSports(\'skins\')">VIEW SKINS</button></div><div class="ns-card"><span class="ns-pill">PERSONAL RECORD</span><h3>📈 FLIGHT RECORD</h3><div class="ns-stat">'+nextoriaSportsState.bestFlight.toFixed(1)+'×</div><p>'+nextoriaSportsState.flightRuns+' completed flights · '+nextoriaSportsState.badges.length+' badges.</p><button onclick="renderNextoriaSports(\'records\')">VIEW RECORDS</button></div></div><div class="ns-notice">Practice fixtures use fictional teams and fixed results, not live sports data. Challenge entry is free; VM coins cannot be staked or cashed out.</div>';
+ }else if(tab==="flight"){
+ body='<div class="ns-card"><span class="ns-pill">3D SKILL COURSE · 20 SECONDS</span><h3>✈️ SKYRUN MULTIPLIER FLIGHT</h3><p>Use up/down controls to guide your plane through the open gates. Your multiplier rises as you progress. A gate collision resets your combo, but the flight continues to the finish.</p><div class="ns-flight"><canvas id="nextoriaFlightCanvas" aria-label="3D airplane flight arcade"></canvas><div class="ns-flight-hud"><span>TIME <b id="nsFlightTime">20.0s</b></span><span>SCORE <b id="nsFlightScore">0</b></span><span>MULTIPLIER <b id="nsFlightMulti">×1.0</b></span></div></div><div class="ns-flight-controls"><button onpointerdown="nextoriaFlightMove(-1)" onpointerup="nextoriaFlightMove(0)" onpointerleave="nextoriaFlightMove(0)" ontouchstart="nextoriaFlightMove(-1)" ontouchend="nextoriaFlightMove(0)">⬆ CLIMB</button><button class="primary" onclick="startNextoriaFlight()">▶ START / RESTART FREE FLIGHT</button><button onpointerdown="nextoriaFlightMove(1)" onpointerup="nextoriaFlightMove(0)" onpointerleave="nextoriaFlightMove(0)" ontouchstart="nextoriaFlightMove(1)" ontouchend="nextoriaFlightMove(0)">⬇ DESCEND</button></div><div id="nsFlightMessage" class="ns-notice">Ready for take-off.</div><p class="ns-muted">Keyboard: ↑ / ↓ or W / S. Touch: use CLIMB and DESCEND. Fixed 20-second rounds; no stake, cash-out or random crash.</p></div>';
+ setTimeout(initNextoriaFlight3D,80);
+ }else if(tab==="challenges"){
+ let cards=nextoriaSportsFixtures.map(m=>{let p=nextoriaSportsState.predictions.find(x=>x.id===m.id);let options=m.choices.map(c=>'<button onclick="submitSportsPrediction(\''+m.id+'\',\''+c+'\')">'+c+'</button>').join("");return '<div class="ns-card"><span class="ns-pill">'+m.sport+' · '+m.kind+'</span><h3>'+m.a+' vs '+m.b+'</h3><p>Practice challenge · Free entry · Correct pick earns +25 VM</p>'+(p?'<div class="ns-notice">Your pick: <b>'+p.pick+'</b> · '+(p.revealed?(p.correct?'✅ Correct · +25 VM':'Practice result: '+m.result):'Pick locked. Reveal result when ready.')+'</div>'+(p.revealed?'':'<button class="primary" onclick="revealSportsPrediction(\''+m.id+'\')">REVEAL RESULT</button>'):'<div class="ns-pick">'+options+'</div>')+'</div>';}).join("");
+ body='<div class="ns-notice">Daily and weekly practice board · Fictional fixtures across three sports. Choose once before revealing each fixed result. No coins are risked and entry is free.</div><div class="ns-grid">'+cards+'</div>';
+ }else if(tab==="skins"){
+ body='<div class="ns-grid">'+nextoriaPlaneSkins.map(k=>'<div class="ns-card"><h3>✈️ '+k.name+'</h3><div style="height:45px;border-radius:10px;background:linear-gradient(110deg,#'+k.color.toString(16).padStart(6,"0")+',#'+k.trim.toString(16).padStart(6,"0")+')"></div><p>'+(nextoriaSportsState.skins.includes(k.id)?(nextoriaSportsState.skin===k.id?'✓ Equipped':'Unlocked'):'Cosmetic aircraft paint')+'</p>'+(nextoriaSportsState.skins.includes(k.id)?'<button onclick="equipNextoriaSkin(\''+k.id+'\')">'+(nextoriaSportsState.skin===k.id?'EQUIPPED':'EQUIP')+'</button>':'<button onclick="buyNextoriaSkin(\''+k.id+'\')">UNLOCK · '+k.price+' VM</button>')+'</div>').join("")+'</div><p class="ns-muted">Cosmetic only. Skins do not change flight speed or scoring.</p>';
+ }else{
+ let hist=nextoriaSportsState.history.slice(-10).reverse();
+ body='<div class="ns-grid"><div class="ns-card"><h3>🏅 Personal best</h3><div class="ns-stat">'+nextoriaSportsState.bestFlight.toFixed(1)+'×</div><p>'+nextoriaSportsState.flightRuns+' completed flights.</p></div><div class="ns-card"><h3>🏆 Achievements</h3>'+(nextoriaSportsState.badges.length?nextoriaSportsState.badges.map(x=>'<span class="ns-badge">🏅 '+x+'</span>').join(""):'<p>Complete your first flight to earn a badge.</p>')+'</div></div><div class="ns-card" style="margin-top:12px"><h3>Flight history</h3>'+(hist.length?hist.map(h=>'<div class="ns-row"><span>'+h.date+'</span><b>'+h.multiplier.toFixed(1)+'× · '+h.score+' pts</b></div>').join(""):'<p>No flights yet.</p>')+'</div><div class="ns-card" style="margin-top:12px"><h3>Local leaderboard</h3><p class="ns-muted">Personal record on this device. A shared global leaderboard needs an online database.</p><div class="ns-row"><span>YOU · '+(characterProfile.name||"Player")+'</span><b>'+nextoriaSportsState.bestFlight.toFixed(1)+'×</b></div><h3>Prediction history</h3>'+(nextoriaSportsState.predictions.length?nextoriaSportsState.predictions.map(p=>'<div class="ns-row"><span>'+p.sport+' · '+p.pick+'</span><b>'+(p.revealed?(p.correct?'+25 VM':'No points'):'Pending')+'</b></div>').join(""):'<p>No predictions yet.</p>')+'</div>';
+ }
+ root.innerHTML='<div class="ns-wrap">'+hero+nav+body+'</div>';
+ if(tab==="flight"&&nextoriaFlight.renderer)setTimeout(resizeNextoriaFlight3D,80);
+}
+function submitSportsPrediction(id,pick){let m=nextoriaSportsFixtures.find(x=>x.id===id);if(!m||nextoriaSportsState.predictions.some(p=>p.id===id))return;nextoriaSportsState.predictions.push({id:id,sport:m.sport,pick:pick,correct:false,revealed:false,date:new Date().toLocaleDateString("en-NG")});sportsSave();renderNextoriaSports("challenges");}
+function revealSportsPrediction(id){let p=nextoriaSportsState.predictions.find(x=>x.id===id),m=nextoriaSportsFixtures.find(x=>x.id===id);if(!p||!m||p.revealed)return;p.revealed=true;p.correct=p.pick===m.result;if(p.correct){nextoriaSportsState.vm+=25;sportsBadge("sharp-predictor","Sharp Predictor");}sportsSave();renderNextoriaSports("challenges");}
+function buyNextoriaSkin(id){let k=nextoriaPlaneSkins.find(x=>x.id===id);if(!k||nextoriaSportsState.skins.includes(id))return;if(nextoriaSportsState.vm<k.price){msg("Earn more VM by flying or claiming the daily reward.");return;}nextoriaSportsState.vm-=k.price;nextoriaSportsState.skins.push(id);sportsSave();renderNextoriaSports("skins");}
+function equipNextoriaSkin(id){if(!nextoriaSportsState.skins.includes(id))return;nextoriaSportsState.skin=id;sportsSave();renderNextoriaSports("skins");}
+function nextoriaFlightMove(dir){nextoriaFlight.move=dir;}
+function initNextoriaFlight3D(){
+ let c=document.getElementById("nextoriaFlightCanvas");if(!c||!window.THREE)return;
+ if(!nextoriaFlight.renderer){try{
+ let renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.4));
+ let scene=new THREE.Scene();scene.background=new THREE.Color(0x102e52);scene.fog=new THREE.Fog(0x102e52,20,75);
+ let camera=new THREE.PerspectiveCamera(48,1,.1,120);camera.position.set(0,3.8,11);camera.lookAt(0,0,-5);
+ scene.add(new THREE.HemisphereLight(0xc9eaff,0x28405b,2));let sun=new THREE.DirectionalLight(0xffe6b4,2);sun.position.set(-4,8,5);scene.add(sun);
+ let plane=new THREE.Group(),paint=nextoriaPlaneSkins.find(x=>x.id===nextoriaSportsState.skin)||nextoriaPlaneSkins[0];
+ let body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,3.5,12),new THREE.MeshStandardMaterial({color:paint.color,metalness:.45,roughness:.3}));body.rotation.x=Math.PI/2;plane.add(body);
+ let wing=new THREE.Mesh(new THREE.BoxGeometry(5.2,.13,.78),new THREE.MeshStandardMaterial({color:paint.trim,metalness:.3,roughness:.4}));plane.add(wing);
+ let tail=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,.52),new THREE.MeshStandardMaterial({color:paint.trim}));tail.position.set(0,.45,1.28);plane.add(tail);
+ let fin=new THREE.Mesh(new THREE.BoxGeometry(.12,.85,.65),new THREE.MeshStandardMaterial({color:paint.color}));fin.position.set(0,.5,1.35);plane.add(fin);
+ let glass=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),new THREE.MeshStandardMaterial({color:0x123d5c,metalness:.5,roughness:.12}));glass.position.set(0,.2,-.55);glass.scale.set(1,.65,1.7);plane.add(glass);
+ let prop=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.12),new THREE.MeshStandardMaterial({color:0xdce7f0,metalness:.6}));prop.position.z=-1.82;plane.add(prop);plane.userData.prop=prop;scene.add(plane);
+ let clouds=[];for(let i=0;i<14;i++){let cloud=new THREE.Group();for(let j=0;j<4;j++){let puff=new THREE.Mesh(new THREE.SphereGeometry(.65+j*.08,8,7),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));puff.position.set((j-1.5)*.7,Math.sin(j)*.2,0);cloud.add(puff);}cloud.position.set((Math.random()-.5)*22,(Math.random()-.5)*8,-Math.random()*55-5);scene.add(cloud);clouds.push(cloud);}
+ nextoriaFlight.renderer=renderer;nextoriaFlight.scene=scene;nextoriaFlight.camera=camera;nextoriaFlight.plane=plane;nextoriaFlight.clouds=clouds;resizeNextoriaFlight3D();
+ }catch(e){let n=document.getElementById("nsFlightMessage");if(n)n.textContent="3D graphics unavailable on this browser. Try a modern browser with WebGL enabled.";return;}}
+ resizeNextoriaFlight3D();if(!nextoriaFlight.raf)drawNextoriaFlight3D();
+}
+function resizeNextoriaFlight3D(){let c=document.getElementById("nextoriaFlightCanvas");if(!c||!nextoriaFlight.renderer)return;let w=Math.max(240,c.clientWidth),h=Math.max(170,c.clientHeight);nextoriaFlight.renderer.setSize(w,h,false);nextoriaFlight.camera.aspect=w/h;nextoriaFlight.camera.updateProjectionMatrix();}
+function drawNextoriaFlight3D(){let f=nextoriaFlight;f.raf=requestAnimationFrame(drawNextoriaFlight3D);let t=performance.now()*.001;if(f.plane){f.plane.userData.prop.rotation.z=t*16;f.plane.position.y=THREE.MathUtils.lerp(f.plane.position.y,f.move===-1?1.7:f.move===1?-1.7:0,.08);f.plane.rotation.z+=(f.move*.08-f.plane.rotation.z)*.08;(f.clouds||[]).forEach((c,i)=>{c.position.z+=f.active?.23:.035;if(c.position.z>12)c.position.z=-65-i*2;});}if(f.renderer)f.renderer.render(f.scene,f.camera);if(f.active)updateNextoriaFlightRun();}
+function startNextoriaFlight(){if(!nextoriaFlight.renderer)initNextoriaFlight3D();let f=nextoriaFlight;f.active=true;f.start=performance.now();f.elapsed=0;f.score=0;f.multiplier=1;f.hit=0;f.spawn=f.start+1300;f.obstacles=[];let n=document.getElementById("nsFlightMessage");if(n)n.textContent="Take-off! Avoid the glowing gates to keep your combo.";}
+function updateNextoriaFlightRun(){
+ let f=nextoriaFlight,now=performance.now();f.elapsed=(now-f.start)/1000;let remain=Math.max(0,20-f.elapsed);
+ f.multiplier=Math.min(5,1+Math.floor(Math.max(0,f.elapsed-f.hit)/3)*.4);f.score=Math.floor(f.elapsed*100*f.multiplier);
+ if(now>f.spawn){let y=[-1.7,0,1.7][Math.floor(f.elapsed*1.7)%3],ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.13,8,20),new THREE.MeshStandardMaterial({color:0xffd36a,emissive:0x7a4c0a,emissiveIntensity:.7}));ring.position.set(0,y,-45);f.scene.add(ring);f.obstacles.push({mesh:ring,passed:false});f.spawn=now+1600;}
+ f.obstacles.forEach(o=>{o.mesh.position.z+=.34;if(!o.passed&&o.mesh.position.z>-.9){o.passed=true;if(Math.abs(o.mesh.position.y-f.plane.position.y)<1.12){f.hit=f.elapsed;let n=document.getElementById("nsFlightMessage");if(n)n.textContent="Turbulence! Combo reset. Keep flying.";}else{f.score+=180;f.multiplier=Math.min(5,f.multiplier+.15);}}});
+ f.obstacles=f.obstacles.filter(o=>{if(o.mesh.position.z>13){f.scene.remove(o.mesh);o.mesh.geometry.dispose();o.mesh.material.dispose();return false;}return true;});
+ let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent=remain.toFixed(1)+"s";if(b)b.textContent=f.score.toLocaleString();if(c)c.textContent="×"+f.multiplier.toFixed(1);if(remain<=0)finishNextoriaFlight();
+}
+function finishNextoriaFlight(){let f=nextoriaFlight;if(!f.active)return;f.active=false;let multi=f.multiplier,score=Math.floor(f.score),reward=Math.max(10,Math.min(60,Math.floor(score/160)));nextoriaSportsState.vm+=reward;nextoriaSportsState.flightRuns++;nextoriaSportsState.bestFlight=Math.max(nextoriaSportsState.bestFlight,multi);nextoriaSportsState.history.push({date:new Date().toLocaleString("en-NG"),multiplier:multi,score:score});nextoriaSportsState.history=nextoriaSportsState.history.slice(-30);sportsBadge("first-flight","First Flight");if(multi>=3)sportsBadge("sky-ace","Sky Ace");let text="Flight complete! "+score+" points · ×"+multi.toFixed(1)+" · +"+reward+" VM";let n=document.getElementById("nsFlightMessage");if(n)n.textContent=text;let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent="FINISH";if(b)b.textContent=score.toLocaleString();if(c)c.textContent="×"+multi.toFixed(1);sportsSave();}
+document.addEventListener("keydown",e=>{if(currentShop!=="nextoria-sports"||!nextoriaFlight.active)return;let k=e.key.toLowerCase();if(k==="arrowup"||k==="w"){nextoriaFlightMove(-1);e.preventDefault();}if(k==="arrowdown"||k==="s"){nextoriaFlightMove(1);e.preventDefault();}});
+document.addEventListener("keyup",e=>{let k=e.key.toLowerCase();if(k==="arrowup"||k==="w"||k==="arrowdown"||k==="s")nextoriaFlightMove(0);});
+window.addEventListener("resize",()=>{if(currentShop==="nextoria-sports")resizeNextoriaFlight3D();});
+
 function openNextoriaFootball(){
  shopOpen=true;currentShop="nextoria-football";
  document.getElementById("shop").style.display="block";
@@ -919,6 +1029,7 @@ function captureNextoriaState(){
   universityEnrolled:typeof universityEnrolled!=="undefined"?universityEnrolled:false,
   universitySessions:typeof universitySessions!=="undefined"?universitySessions:0,
   sportsPoints:typeof sportsPoints!=="undefined"?sportsPoints:0,
+  nextoriaSportsState:typeof nextoriaSportsState!=="undefined"?JSON.parse(JSON.stringify(nextoriaSportsState)):null,
   leagueWins:typeof leagueWins!=="undefined"?leagueWins:0,
   leagueDraws:typeof leagueDraws!=="undefined"?leagueDraws:0,
   leagueLosses:typeof leagueLosses!=="undefined"?leagueLosses:0,
@@ -949,6 +1060,7 @@ function applyNextoriaState(state){
  if(typeof universityEnrolled!=="undefined")universityEnrolled=!!state.universityEnrolled;
  if(typeof universitySessions!=="undefined")universitySessions=Number(state.universitySessions)||0;
  if(typeof sportsPoints!=="undefined")sportsPoints=Number(state.sportsPoints)||0;
+ if(state.nextoriaSportsState&&typeof nextoriaSportsState!=="undefined")nextoriaSportsState={...nextoriaSportsState,...state.nextoriaSportsState};
  if(typeof leagueWins!=="undefined")leagueWins=Number(state.leagueWins)||0;
  if(typeof leagueDraws!=="undefined")leagueDraws=Number(state.leagueDraws)||0;
  if(typeof leagueLosses!=="undefined")leagueLosses=Number(state.leagueLosses)||0;
