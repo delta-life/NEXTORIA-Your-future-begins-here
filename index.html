@@ -4158,7 +4158,7 @@ window.addEventListener("resize",()=>{
  window.nextoriaBankSavingsView=function(){
   const a=bankData.account||{},goal=Number(a.savings_goal||0),savings=Number(a.savings_balance||0),progress=goal?Math.min(100,savings/goal*100):0;
   bankShell("NEXTORIA SAVINGS","Move VM between your available wallet and your savings sub-account.",section("SAVINGS OVERVIEW",'<div class="nxb-balance">'+fmt(savings)+'</div><div class="nxb-muted">SAVINGS BALANCE</div><div class="nxb-row"><span>Goal</span><b>'+fmt(goal)+'</b></div><div style="height:9px;border-radius:20px;background:#ffffff18;overflow:hidden;margin:9px 0"><div style="height:100%;width:'+progress+'%;background:linear-gradient(90deg,#69d6a1,#ffe2a0)"></div></div><p class="nxb-muted">'+(goal?progress.toFixed(1)+"% of your savings goal": "Set a savings goal to track your progress.")+'</p>')+
-   section("MOVE VM",'<label class="nxb-field">Amount<input id="nxbSavingsAmount" type="number" min="1" step="1" placeholder="Amount"></label>'+btn("Deposit into savings","nextoriaBankSavingsMove('deposit')",true)+btn("Withdraw to wallet","nextoriaBankSavingsMove('withdraw')'))+
+   section("MOVE VM",'<label class="nxb-field">Amount<input id="nxbSavingsAmount" type="number" min="1" step="1" placeholder="Amount"></label>'+btn("Deposit into savings","nextoriaBankSavingsMove('deposit')",true)+btn("Withdraw to wallet","nextoriaBankSavingsMove('withdraw')")+
    section("SAVINGS GOAL",'<label class="nxb-field">Target amount<input id="nxbSavingsGoal" type="number" min="0" step="1" value="'+goal+'"></label>'+btn("Save goal","nextoriaBankSaveGoal()"))+btn("Back to bank","openNextoriaBank()"));
  };
  window.nextoriaBankSavingsMove=async function(direction){
