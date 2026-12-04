@@ -715,7 +715,7 @@ window.addEventListener("pagehide",()=>{disconnectNextoriaLiveWorld();});
 
 /* NEXTORIA CONVOY */
 let nextoriaConvoyActive=null,nextoriaConvoyMembers=[],nextoriaConvoyInvites=[],nextoriaConvoyChat=[];
-let nextoriaConvoyChannel=null,nextoriaConvoyChannelId=null,nextoriaConvoyChannelReady=false;
+let nextoriaConvoyChannel=null,nextoriaConvoyChannelId=null,nextoriaConvoyChannelReady=false,nextoriaConvoyRemoteIds=new Set();
 const nextoriaConvoyFormations=[["single","Single-file"],["double","Double-line"],["vip","VIP"],["sports","Sports cars"],["suv","SUV formation"],["flexible","Flexible"]];
 function nxcEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function nxcRpc(name,args){if(!supabaseClient||!onlineUser)throw new Error("Sign in first.");const r=await supabaseClient.rpc(name,args);if(r.error)throw r.error;return r.data;}
@@ -725,7 +725,8 @@ async function nextoriaConvoyConnectChannel(){
  if(!nextoriaConvoyActive||!supabaseClient||!onlineUser){await nextoriaConvoyDisconnectChannel();return;}
  if(nextoriaConvoyChannel&&nextoriaConvoyChannelId===nextoriaConvoyActive.id)return;
  await nextoriaConvoyDisconnectChannel();const id=nextoriaConvoyActive.id;
- nextoriaConvoyChannel=supabaseClient.channel("nextoria-convoy:"+id,{config:{private:true}});
+ nextoriaConvoyChannel=supabaseClient.channel("nextoria-convoy:"+id,{config:{private:true,presence:{key:onlineUser.id}}});
+ nextoriaConvoyChannel.on("presence",{event:"sync"},syncNextoriaConvoyPlayers);
  nextoriaConvoyChannelId=id;
  nextoriaConvoyChannel.on("broadcast",{event:"convoy_chat"},({payload})=>{if(payload?.convoy_id!==nextoriaConvoyActive?.id||payload.user_id===onlineUser?.id)return;nextoriaConvoyChat.push({name:payload.name||"Player",text:payload.text||""});nextoriaConvoyChat=nextoriaConvoyChat.slice(-30);const el=document.getElementById("nxcChat");if(el)el.innerHTML=nextoriaConvoyChat.map(m=>'<div><b>'+nxcEsc(m.name)+':</b> '+nxcEsc(m.text)+'</div>').join("");});
  nextoriaConvoyChannel.on("broadcast",{event:"convoy_signal"},({payload})=>{if(payload?.convoy_id===nextoriaConvoyActive?.id&&payload.user_id!==onlineUser?.id)msg((payload.name||"A member")+" signalled "+payload.signal+".");});
@@ -763,9 +764,7 @@ async function nextoriaConvoyRenderLobby(){
 async function nextoriaConvoyCreate(){try{await nxcRpc("nextoria_convoy_create",{p_name:document.getElementById("nxcName").value,p_description:document.getElementById("nxcDesc").value,p_destination:document.getElementById("nxcDest").value,p_category:document.getElementById("nxcCategory").value,p_max_members:Number(document.getElementById("nxcMax").value),p_visibility:document.getElementById("nxcVisibility").value,p_formation:document.getElementById("nxcFormation").value});await nextoriaConvoyLoad();nextoriaConvoyRenderActive();msg("NEXTORIA CONVOY created.");}catch(e){msg(e.message||"Could not create convoy.");}}
 async function nextoriaConvoyJoin(id){try{await nxcRpc("nextoria_convoy_join",{p_convoy:id});await nextoriaConvoyLoad();nextoriaConvoyRenderActive();}catch(e){msg(e.message||"Could not join convoy.");}}
 async function nextoriaConvoyRespond(id,accept){try{await nxcRpc("nextoria_convoy_respond",{p_invitation:id,p_accept:accept});await nextoriaConvoyLoad();if(nextoriaConvoyActive)nextoriaConvoyRenderActive();else nextoriaConvoyRenderLobby();}catch(e){msg(e.message||"Invitation could not be processed.");}}
-function nextoriaConvoyMapHtml(){const state=nextoriaLiveChannel?nextoriaLiveChannel.presenceState():{};let dots="",count=0;Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{if(p?.convoy_id!==nextoriaConvoyActive?.id)return;count++;const x=Math.max(3,Math.min(97,(Number(p.x)+220)/440*100)),z=Math.max(3,Math.min(97,(Number(p.z)+450)/600*100));dots+='<span class="nxc-dot '+(p.user_id===onlineUser.id?'me':'')+'" title="'+nxcEsc(p.display_name||p.username)+'" style="left:'+x+'%;top:'+z+'%"></span>';}));return '<div class="nxc-map">'+dots+'</div><p class="nxc-muted">Live dots: '+count+' · Destination: '+nxcEsc(nextoriaConvoyActive.destination)+' · Schematic game-world map, not turn-by-turn GPS.</p>';}
-function nextoriaConvoyIsOnline(id){if(!nextoriaLiveChannel)return false;const st=nextoriaLiveChannel.presenceState();return Object.keys(st).some(k=>(st[k]||[]).some(p=>p?.user_id===id));}
-function nextoriaConvoyFormationPreview(){const f=nextoriaConvoyActive?.formation||"single";const patterns={single:["🚘","🚘","🚘"],double:["🚘　🚙","🚘　🚙"],vip:["🚘　🏎️　🚘","　🚙"],sports:["🏎️　🏎️","🏎️　🏎️"],suv:["🚙　🚙","🚙　🚙"],flexible:["🚘　🚙　🏎️"]};return '<div class="nxc-item" style="text-align:center;font-size:23px;line-height:1.7">'+(patterns[f]||patterns.flexible).join("<br>")+'</div>';}
+function nextoriaConvoyMapHtml(){const state=nextoriaConvoyChannel?nextoriaConvoyChannel.presenceState():{};let dots="",count=0;Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{count++;const x=Math.max(3,Math.min(97,(Number(p.x)+220)/440*100)),z=Math.max(3,Math.min(97,(Number(p.z)+450)/600*100));dots+='<span class="nxc-dot '+(p.user_id===onlineUser.id?'me':'')+'" title="'+nxcEsc(p.display_name||p.username)+'" style="left:'+x+'%;top:'+z+'%"></span>';}));return '<div class="nxc-map">'+dots+'</div><p class="nxc-muted">Live dots: '+count+' · Destination: '+nxcEsc(nextoriaConvoyActive.destination)+' · Schematic game-world map, not turn-by-turn GPS.</p>';}
 function nextoriaConvoyRefreshMap(){const el=document.getElementById("nxcMapArea");if(el&&nextoriaConvoyActive)el.innerHTML=nextoriaConvoyMapHtml();}
 function nextoriaConvoyRenderActive(){
  const c=nextoriaConvoyActive,leader=c.leader_id===onlineUser.id;
