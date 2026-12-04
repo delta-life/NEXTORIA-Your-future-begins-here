@@ -148,7 +148,6 @@ begin
  select id into v_target from public.player_profiles where lower(username)=lower(trim(p_username));
  if v_target is null then raise exception 'NEXTORIA username not found.'; end if;
  if v_target=v_uid then raise exception 'You are already the convoy leader.'; end if;
- if exists(select 1 from public.nextoria_player_blocks where (blocker_id=v_uid and blocked_id=v_target) or (blocker_id=v_target and blocked_id=v_uid)) then raise exception 'An invitation cannot be sent because of a player block.'; end if;
  if exists(select 1 from public.nextoria_convoy_members where user_id=v_target) then raise exception 'That player is already in a convoy.'; end if;
  insert into public.nextoria_convoy_invitations(convoy_id,inviter_id,invitee_id)
  values(p_convoy,v_uid,v_target) returning id into v_inv;
@@ -211,7 +210,22 @@ begin
  return jsonb_build_object('ready',coalesce(p_ready,false));
 end; $$;
 
-do $$
+
+create or replace function public.nextoria_convoy_report(p_convoy uuid,p_username text,p_reason text)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $
+declare v_uid uuid:=auth.uid(); v_target uuid;
+begin
+ if v_uid is null then raise exception 'Sign in first.'; end if;
+ if char_length(trim(coalesce(p_reason,''))) not between 3 and 500 then raise exception 'Report reason must be 3–500 characters.'; end if;
+ select id into v_target from public.player_profiles where lower(username)=lower(trim(p_username));
+ if v_target is null then raise exception 'NEXTORIA username not found.'; end if;
+ if v_target=v_uid then raise exception 'You cannot report yourself.'; end if;
+ if p_convoy is not null and not public.nextoria_convoy_is_member(p_convoy,v_uid) then raise exception 'You must be in that convoy to report a member.'; end if;
+ insert into public.nextoria_convoy_reports(convoy_id,reporter_id,reported_id,reason) values(p_convoy,v_uid,v_target,left(trim(p_reason),500));
+ return jsonb_build_object('status','submitted');
+end; $;
+
+do $
 declare f text;
 begin
  foreach f in array array[
@@ -222,7 +236,8 @@ begin
  'nextoria_convoy_invite(uuid,text)',
  'nextoria_convoy_respond(uuid,boolean)',
  'nextoria_convoy_manage(uuid,text,text,uuid)',
- 'nextoria_convoy_ready(uuid,boolean)'
+ 'nextoria_convoy_ready(uuid,boolean)',
+ 'nextoria_convoy_report(uuid,text,text)'
  ] loop
    execute format('revoke all on function public.%s from public,anon',f);
    execute format('grant execute on function public.%s to authenticated',f);
