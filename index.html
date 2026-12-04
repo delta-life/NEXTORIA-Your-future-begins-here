@@ -416,7 +416,7 @@ body{
 
     <button class="gold-action" type="button" onclick="handleSignup(event)">CREATE ACCOUNT <span>→</span></button>
    </form>
-   <button class="gold-action" type="button" style="margin-top:10px;background:linear-gradient(135deg,#243b5a,#101d32);border:1px solid rgba(232,196,112,.55)" onclick="playAsGuest()">PLAY AS GUEST <span>→</span></button>
+   <button class="gold-action" type="button" style="margin-top:10px;background:linear-gradient(135deg,#243b5a,#101d32);border:1px solid rgba(232,196,112,.55)" onclick="window.playAsGuest()">PLAY AS GUEST <span>→</span></button>
     <p class="welcome-switch" id="signupSwitch">Already have an account? <button type="button" onclick="showLogin()">Log in</button></p>
    <form id="loginForm" class="welcome-form" style="display:none">
     <label>Username<input id="loginUsername" required minlength="3" maxlength="20" autocomplete="username" placeholder="Your NEXTORIA username"></label>
@@ -1190,22 +1190,35 @@ function showSignup(){
  document.getElementById("accountError").textContent="";
 }
 function playAsGuest(){
+  const characterPage=document.getElementById("characterPage");
   const nameInput=document.getElementById("characterNameInput");
   const name=(nameInput&&nameInput.value.trim())||"Guest";
-  onlineUser=null;
-  onlineProfile=null;
-  hasLoadedPlayerState=false;
   try{
-   const saved=JSON.parse(localStorage.getItem("nextoriaGuestSave")||"null");
-   if(saved){applyNextoriaState(saved);hasLoadedPlayerState=true;}
-  }catch(error){console.warn("NEXTORIA guest save could not be read:",error);}
-  characterProfile={...characterProfile,name:characterProfile.name||name};
-  selectedGeneration=null;
-  document.getElementById("previewName").textContent=name;
-  accountMessage("Guest mode: you can play now. Guest progress stays in this browser and is not linked to an online account.");
-  prepareCharacterChoices();
-  showWelcomePage("characterPage",55);
+    onlineUser=null;
+    onlineProfile=null;
+    hasLoadedPlayerState=false;
+    try{
+      const saved=JSON.parse(localStorage.getItem("nextoriaGuestSave")||"null");
+      if(saved){applyNextoriaState(saved);hasLoadedPlayerState=true;}
+    }catch(error){console.warn("NEXTORIA guest save could not be read:",error);}
+    characterProfile={...characterProfile,name:name};
+    selectedGeneration=hasLoadedPlayerState?(selectedGeneration||"Gen Z"):null;
+    const previewName=document.getElementById("previewName");
+    if(previewName)previewName.textContent=name;
+    showWelcomePage("characterPage",55);
+    try{prepareCharacterChoices();}catch(choiceError){console.error("NEXTORIA character setup:",choiceError);}
+    accountMessage("Guest mode: create your character to enter NEXTORIA.");
+  }catch(error){
+    console.error("NEXTORIA guest entry error:",error);
+    if(characterPage){
+      document.querySelectorAll(".welcome-page").forEach(p=>p.classList.remove("active"));
+      characterPage.classList.add("active");
+    }
+    const message=document.getElementById("characterError");
+    if(message)message.textContent="Character setup had a problem. Please refresh and try again.";
+  }
 }
+window.playAsGuest=playAsGuest;
 async function handleSignup(e){
  if(e)e.preventDefault();
  const username=document.getElementById("signupUsername").value.trim();
