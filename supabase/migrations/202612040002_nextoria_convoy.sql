@@ -225,7 +225,33 @@ begin
  return jsonb_build_object('status','submitted');
 end; $$;
 
-do $$
+
+-- Private Realtime broadcasts: only authenticated members of the matching convoy
+-- can publish or receive its chat and convoy signals.
+drop policy if exists "NEXTORIA convoy members receive private broadcasts" on realtime.messages;
+create policy "NEXTORIA convoy members receive private broadcasts"
+on realtime.messages for select to authenticated
+using (
+  extension='broadcast'
+  and exists (
+    select 1 from public.nextoria_convoy_members m
+    where m.user_id=auth.uid()
+      and realtime.topic() = 'nextoria-convoy:' || m.convoy_id::text
+  )
+);
+drop policy if exists "NEXTORIA convoy members send private broadcasts" on realtime.messages;
+create policy "NEXTORIA convoy members send private broadcasts"
+on realtime.messages for insert to authenticated
+with check (
+  extension='broadcast'
+  and exists (
+    select 1 from public.nextoria_convoy_members m
+    where m.user_id=auth.uid()
+      and realtime.topic() = 'nextoria-convoy:' || m.convoy_id::text
+  )
+);
+
+do $
 declare f text;
 begin
  foreach f in array array[
