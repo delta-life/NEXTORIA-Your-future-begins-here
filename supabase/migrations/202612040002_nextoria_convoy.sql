@@ -225,7 +225,7 @@ begin
  return jsonb_build_object('status','submitted');
 end; $;
 
-do $
+do $$
 declare f text;
 begin
  foreach f in array array[
