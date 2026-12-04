@@ -679,20 +679,30 @@ function nextoriaRemoteAvatar(label){
 }
 function syncNextoriaLivePlayers(){
  if(!nextoriaLiveChannel||!scene)return;const seen=new Set(),state=nextoriaLiveChannel.presenceState();
- Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{if(!p||p.user_id===onlineUser?.id||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z)))return;seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);if(!obj){obj=nextoriaRemoteAvatar(p.display_name||p.username);scene.add(obj);nextoriaRemotePlayers.set(p.user_id,obj);}obj.position.set(Number(p.x),Number(p.y)||0,Number(p.z));obj.rotation.y=Number(p.rotation)||0;}));
+ Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{
+  if(!p||p.user_id===onlineUser?.id||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z)))return;
+  seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);const wantsVehicle=!!p.convoy_id&&p.mode==="driving"&&!!p.vehicle_style;
+  if(obj&&!!obj.userData?.convoyRemoteVehicle!==wantsVehicle){scene.remove(obj);nextoriaRemotePlayers.delete(p.user_id);obj=null;}
+  if(!obj){obj=wantsVehicle?nextoriaConvoyRemoteVehicle(p):nextoriaRemoteAvatar(p.display_name||p.username);scene.add(obj);nextoriaRemotePlayers.set(p.user_id,obj);}
+  const target=new THREE.Vector3(Number(p.x),Number(p.y)||0,Number(p.z));obj.userData.convoyTarget={position:target,rotation:Number(p.rotation)||0};
+  if(!obj.userData.convoyRemoteVehicle){obj.position.copy(target);obj.rotation.y=Number(p.rotation)||0;}
+ }));
  for(const [id,obj] of nextoriaRemotePlayers){if(!seen.has(id)){scene.remove(obj);nextoriaRemotePlayers.delete(id);}}
 }
 async function connectNextoriaLiveWorld(){
  if(!supabaseClient||!onlineUser||!gameStarted||nextoriaLiveChannel)return;
  nextoriaLiveChannel=supabaseClient.channel("nextoria-live-city",{config:{presence:{key:onlineUser.id}}});
  nextoriaLiveChannel.on("presence",{event:"sync"},syncNextoriaLivePlayers);
+ nextoriaLiveChannel.on("broadcast",{event:"convoy_chat"},({payload})=>{if(payload?.convoy_id!==nextoriaConvoyActive?.id||payload.user_id===onlineUser?.id)return;nextoriaConvoyChat.push({name:payload.name||"Player",text:payload.text||""});nextoriaConvoyChat=nextoriaConvoyChat.slice(-30);const el=document.getElementById("nxcChat");if(el)el.innerHTML=nextoriaConvoyChat.map(m=>'<div><b>'+nxcEsc(m.name)+':</b> '+nxcEsc(m.text)+'</div>').join("");});
+ nextoriaLiveChannel.on("broadcast",{event:"convoy_signal"},({payload})=>{if(payload?.convoy_id===nextoriaConvoyActive?.id&&payload.user_id!==onlineUser?.id)msg((payload.name||"A member")+" signalled "+payload.signal+".");});
  nextoriaLiveChannel.subscribe(status=>{nextoriaLiveReady=status==="SUBSCRIBED";if(nextoriaLiveReady)msg("NEXTORIA LIVE connected. Other online players can now appear.");});
 }
 async function updateNextoriaLivePresence(){
  if(!nextoriaLiveReady||!nextoriaLiveChannel||!onlineUser||!player||!gameStarted)return;
  if(performance.now()-nextoriaLiveLastSent<450)return;nextoriaLiveLastSent=performance.now();
- const p=driving&&drivingVehicle?drivingVehicle:player;
- try{await nextoriaLiveChannel.track({user_id:onlineUser.id,username:onlineUser.user_metadata?.username||"Player",display_name:characterProfile.name||"Player",x:Number(p.position.x.toFixed(2)),y:Number(p.position.y.toFixed(2)),z:Number(p.position.z.toFixed(2)),rotation:Number(p.rotation.y.toFixed(2)),mode:driving?"driving":"walking"});}catch(e){console.warn("Live presence:",e);}
+ const p=driving&&drivingVehicle?drivingVehicle:player;let vehicleColor=0x287bb8,vehicleName="";
+ if(driving&&drivingVehicle){const owned=carsOwned.find(v=>v.object===drivingVehicle);vehicleName=owned?.name||drivingVehicle.userData.vehicleStyle||"Vehicle";drivingVehicle.traverse(o=>{if(o.isMesh&&o.material?.color&&vehicleColor===0x287bb8)vehicleColor=o.material.color.getHex();});}
+ try{await nextoriaLiveChannel.track({user_id:onlineUser.id,username:onlineUser.user_metadata?.username||"Player",display_name:characterProfile.name||"Player",x:Number(p.position.x.toFixed(2)),y:Number(p.position.y.toFixed(2)),z:Number(p.position.z.toFixed(2)),rotation:Number(p.rotation.y.toFixed(2)),mode:driving?"driving":"walking",convoy_id:nextoriaConvoyActive?.id||null,vehicle_style:driving?drivingVehicle?.userData?.vehicleStyle||"sedan":null,vehicle_name:vehicleName,vehicle_color:vehicleColor});}catch(e){console.warn("Live presence:",e);}
 }
 async function openNextoriaLive(){
  shopOpen=true;currentShop="nextoria-live";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").textContent="🌐 NEXTORIA LIVE";document.getElementById("shopDescription").textContent="Shared city, friends and community events.";
@@ -763,6 +773,7 @@ function updateNextoriaConvoyRemoteMotion(){for(const obj of nextoriaRemotePlaye
 function nextoriaConvoyRemoteVehicle(p){const style=String(p.vehicle_style||"sedan"),color=Number(p.vehicle_color)||0x287bb8;const v=style==="motorcycle"?makeMotorcycle(color):makeCar(color,style);const cv=document.createElement("canvas");cv.width=512;cv.height=96;const cx=cv.getContext("2d");cx.fillStyle="rgba(4,15,28,.88)";cx.fillRect(0,0,512,96);cx.fillStyle="#ffe2a0";cx.font="bold 34px Arial";cx.textAlign="center";cx.fillText(String(p.display_name||p.username||"Player").slice(0,24),256,61);const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));tag.scale.set(4.5,.85,1);tag.position.y=4;v.add(tag);v.userData.convoyRemoteVehicle=true;return v;}
 
 function phoneApp(app){
+ if(app==="convoy"){openNextoriaConvoy();return;}
  if(app==="live"){openNextoriaLive();return;}
  phoneOpen=false;
  document.getElementById("phone").style.display="none";
@@ -3983,6 +3994,7 @@ function animate(){
   }
  }
  updateNextoriaLivePresence();
+ updateNextoriaConvoyRemoteMotion();
  renderer.render(scene,camera);
  nextoriaFpsFrames++;
  const fpsNow=performance.now();
