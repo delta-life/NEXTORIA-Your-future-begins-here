@@ -212,7 +212,7 @@ end; $$;
 
 
 create or replace function public.nextoria_convoy_report(p_convoy uuid,p_username text,p_reason text)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_uid uuid:=auth.uid(); v_target uuid;
 begin
  if v_uid is null then raise exception 'Sign in first.'; end if;
