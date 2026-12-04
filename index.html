@@ -444,6 +444,7 @@ body{
    <p class="welcome-copy" id="accountCopy">Your story starts with you. Create your player account to enter NEXTORIA.</p>
    <form id="signupForm" class="welcome-form">
     <label>Character name<input id="characterNameInput" required maxlength="24" placeholder="What should your character be called?"></label>
+    <label>Email address<input id="signupEmail" required type="email" autocomplete="email" placeholder="Enter your email address"></label>
     <label>Username<input id="signupUsername" required minlength="3" maxlength="20" autocomplete="username" placeholder="Choose a username"></label>
     <label>Password<input id="signupPassword" required minlength="8" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
 
@@ -457,7 +458,7 @@ body{
     <button class="gold-action" type="submit">LOG IN <span>→</span></button>
    </form>
    <p class="welcome-switch" id="loginSwitch" style="display:none">New here? <button type="button" onclick="showSignup()">Sign up</button></p>
-   <p class="demo-note">Create an account with a username and password. No email address is needed. Passwords are handled securely by Supabase Auth.</p>
+   <p class="demo-note">Enter a valid email address, then choose your username and password. Your password is handled securely by Supabase Auth.</p>
    <p class="welcome-error" id="accountError" aria-live="polite"></p>
   </section>
 
@@ -1374,8 +1375,10 @@ async function handleSignup(e){
  const username=document.getElementById("signupUsername").value.trim();
  const password=document.getElementById("signupPassword").value;
  const name=document.getElementById("characterNameInput").value.trim();
+ const email=document.getElementById("signupEmail").value.trim();
  const authEmail=username.toLowerCase()+"@nextoria.invalid";
- if(!name||!username||!password){accountMessage("Please complete your character name, username and password.");return false;}
+ if(!name||!email||!username||!password){accountMessage("Please complete your character name, email address, username and password.");return false;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Please enter a valid email address.");return false;}
  if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)){accountMessage("Username must be 3–20 characters: letters, numbers, dots, dashes or underscores.");return false;}
  if(password.length<8){accountMessage("Please use a password with at least 8 characters.");return false;}
  if(!supabaseClient){accountMessage("The online account service could not load. Refresh the page and try again.");return false;}
@@ -1383,7 +1386,7 @@ async function handleSignup(e){
  if(button){button.disabled=true;button.textContent="CREATING ACCOUNT...";}
  accountMessage("");
  try{
-  const result=await supabaseClient.auth.signUp({email:authEmail,password,options:{data:{username,display_name:name,character_name:name}}});
+  const result=await supabaseClient.auth.signUp({email:authEmail,password,options:{data:{username,display_name:name,character_name:name,contact_email:email}}});
   if(result.error)throw result.error;
   characterProfile.name=name;
   document.getElementById("previewName").textContent=name;
