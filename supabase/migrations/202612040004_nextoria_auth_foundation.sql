@@ -27,6 +27,23 @@ alter table public.player_profiles add column if not exists game_state jsonb def
 alter table public.player_profiles add column if not exists created_at timestamptz default now();
 alter table public.player_profiles add column if not exists updated_at timestamptz default now();
 
+-- Resolve pre-existing case-insensitive duplicate usernames before enforcing uniqueness.
+-- Keep the first/oldest row's username; give later duplicates a stable unique suffix.
+with ranked as (
+  select id, username,
+         row_number() over (
+           partition by lower(trim(username))
+           order by created_at nulls last, id
+         ) as duplicate_number
+  from public.player_profiles
+  where username is not null and trim(username) <> ''
+)
+update public.player_profiles p
+set username = left(lower(trim(r.username)), 11) || '_' || substr(md5(r.id::text), 1, 8),
+    updated_at = now()
+from ranked r
+where p.id = r.id and r.duplicate_number > 1;
+
 create unique index if not exists player_profiles_username_lower_uidx
   on public.player_profiles (lower(username)) where username is not null;
 
@@ -37,6 +54,22 @@ create table if not exists public.player_directory (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+with ranked as (
+  select id, username,
+         row_number() over (
+           partition by lower(trim(username))
+           order by created_at nulls last, id
+         ) as duplicate_number
+  from public.player_directory
+  where username is not null and trim(username) <> ''
+)
+update public.player_directory d
+set username = left(lower(trim(r.username)), 11) || '_' || substr(md5(r.id::text), 1, 8),
+    updated_at = now()
+from ranked r
+where d.id = r.id and r.duplicate_number > 1;
+
 create unique index if not exists player_directory_username_lower_uidx
   on public.player_directory (lower(username));
 
