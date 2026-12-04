@@ -245,6 +245,15 @@ begin
   return jsonb_build_object('payment',v_payment,'outstanding',v_left,'available_balance',v_balance);
 end; $$;
 
+revoke all on function public.nextoria_bank_open_account() from public, anon;
+revoke all on function public.nextoria_bank_dashboard() from public, anon;
+revoke all on function public.nextoria_bank_transfer(text,numeric,text,uuid) from public, anon;
+revoke all on function public.nextoria_bank_savings_move(text,numeric) from public, anon;
+revoke all on function public.nextoria_bank_set_savings_goal(numeric) from public, anon;
+revoke all on function public.nextoria_bank_set_card(text,boolean) from public, anon;
+revoke all on function public.nextoria_bank_apply_loan(numeric) from public, anon;
+revoke all on function public.nextoria_bank_repay_loan() from public, anon;
+
 grant execute on function public.nextoria_bank_open_account() to authenticated;
 grant execute on function public.nextoria_bank_dashboard() to authenticated;
 grant execute on function public.nextoria_bank_transfer(text,numeric,text,uuid) to authenticated;
