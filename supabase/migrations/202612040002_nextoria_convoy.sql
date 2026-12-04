@@ -25,6 +25,8 @@ create table if not exists public.nextoria_convoy_members (
   convoy_id uuid not null references public.nextoria_convoys(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   role text not null default 'member' check (role in ('leader','member')),
+  username text not null default 'Player',
+  display_name text not null default 'Player',
   ready boolean not null default false,
   joined_at timestamptz not null default now(),
   primary key(convoy_id,user_id)
@@ -69,7 +71,7 @@ alter table public.nextoria_convoy_reports enable row level security;
 
 drop policy if exists "Read public or joined convoys" on public.nextoria_convoys;
 create policy "Read public or joined convoys" on public.nextoria_convoys for select to authenticated
-using (visibility='public' or leader_id=auth.uid() or public.nextoria_convoy_is_member(id));
+using (visibility='public' or leader_id=auth.uid() or public.nextoria_convoy_is_member(id) or exists(select 1 from public.nextoria_convoy_invitations i where i.convoy_id=id and i.invitee_id=auth.uid() and i.status='pending'));
 drop policy if exists "Read convoy members" on public.nextoria_convoy_members;
 create policy "Read convoy members" on public.nextoria_convoy_members for select to authenticated
 using (user_id=auth.uid() or public.nextoria_convoy_is_member(convoy_id) or exists(select 1 from public.nextoria_convoys c where c.id=convoy_id and c.visibility='public'));
@@ -101,7 +103,7 @@ begin
  insert into public.nextoria_convoys(leader_id,name,description,destination,vehicle_category,max_members,visibility,formation)
  values(v_uid,trim(p_name),left(coalesce(p_description,''),300),left(coalesce(p_destination,'Metro City'),80),p_category,p_max_members,p_visibility,p_formation)
  returning id into v_id;
- insert into public.nextoria_convoy_members(convoy_id,user_id,role,ready) values(v_id,v_uid,'leader',true);
+ insert into public.nextoria_convoy_members(convoy_id,user_id,role,username,display_name,ready) select v_id,v_uid,'leader',coalesce(p.username,'Player'),coalesce(p.display_name,p.username,'Player'),true from public.player_profiles p where p.id=v_uid;
  return jsonb_build_object('id',v_id,'status','created');
 end; $$;
 
@@ -116,7 +118,7 @@ begin
  if exists(select 1 from public.nextoria_convoy_members where user_id=v_uid) then raise exception 'Leave your current convoy first.'; end if;
  select count(*) into v_count from public.nextoria_convoy_members where convoy_id=p_convoy;
  if v_count>=v_c.max_members then raise exception 'This convoy is full.'; end if;
- insert into public.nextoria_convoy_members(convoy_id,user_id) values(p_convoy,v_uid);
+ insert into public.nextoria_convoy_members(convoy_id,user_id,username,display_name) select p_convoy,v_uid,coalesce(p.username,'Player'),coalesce(p.display_name,p.username,'Player') from public.player_profiles p where p.id=v_uid;
  return jsonb_build_object('status','joined','convoy_id',p_convoy);
 end; $$;
 
@@ -166,7 +168,7 @@ begin
  if not found or v_c.status not in ('recruiting','active') then raise exception 'This convoy has ended.'; end if;
  select count(*) into v_count from public.nextoria_convoy_members where convoy_id=v_c.id;
  if v_count>=v_c.max_members then raise exception 'This convoy is full.'; end if;
- insert into public.nextoria_convoy_members(convoy_id,user_id) values(v_c.id,v_uid);
+ insert into public.nextoria_convoy_members(convoy_id,user_id,username,display_name) select v_c.id,v_uid,coalesce(p.username,'Player'),coalesce(p.display_name,p.username,'Player') from public.player_profiles p where p.id=v_uid;
  update public.nextoria_convoy_invitations set status='accepted',responded_at=now() where id=p_invitation;
  return jsonb_build_object('status','joined','convoy_id',v_c.id);
 end; $$;
