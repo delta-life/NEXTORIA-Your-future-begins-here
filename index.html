@@ -453,10 +453,12 @@ body{
    <button class="gold-action" type="button" style="margin-top:10px;background:linear-gradient(135deg,#243b5a,#101d32);border:1px solid rgba(232,196,112,.55)" id="playAsGuestButton">PLAY AS GUEST <span>→</span></button>
     <p class="welcome-switch" id="signupSwitch">Already have an account? <button type="button" onclick="showLogin()">Log in</button></p>
    <form id="loginForm" class="welcome-form" style="display:none">
-    <label>Username<input id="loginUsername" required minlength="3" maxlength="20" autocomplete="username" placeholder="Your NEXTORIA username"></label>
+    <label>Email address (new accounts) or username (older accounts)<input id="loginUsername" required maxlength="254" autocomplete="username" placeholder="Email address or old NEXTORIA username"></label>
     <label>Password<input id="loginPassword" required type="password" autocomplete="current-password" placeholder="Your password"></label>
     <button class="gold-action" type="submit">LOG IN <span>→</span></button>
    </form>
+   <div class="welcome-switch" style="margin-top:8px"><button type="button" onclick="showPasswordReset()">Forgot password?</button></div>
+   <div id="passwordResetPanel" style="display:none;margin-top:10px;padding:12px;border:1px solid rgba(232,196,112,.35);border-radius:12px"><label>Email address<input id="resetEmail" type="email" autocomplete="email" placeholder="The email on your NEXTORIA account"></label><button type="button" class="gold-action" onclick="sendNextoriaPasswordReset()">SEND RESET EMAIL</button><div id="newPasswordPanel" style="display:none"><label>New password<input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label><button type="button" class="gold-action" onclick="saveNextoriaNewPassword()">UPDATE PASSWORD</button></div></div>
    <p class="welcome-switch" id="loginSwitch" style="display:none">New here? <button type="button" onclick="showSignup()">Sign up</button></p>
    <p class="demo-note">Enter a valid email address, then choose your username and password. Your password is handled securely by Supabase Auth.</p>
    <p class="welcome-error" id="accountError" aria-live="polite"></p>
@@ -1340,7 +1342,7 @@ function showWelcomePage(id,progress){
 }
 function showLogin(){
  document.getElementById("accountHeading").textContent="Welcome back";
- document.getElementById("accountCopy").textContent="Log in with your NEXTORIA username and password.";
+ document.getElementById("accountCopy").textContent="Log in with your email address (or an older NEXTORIA username) and password.";
  document.getElementById("signupForm").style.display="none";
  document.getElementById("signupSwitch").style.display="none";
  document.getElementById("loginForm").style.display="grid";
@@ -1388,13 +1390,12 @@ function playAsGuest(){
 window.playAsGuest=playAsGuest;
 async function handleSignup(e){
  if(e)e.preventDefault();
- const username=document.getElementById("signupUsername").value.trim();
+ const username=document.getElementById("signupUsername").value.trim().toLowerCase();
  const password=document.getElementById("signupPassword").value;
  const name=document.getElementById("characterNameInput").value.trim();
- const email=document.getElementById("signupEmail").value.trim();
- const authEmail=username.toLowerCase()+"@nextoria.invalid";
+ const email=document.getElementById("signupEmail").value.trim().toLowerCase();
  if(!name||!email||!username||!password){accountMessage("Please complete your character name, email address, username and password.");return false;}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Please enter a valid email address.");return false;}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){accountMessage("Please enter a valid email address.");return false;}
  if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)){accountMessage("Username must be 3–20 characters: letters, numbers, dots, dashes or underscores.");return false;}
  if(password.length<8){accountMessage("Please use a password with at least 8 characters.");return false;}
  if(!supabaseClient){accountMessage("The online account service could not load. Refresh the page and try again.");return false;}
@@ -1402,7 +1403,8 @@ async function handleSignup(e){
  if(button){button.disabled=true;button.textContent="CREATING ACCOUNT...";}
  accountMessage("");
  try{
-  const result=await supabaseClient.auth.signUp({email:authEmail,password,options:{data:{username,display_name:name,character_name:name,contact_email:email}}});
+  const redirectTo="https://delta-life.github.io/NEXTORIA-Your-future-begins-here/";
+  const result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo,data:{username,display_name:name,character_name:name}}});
   if(result.error)throw result.error;
   characterProfile.name=name;
   document.getElementById("previewName").textContent=name;
@@ -1412,33 +1414,32 @@ async function handleSignup(e){
    prepareCharacterChoices();
    showWelcomePage("characterPage",55);
   }else{
-   accountMessage("NEXTORIA did not receive a login session. In Supabase, turn OFF Authentication → Providers → Email → Confirm email, save, then try again.");
+   accountMessage("Account created. Check your real email inbox for the NEXTORIA verification link. After verifying, return to NEXTORIA and log in with your email and password.");
+   showLogin();
+   accountMessage("Account created. Check your real email inbox for the NEXTORIA verification link. After verifying, log in with your email address and password.");
   }
  }catch(error){
   console.error("NEXTORIA signup:",error);
   const detail=String(error.message||"");
-  if(/email.*(disabled|not enabled)|signups.*disabled|provider.*disabled/i.test(detail))accountMessage("Supabase Email sign-in is OFF. To keep NEXTORIA username-only, open Supabase → Authentication → Providers → Email, switch ON Enable Email provider, keep Confirm email OFF, and save. Players will still only see username and password here.");
-  else if(/already registered|already exists|duplicate key|unique constraint/i.test(detail))accountMessage("That username may already be taken. Please choose another username.");
+  if(/already registered|already exists|duplicate key|unique constraint/i.test(detail))accountMessage("That email or username is already registered. If this is an older account, try logging in with its previous username and password.");
   else if(/rate limit|too many requests/i.test(detail))accountMessage("Signup is temporarily limited by Supabase. Please wait before trying again.");
+  else if(/redirect.*(allow|url)|not allowed/i.test(detail))accountMessage("Supabase blocked the verification redirect. Add https://delta-life.github.io/NEXTORIA-Your-future-begins-here/ to Authentication → URL Configuration → Redirect URLs.");
   else accountMessage(detail||"We could not create your account. Please check your details and try again.");
- }finally{
-  if(button){button.disabled=false;button.innerHTML='CREATE ACCOUNT <span>→</span>';}
- }
+ }finally{if(button){button.disabled=false;button.innerHTML='CREATE ACCOUNT <span>→</span>';}}
  return false;
 }
 document.getElementById("signupForm").addEventListener("submit",handleSignup);
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const username=document.getElementById("loginUsername").value.trim();
+ const identifier=document.getElementById("loginUsername").value.trim();
  const password=document.getElementById("loginPassword").value;
- if(!username||!password){accountMessage("Enter your username and password.");return;}
- if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)){accountMessage("Enter a valid NEXTORIA username.");return;}
+ if(!identifier||!password){accountMessage("Enter your email or older NEXTORIA username and password.");return;}
  if(!supabaseClient){accountMessage("The online account service could not load. Refresh the page and try again.");return;}
  const button=document.querySelector("#loginForm .gold-action");
  if(button){button.disabled=true;button.textContent="LOGGING IN...";}
  accountMessage("");
  try{
-  const authEmail=username.toLowerCase()+"@nextoria.invalid";
+  const authEmail=identifier.includes("@")?identifier.toLowerCase():identifier.toLowerCase()+"@nextoria.invalid";
   const result=await supabaseClient.auth.signInWithPassword({email:authEmail,password});
   if(result.error)throw result.error;
   const profile=await ensureOnlineProfile(result.data.user);
@@ -1452,12 +1453,12 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  }catch(error){
   console.error("NEXTORIA login:",error);
   const detail=String(error.message||"");
-  if(/email.*(disabled|not enabled)|signups.*disabled|provider.*disabled/i.test(detail))accountMessage("Supabase Email sign-in is OFF. Open Supabase → Authentication → Providers → Email, switch ON Enable Email provider, keep Confirm email OFF, and save. NEXTORIA still shows username and password only.");
-  else accountMessage("Login failed. Check your username and password. Older accounts created with an email address need migration before username-only login can work.");
- }finally{
-  if(button){button.disabled=false;button.innerHTML='LOG IN <span>→</span>';}
- }
+  if(/email not confirmed/i.test(detail))accountMessage("Please open the NEXTORIA verification email and confirm your email address first.");
+  else if(identifier.includes("@"))accountMessage("Login failed. Check your email and password. Older accounts should use their previous username instead of email.");
+  else accountMessage("Login failed. Check your username and password. New accounts must log in with the email address they registered with.");
+ }finally{if(button){button.disabled=false;button.innerHTML='LOG IN <span>→</span>';}}
 });
+
 function backToAccount(){showWelcomePage("accountPage",25);}
 function prepareCharacterChoices(){
  const fill=(id,items)=>{document.getElementById(id).innerHTML=items.map(x=>`<option>${x}</option>`).join("");};
@@ -4393,6 +4394,58 @@ async function loadNxReputationBoard(){
  const box=document.getElementById('nxBoard');if(!box)return;box.textContent='Loading leaderboard…';
  try{const r=await supabaseClient.rpc('nextoria_reputation_leaderboard',{p_period:'all'});if(r.error)throw r.error;box.innerHTML='<h3>🌟 OVERALL LEADERBOARD</h3>'+(r.data||[]).map((p,i)=>'<p>'+(i+1)+'. '+String(p.display_name||p.username).replace(/[&<>]/g,'')+' — '+p.total_nxp+' NXP · '+p.rank_name+'</p>').join('')||'No ranked players yet.';}catch(e){box.textContent='Leaderboard unavailable: '+e.message;}
 }
+
+/* NEXTORIA_AUTH_STAGE1 · recovery and verified-session resume */
+function showPasswordReset(){
+ const p=document.getElementById("passwordResetPanel");if(p)p.style.display="block";
+ const email=document.getElementById("loginUsername");const target=document.getElementById("resetEmail");
+ if(email&&target&&email.value.includes("@"))target.value=email.value.trim();
+}
+async function sendNextoriaPasswordReset(){
+ const email=(document.getElementById("resetEmail").value||"").trim().toLowerCase();
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){accountMessage("Enter the email address on your NEXTORIA account.");return;}
+ try{
+  const r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:"https://delta-life.github.io/NEXTORIA-Your-future-begins-here/"});
+  if(r.error)throw r.error;
+  accountMessage("If an account exists for that email, Supabase will send a password reset link. Check your inbox.");
+ }catch(e){accountMessage("Could not send reset email: "+(e.message||e));}
+}
+async function saveNextoriaNewPassword(){
+ const password=document.getElementById("newPassword").value;
+ if(password.length<8){accountMessage("Choose a password with at least 8 characters.");return;}
+ try{
+  const r=await supabaseClient.auth.updateUser({password});if(r.error)throw r.error;
+  document.getElementById("passwordResetPanel").style.display="none";
+  accountMessage("Your password has been updated. You can now continue in NEXTORIA.");
+ }catch(e){accountMessage("Password update failed: "+(e.message||e));}
+}
+if(supabaseClient){
+ supabaseClient.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){
+   const panel=document.getElementById("passwordResetPanel");
+   if(panel){panel.style.display="block";document.getElementById("newPasswordPanel").style.display="block";}
+   showWelcomePage("accountPage",25);
+   showLogin();
+   const reset=document.getElementById("passwordResetPanel");if(reset)reset.style.display="block";
+   const next=document.getElementById("newPasswordPanel");if(next)next.style.display="block";
+   accountMessage("Choose a new password for your NEXTORIA account.");
+  }
+ });
+ window.addEventListener("load",async()=>{
+  try{
+   const sessionResult=await supabaseClient.auth.getSession();
+   const user=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user;
+   if(user&&!onlineUser){
+    await ensureOnlineProfile(user);
+    characterProfile={...characterProfile,...(onlineProfile.character||{})};
+    selectedGender=characterProfile.gender||"Male";
+    const preview=document.getElementById("previewName");if(preview)preview.textContent=characterProfile.name||onlineProfile.display_name||onlineProfile.username;
+    prepareCharacterChoices();showWelcomePage("characterPage",55);
+   }
+  }catch(error){console.warn("NEXTORIA saved session could not be resumed:",error);}
+ });
+}
+
 </script>
 </body>
 </html>
