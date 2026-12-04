@@ -528,6 +528,7 @@ let keys={},doors=[],currentShop=null,phoneOpen=false;
 let joystick={x:0,y:0},joystickPointer=null;
 let ownedProperties=[],worldWeather='Sunny',worldClockMinutes=9*60,worldLastTick=Date.now(),worldLightningUntil=0;
 let cameraMode='chase',oilBusinessOwned=false,oilBusinessProfit=0,schoolEnrolled=false,drivingParkActive=false;
+let nextoriaCameraOrbit=0,nextoriaCameraDistance=12,nextoriaCameraPointer=null,nextoriaCameraLastX=0;
 let worldEvent='Welcome to NEXTORIA!';
 
 const food=[
@@ -1352,6 +1353,22 @@ function makeCar(color,style="sedan"){
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.33,16),glass);
   hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);
  }
+ // Detailed cockpit: dashboard, seats, centre console and steering wheel.
+ const cabinDark=new THREE.MeshStandardMaterial({color:0x151d26,roughness:.88});
+ const seatMat=new THREE.MeshStandardMaterial({color:0x292f38,roughness:.82});
+ piece(v.roof[0]*.88,.12,v.roof[2]*.86,0,.94,v.roofZ,cabinDark);
+ piece(v.roof[0]*.82,.2,.28,0,1.04,-.95,cabinDark);
+ for(const side of [-1,1]){
+  piece(.62,.22,.72,side*.43,.92,-.18,seatMat);
+  piece(.62,.78,.2,side*.43,1.28,.16,seatMat);
+  piece(.58,.18,.62,side*.43,.92,.82,seatMat);
+  piece(.58,.68,.18,side*.43,1.23,1.08,seatMat);
+  piece(.08,.22,.62,side*.87,1.04,-.72,cabinDark);
+ }
+ const steering=new THREE.Mesh(new THREE.TorusGeometry(.25,.045,8,20),chrome);
+ steering.position.set(-.48,1.22,-.82);steering.rotation.x=.22;g.add(steering);
+ piece(.22,.1,.22,-.48,1.22,-.82,cabinDark);
+ piece(.3,.13,.72,0,.9,.05,cabinDark);
  // Front fascia, grille, lights and rear lamps.
  piece(v.body[0]*.72,.22,.12,0,.62,-v.body[2]/2-.07,chrome);
  piece(.9,.34,.08,0,.83,-v.body[2]/2-.09,glass);
@@ -1607,6 +1624,7 @@ function makeCity(){
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.domElement.style.filter="saturate(1.09) contrast(1.035)";
  document.body.appendChild(renderer.domElement);
+ bindNextoriaCameraControls();
 
  scene.fog=new THREE.Fog(0x87ceeb,125,920);
  // Soft, slowly drifting 3D clouds across the NEXTORIA skyline.
@@ -2271,8 +2289,16 @@ function upgradeCityGraphics(){
  const detailMat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
  // Expanded NEXTORIA downtown: connected streets, junctions and a taller skyline.
  const asphalt=detailMat(0x343c45,.96),lane=detailMat(0xf3e5b5),concrete=detailMat(0x9da8b1),windowLit=detailMat(0x8fc9e8,.28,.25),glassMats=[0x39708f,0x24506c,0x4d7185,0x263f59].map(c=>detailMat(c,.24,.42));
+ // Procedural asphalt grain keeps the world sharp without downloading heavy texture files.
+ const asphaltCanvas=document.createElement("canvas");asphaltCanvas.width=asphaltCanvas.height=256;
+ const asphaltCtx=asphaltCanvas.getContext("2d");asphaltCtx.fillStyle="#343b43";asphaltCtx.fillRect(0,0,256,256);
+ for(let n=0;n<5200;n++){const shade=35+Math.floor(Math.random()*35);asphaltCtx.fillStyle="rgba("+shade+","+shade+","+shade+",.22)";const px=Math.random()*256,py=Math.random()*256;asphaltCtx.fillRect(px,py,1+Math.random()*2,1+Math.random()*2);}
+ const asphaltTexture=new THREE.CanvasTexture(asphaltCanvas);asphaltTexture.wrapS=asphaltTexture.wrapT=THREE.RepeatWrapping;asphaltTexture.repeat.set(3,3);asphaltTexture.colorSpace=THREE.SRGBColorSpace;asphalt.map=asphaltTexture;asphalt.needsUpdate=true;
+ window.nextoriaWetRoads=[];
+ const wetRoadMat=new THREE.MeshStandardMaterial({color:0x9bb6c7,metalness:.22,roughness:.19,transparent:true,opacity:.28,depthWrite:false});
  function road(x,z,w,d,horizontal=true){
   const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),asphalt);slab.position.set(x,.025,z);slab.receiveShadow=true;scene.add(slab);
+  const wet=new THREE.Mesh(new THREE.BoxGeometry(w,.012,d),wetRoadMat);wet.position.set(x,.092,z);wet.visible=false;scene.add(wet);window.nextoriaWetRoads.push(wet);
   if(horizontal){for(let a=-w/2+5;a<w/2-3;a+=12){const mark=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.14),lane);mark.position.set(x+a,.095,z);scene.add(mark);}}
   else{for(let a=-d/2+5;a<d/2-3;a+=12){const mark=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,5),lane);mark.position.set(x,.095,z+a);scene.add(mark);}}
  }
@@ -2356,6 +2382,45 @@ function upgradeCityGraphics(){
  for(const x of [-83,-62,-22,22,62,83]){
   tree(x,13,0.9);tree(x,-13,0.82);
  }
+ // NEXTORIA streetscape pass: palms, benches, bus shelters and illuminated street lamps.
+ const poleMat=detailMat(0x263846,.48,.72),warmLamp=new THREE.MeshStandardMaterial({color:0xffe5ad,emissive:0xffbd63,emissiveIntensity:1.35,roughness:.3});
+ for(const side of [-1,1])for(const z of [-34,-10,14,38,62]){
+  const x=side*10.5;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,6.2,10),poleMat);pole.position.set(x,3.1,z);pole.castShadow=true;scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.05,.11,.13),poleMat);arm.position.set(x-side*.42,5.92,z);scene.add(arm);
+  const lampHead=new THREE.Mesh(new THREE.BoxGeometry(.72,.18,.48),warmLamp);lampHead.position.set(x-side*.88,5.82,z);scene.add(lampHead);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),detailMat(0x9eabb5,.4,.55));cap.position.set(x,6.22,z);scene.add(cap);
+ }
+ // Palm-lined public spaces with layered fronds and stone planters.
+ function palm(x,z,scale=1){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.19*scale,.34*scale,4.7*scale,9),detailMat(0x89613d,.95));trunk.position.set(x,2.35*scale,z);trunk.rotation.z=.08;trunk.castShadow=true;scene.add(trunk);
+  const crownY=4.65*scale;
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4,leaf=new THREE.Mesh(new THREE.ConeGeometry(.34*scale,3.15*scale,5),detailMat(k%2?0x2c874d:0x3c9a57,.92));
+   leaf.position.set(x+Math.cos(a)*1.12*scale,crownY-.35*scale,z+Math.sin(a)*1.12*scale);
+   leaf.rotation.z=Math.cos(a)*.92;leaf.rotation.x=Math.sin(a)*.92;leaf.castShadow=true;scene.add(leaf);
+  }
+  const planter=new THREE.Mesh(new THREE.CylinderGeometry(.72*scale,.82*scale,.28,12),detailMat(0x9a9b8d,.9));planter.position.set(x,.14,z);scene.add(planter);
+ }
+ [[-112,-20],[-112,34],[112,-20],[112,34],[-32,100],[32,100],[-24,-96],[24,-96]].forEach((p,i)=>palm(p[0],p[1],i%3===0?1.12:.9));
+ // Street benches and covered bus stops make the avenues feel lived-in.
+ const benchWood=detailMat(0x805332,.86),benchMetal=detailMat(0x394b59,.52,.62);
+ for(const z of [-28,28,64]){
+  for(const side of [-1,1]){
+   const x=side*13.2;
+   const seat=new THREE.Mesh(new THREE.BoxGeometry(2.3,.14,.58),benchWood);seat.position.set(x,.72,z);scene.add(seat);
+   const back=new THREE.Mesh(new THREE.BoxGeometry(2.3,.72,.13),benchWood);back.position.set(x,1.08,z+.25);scene.add(back);
+   for(const dx of [-.86,.86]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.72,.12),benchMetal);leg.position.set(x+dx,.38,z);scene.add(leg);}
+  }
+ }
+ const shelter=new THREE.Group();
+ const shelterFrame=detailMat(0x60798b,.4,.68),shelterGlass=new THREE.MeshStandardMaterial({color:0x9fc8d9,transparent:true,opacity:.22,roughness:.2,metalness:.25});
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(5,.18,2.1),shelterFrame);roof.position.y=3.1;shelter.add(roof);
+ for(const x of [-2.3,2.3])for(const z of [-.85,.85]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3,8),shelterFrame);post.position.set(x,1.5,z);shelter.add(post);}
+ const glassPanel=new THREE.Mesh(new THREE.BoxGeometry(4.5,2.1,.055),shelterGlass);glassPanel.position.set(0,1.75,.82);shelter.add(glassPanel);
+ shelter.position.set(-13.5,0,43);scene.add(shelter);
+ // Wet-road sheen is switched on only during rainy and stormy weather.
+ window.nextoriaSetRoadWetness=(wet)=>{(window.nextoriaWetRoads||[]).forEach(m=>m.visible=!!wet);};
  // Reflections on vehicle glass and more convincing rubber tyres.
  scene.traverse(obj=>{
   if(obj.isMesh && obj.material && obj.material.color){
@@ -3292,6 +3357,7 @@ function applyWorldLighting(){
  if(worldStars)worldStars.material.opacity=Math.max(0,1-daylight*2.3);
  if(worldMoon)worldMoon.visible=night;
  if(worldRain)worldRain.material.opacity=(worldWeather==='Rainy'?.52:worldWeather==='Stormy'?.78:0);
+ if(window.nextoriaSetRoadWetness)window.nextoriaSetRoadWetness(worldWeather==='Rainy'||worldWeather==='Stormy');
  syncNextoriaWeatherSound();
 }
 function updateSkyEffects(){
@@ -3425,6 +3491,23 @@ function toggleRoadsterFlight(){
 }
 bindTouchControls();
 
+function bindNextoriaCameraControls(){
+ if(!renderer||renderer.domElement.dataset.cameraControls==="1")return;
+ const canvas=renderer.domElement;canvas.dataset.cameraControls="1";
+ canvas.addEventListener("pointerdown",e=>{
+  if(e.button!==0||e.target!==canvas)return;
+  nextoriaCameraPointer=e.pointerId;nextoriaCameraLastX=e.clientX;
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+ });
+ canvas.addEventListener("pointermove",e=>{
+  if(nextoriaCameraPointer!==e.pointerId)return;
+  const dx=e.clientX-nextoriaCameraLastX;nextoriaCameraLastX=e.clientX;
+  nextoriaCameraOrbit-=dx*.006;
+ });
+ const stop=e=>{if(nextoriaCameraPointer===e.pointerId)nextoriaCameraPointer=null;};
+ canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
+ canvas.addEventListener("wheel",e=>{e.preventDefault();nextoriaCameraDistance=THREE.MathUtils.clamp(nextoriaCameraDistance+e.deltaY*.012,7,24);},{passive:false});
+}
 function animate(){
  requestAnimationFrame(animate);
  const frameNow=performance.now();
@@ -3561,7 +3644,7 @@ function animate(){
   }else if(cameraMode==="satellite"){
    camera.position.lerp(target.position.clone().add(new THREE.Vector3(0,78,.1)),.07);camera.lookAt(target.position);
   }else{
-   let behind=new THREE.Vector3(0,7,12);
+   let behind=new THREE.Vector3(Math.sin(nextoriaCameraOrbit)*nextoriaCameraDistance,7,Math.cos(nextoriaCameraOrbit)*nextoriaCameraDistance);
    behind.applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
    camera.position.lerp(target.position.clone().add(behind),.08);
    camera.lookAt(target.position.x,target.position.y+1,target.position.z);
