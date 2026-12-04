@@ -357,15 +357,17 @@ body{
 .generation-wheel span:first-child{top:25%;transform:translateY(-50%)}
 .generation-wheel span:nth-child(2){top:75%;transform:translateY(-50%)}
 
-/* NEXTORIA 11-a-side match UI */
-#shop:has(#nextoriaPitch){width:min(900px,calc(100vw - 24px));max-height:94vh;padding:18px}
-#shop:has(#nextoriaPitch) #shopItems{gap:12px}
-#nextoriaPitch{display:block;width:100%;height:auto;max-height:56vh;border:2px solid #eaf4e9;border-radius:10px;background:#167b43;touch-action:none}
-.nextoria-scoreboard{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;margin:10px 0;background:#071827;border:1px solid rgba(240,200,117,.3);border-radius:10px;color:#ffebba;font-weight:900;font-size:13px}
-.nextoria-scoreboard span{white-space:nowrap;color:#fff}
-.nextoria-foot-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}
-.nextoria-foot-controls button{min-width:48px;padding:11px 14px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:#17466b;color:white;font-weight:800}
-@media(max-width:600px){#shop:has(#nextoriaPitch){padding:12px}#nextoriaPitch{max-height:40vh}.nextoria-scoreboard{font-size:10px;padding:8px}}
+
+/* Broadcast presentation polish for NEXTORIA Football */
+#shop:has(#nextoriaPitch){width:min(980px,calc(100vw - 20px));background:linear-gradient(155deg,#0c1c2c,#132c40 58%,#081522);border:1px solid rgba(233,193,105,.35);box-shadow:0 24px 90px rgba(0,0,0,.72)}
+#shop:has(#nextoriaPitch) h2{letter-spacing:1px;color:#f4d58e}
+#shop:has(#nextoriaPitch) #shopDescription{color:#b8c8d8}
+#nextoriaPitch{display:block;width:100%;height:auto;max-height:62vh;border:3px solid #d6e0e8;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.45);background:#126b3c}
+.nextoria-scoreboard{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:13px 16px;margin:10px 0;background:linear-gradient(90deg,#071523,#17344c,#071523);border:1px solid rgba(238,201,126,.45);border-radius:10px;color:#fff;font-weight:900;font-size:15px;letter-spacing:.4px;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.nextoria-scoreboard span{padding:5px 10px;border-radius:5px;background:#a52c35;color:#fff;font-size:12px}
+.nextoria-foot-controls button{min-width:54px;padding:12px 15px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:linear-gradient(145deg,#285b80,#12324e);color:#fff;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.nextoria-foot-controls button:active{transform:translateY(2px);background:#b78b43}
+@media(max-width:600px){#shop:has(#nextoriaPitch){padding:10px}#nextoriaPitch{max-height:44vh}.nextoria-scoreboard{gap:6px;font-size:11px;padding:9px}.nextoria-foot-controls button{min-width:44px;padding:10px}}
 
 </style>
 </head>
@@ -696,16 +698,60 @@ function nextoriaKick(shoot){
 }
 function nextoriaDrawMatch(){
  const m=nextoriaMatch,canvas=document.getElementById("nextoriaPitch");if(!m||!canvas)return;
- const ctx=canvas.getContext("2d");ctx.clearRect(0,0,800,500);
- ctx.fillStyle="#167b43";ctx.fillRect(0,0,800,500);
- for(let i=0;i<10;i++){ctx.fillStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.035)";ctx.fillRect(i*80,0,80,500);}
- ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(18,18,764,464);ctx.beginPath();ctx.moveTo(400,18);ctx.lineTo(400,482);ctx.stroke();ctx.beginPath();ctx.arc(400,250,68,0,Math.PI*2);ctx.stroke();
- ctx.strokeRect(18,145,105,210);ctx.strokeRect(677,145,105,210);ctx.strokeRect(18,195,42,110);ctx.strokeRect(740,195,42,110);
- ctx.fillStyle="#fff";ctx.fillRect(0,218,18,64);ctx.fillRect(782,218,18,64);
- const drawTeam=(team,color)=>team.forEach((p,i)=>{ctx.beginPath();ctx.fillStyle=color;ctx.arc(p.x,p.y,p.keeper?13:10,0,Math.PI*2);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText(String(i+1),p.x,p.y+3);});
- drawTeam(m.blue,"#198bff");drawTeam(m.red,"#e33e4c");
- ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(m.ball.x,m.ball.y,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#222";ctx.lineWidth=1;ctx.stroke();
- const board=document.getElementById("nextoriaScoreboard");if(board)board.innerHTML="NEXTORIA FC "+m.score[0]+" — "+m.score[1]+" DELTA UNITED <span>"+String(Math.floor(m.seconds/90*90)).padStart(2,"0")+":00</span>";
+ const ctx=canvas.getContext("2d"),W=800,H=500;
+ ctx.clearRect(0,0,W,H);
+ // Stadium apron, stands and floodlight glow
+ const stadium=ctx.createLinearGradient(0,0,0,H);stadium.addColorStop(0,"#111d2a");stadium.addColorStop(.5,"#263647");stadium.addColorStop(1,"#101b27");
+ ctx.fillStyle=stadium;ctx.fillRect(0,0,W,H);
+ for(let row=0;row<2;row++)for(let i=0;i<64;i++){
+  const x=8+i*12.4,y=row?490:8;
+  ctx.fillStyle=["#d9e0e7","#d34b51","#f0c45d","#2879c8","#e9e9e9"][((i*7+row*3)%5)];
+  ctx.beginPath();ctx.arc(x,y,2.8,0,Math.PI*2);ctx.fill();
+ }
+ ctx.fillStyle="rgba(255,255,255,.12)";ctx.fillRect(20,0,3,12);ctx.fillRect(777,0,3,12);
+ // Turf with alternating mowing stripes
+ const turf=ctx.createLinearGradient(0,18,0,482);turf.addColorStop(0,"#19834b");turf.addColorStop(.5,"#126b3c");turf.addColorStop(1,"#19834b");
+ ctx.fillStyle=turf;ctx.fillRect(18,18,764,464);
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?"rgba(255,255,255,.045)":"rgba(0,0,0,.045)";ctx.fillRect(18+i*76.4,18,76.4,464);}
+ // Subtle turf texture
+ for(let i=0;i<160;i++){const x=24+(i*83%750),y=24+(i*47%450);ctx.fillStyle="rgba(255,255,255,.045)";ctx.fillRect(x,y,2,1);}
+ // Pitch lines and markings
+ ctx.save();ctx.strokeStyle="rgba(255,255,255,.94)";ctx.lineWidth=2.4;
+ ctx.strokeRect(30,30,740,440);ctx.beginPath();ctx.moveTo(400,30);ctx.lineTo(400,470);ctx.stroke();
+ ctx.beginPath();ctx.arc(400,250,65,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(400,250,3,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+ ctx.strokeRect(30,145,105,210);ctx.strokeRect(665,145,105,210);ctx.strokeRect(30,195,42,110);ctx.strokeRect(728,195,42,110);
+ ctx.beginPath();ctx.arc(112,250,48,-.92,.92);ctx.stroke();ctx.beginPath();ctx.arc(688,250,48,Math.PI-.92,Math.PI+.92);ctx.stroke();
+ for(const x of [30,770])for(const y of [30,470]){ctx.beginPath();ctx.arc(x,y,9,x===30?0:Math.PI/2,x===30?Math.PI/2:Math.PI);ctx.stroke();}
+ ctx.restore();
+ // Goals with visible frames and net mesh
+ const drawGoal=(x,dir)=>{ctx.save();ctx.fillStyle="rgba(225,239,248,.13)";ctx.fillRect(x-((dir<0)?15:0),218,15,64);ctx.strokeStyle="#f7fbff";ctx.lineWidth=4;ctx.strokeRect(x-((dir<0)?15:0),218,15,64);ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1;for(let y=224;y<282;y+=9){ctx.beginPath();ctx.moveTo(x-((dir<0)?15:0),y);ctx.lineTo(x+(dir>0?15:0),y);ctx.stroke();}for(let xx=0;xx<=15;xx+=5){ctx.beginPath();ctx.moveTo(x+(dir<0?-xx:xx),218);ctx.lineTo(x+(dir<0?-xx:xx),282);ctx.stroke();}ctx.restore();};
+ drawGoal(30,-1);drawGoal(770,1);
+ // Player sprites, viewed from above: shadow, kit, limbs, head and shirt number
+ const drawTeam=(team,color,trim)=>team.forEach((p,i)=>{
+  const target=m.ball,angle=Math.atan2(target.y-p.y,target.x-p.x);
+  const bob=Math.sin(performance.now()/125+i)*.7;
+  ctx.save();ctx.translate(p.x,p.y+bob);ctx.rotate(angle);
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(1,5,10,14,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#d9b28d";ctx.lineWidth=3.2;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(-8,-7);ctx.moveTo(2,-2);ctx.lineTo(8,-7);ctx.stroke();
+  ctx.fillStyle=trim;ctx.fillRect(-5,5,4,7);ctx.fillRect(1,5,4,7);
+  ctx.fillStyle="#f7f7f2";ctx.beginPath();ctx.ellipse(0,-1,7.3,10.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,-2,6.6,9,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=trim;ctx.fillRect(-5,-4,10,2);
+  ctx.fillStyle="#d9a982";ctx.beginPath();ctx.arc(0,-12,5.1,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#252a31";ctx.beginPath();ctx.arc(0,-14,4.8,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="bold 7px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),0,-2);
+  if(i===m.controlled&&team===m.blue){ctx.strokeStyle="#ffe17d";ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+ });
+ drawTeam(m.blue,"#176fd0","#f4f7ff");drawTeam(m.red,"#c9323d","#f4f7ff");
+ // Ball with panel pattern and ground shadow
+ ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(m.ball.x+2,m.ball.y+5,8,4,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(m.ball.x,m.ball.y,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#20252b";ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle="#20252b";ctx.beginPath();ctx.arc(m.ball.x,m.ball.y,2.5,0,Math.PI*2);ctx.fill();
+ // Broadcast-style scoreboard
+ const board=document.getElementById("nextoriaScoreboard");
+ if(board)board.innerHTML='<b style="color:#70b7ff">NEXTORIA FC</b> '+m.score[0]+' <span style="color:#fff">—</span> '+m.score[1]+' <b style="color:#ff858b">DELTA UNITED</b><span>'+String(Math.floor(m.seconds/90*90)).padStart(2,"0")+"' </span>";
  if(m.active){
   const now=performance.now(),dt=Math.min(2,(now-m.last)/16.67);m.last=now;
   const p=m.blue[m.controlled],k=m.keys;
