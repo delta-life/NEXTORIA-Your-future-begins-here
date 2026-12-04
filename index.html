@@ -3895,6 +3895,86 @@ window.addEventListener("resize",()=>{
  renderer.setSize(innerWidth,innerHeight);
  if(window.nextoriaGraphicsMode)applyNextoriaGraphicsQuality(window.nextoriaGraphicsMode);
 });
+
+/* ===== NEXTORIA EXPANSION PACK: playable systems 1–10 ===== */
+(function(){
+ const STORE="nextoriaExpansionV1";
+ const defaults={businesses:[],courses:[],completedCourses:[],listings:[],ownedItems:[],homeLevel:0,events:[],friends:[],transportTrips:0,islandVisits:0,droneShots:0,profileBio:"Building my future in NEXTORIA.",joinedAt:Date.now()};
+ let state;
+ try{state={...defaults,...JSON.parse(localStorage.getItem(STORE)||"{}")};}catch(e){state={...defaults};}
+ function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} if(typeof saveNextoriaProgress==="function")try{saveNextoriaProgress();}catch(e){}}
+ function cash(n){return "₦"+Number(n||0).toLocaleString("en-NG");}
+ function pay(n){if(typeof money!=="number"||money<n){msg("Not enough NEXTORIA money for this purchase.");return false;}money-=n;if(typeof updateMoney==="function")updateMoney();persist();return true;}
+ function earn(n){money+=n;if(typeof updateMoney==="function")updateMoney();persist();}
+ function panel(title,desc,html){shopOpen=true;currentShop="nextoria-expansion";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").textContent=title;document.getElementById("shopDescription").textContent=desc;document.getElementById("shopItems").innerHTML=html;document.getElementById("message").textContent="";}
+ function card(title,detail,buttons){return '<div class="decor-card"><strong>'+title+'</strong><div class="detail">'+detail+'</div>'+buttons+'</div>';}
+ function btn(label,fn){return '<button onclick="'+fn+'">'+label+'</button>';}
+ window.openNextoriaExpansion=function(){
+  panel("🌍 NEXTORIA WORLD EXPANSION","Ten connected systems. All money and purchases are fictional in-game currency.",[
+   card("🌐 1. NEXTORIA LIVE","Meet other signed-in players in the shared city when the realtime service is configured.",btn("Open multiplayer","openNextoriaLive()")),
+   card("🗺️ 2. DESTINATION WORLDS","Explore the current city districts and connected destinations. Some are districts, not separate standalone 3D maps.",btn("Open universe map","openNextoriaUniverseMap()")),
+   card("🏢 3. BUSINESS EMPIRE", "Own and grow virtual businesses to earn game income.",btn("Manage businesses","nextoriaBusinessHub()")),
+   card("🚌 4. TRANSPORT NETWORK","Pay virtual fares and travel to districts using the in-game travel system.",btn("Open transport","nextoriaTransportHub()")),
+   card("🎓 5. UNIVERSITY","Enrol in virtual courses and complete study activities.",btn("Open university","nextoriaUniversityHub()")),
+   card("🛍️ 6. MARKETPLACE","Buy and list virtual items using NEXTORIA money only.",btn("Open marketplace","nextoriaMarketHub()")),
+   card("🏝️ 7. HOLIDAY ISLAND","Visit the waterfront leisure destination and take part in island activities.",btn("Visit island","nextoriaIslandHub()")),
+   card("🏡 8. SMART HOMES","Upgrade your home with virtual security, lighting and comfort features.",btn("Upgrade home","nextoriaSmartHomeHub()")),
+   card("🚁 9. DRONE & CAMERA","Use a virtual aerial camera view and capture a local in-game snapshot counter.",btn("Open drone mode","nextoriaDroneHub()")),
+   card("🎉 10. EVENTS & SOCIAL","Join city events, build your profile, add local friends and view a device leaderboard.",btn("Open community","nextoriaCommunityHub()"))
+  ].join(""));
+ };
+ window.nextoriaBusinessHub=function(){
+  const catalog=[["Corner Shop",250000,18000],["Fashion Studio",650000,42000],["Tech Company",1800000,115000],["Hotel & Resorts",4200000,260000],["Transport Company",2900000,185000]];
+  panel("🏢 BUSINESS EMPIRE","Buy businesses, collect their virtual income and expand your portfolio.",catalog.map((b,i)=>{const owned=state.businesses.includes(i);return card(b[0],(owned?"Owned · ":"Start-up · ")+cash(b[1])+" · virtual income "+cash(b[2])+" per collection",owned?btn("Collect "+cash(b[2]),"nextoriaCollectBusiness("+i+")"):btn("Buy business", "nextoriaBuyBusiness("+i+")"));}).join("")+card("Portfolio",state.businesses.length+" business(es) owned.",btn("Back","openNextoriaExpansion()")));
+ };
+ window.nextoriaBuyBusiness=function(i){const c=[[250000,18000],[650000,42000],[1800000,115000],[4200000,260000],[2900000,185000]][i];if(!c||state.businesses.includes(i))return;if(!pay(c[0]))return;state.businesses.push(i);persist();msg("Business purchased!");nextoriaBusinessHub();};
+ window.nextoriaCollectBusiness=function(i){if(!state.businesses.includes(i))return;const c=[18000,42000,115000,260000,185000][i];earn(c);msg("Collected "+cash(c)+" virtual business income.");nextoriaBusinessHub();};
+ window.nextoriaUniversityHub=function(){
+  const courses=[["Digital Skills",45000],["Business Studies",60000],["Architecture",75000],["Computer Science",90000],["Creative Media",55000]];
+  panel("🎓 NEXTORIA UNIVERSITY","Enrol in a virtual course and complete its learning activity.",courses.map((c,i)=>{const done=state.completedCourses.includes(i),enrolled=state.courses.includes(i);return card(c[0],done?"Course completed":enrolled?"Enrolled · ready for assessment":"Tuition "+cash(c[1]),done?"<b>✓ Certificate earned</b>":enrolled?btn("Complete course","nextoriaCompleteCourse("+i+")"):btn("Enrol","nextoriaEnrolCourse("+i+")"));}).join(""));
+ };
+ window.nextoriaEnrolCourse=function(i){const fees=[45000,60000,75000,90000,55000];if(state.courses.includes(i)||state.completedCourses.includes(i))return;if(!pay(fees[i]))return;state.courses.push(i);persist();nextoriaUniversityHub();};
+ window.nextoriaCompleteCourse=function(i){if(!state.courses.includes(i))return;state.courses=state.courses.filter(x=>x!==i);state.completedCourses.push(i);persist();msg("Course completed! Your virtual certificate is recorded.");nextoriaUniversityHub();};
+ window.nextoriaTransportHub=function(){
+  const routes=[["Mega Mall",72,-67,2500],["University Town",-72,-91,3000],["Sports City",0,-139,3500],["Airport City",-130,-230,5000],["Entertainment City",0,108,2500],["Riverfront Beach",70,-430,6500]];
+  panel("🚌 TRANSPORT NETWORK","Travel using virtual bus fares. Long-distance flights remain in the airport app.",routes.map((r,i)=>card(r[0],"Bus fare "+cash(r[3]),btn("Ride bus","nextoriaRideBus("+i+")"))).join("")+card("Trips completed",String(state.transportTrips),"<small>Trips are recorded in your expansion profile.</small>"));
+ };
+ window.nextoriaRideBus=function(i){const r=[["Mega Mall",72,-67,2500],["University Town",-72,-91,3000],["Sports City",0,-139,3500],["Airport City",-130,-230,5000],["Entertainment City",0,108,2500],["Riverfront Beach",70,-430,6500]][i];if(!r||!pay(r[3]))return;state.transportTrips++;persist();if(typeof visitCityPlace==="function")visitCityPlace(r[1],r[2],r[0]);msg("Bus fare paid. Welcome to "+r[0]+".");};
+ window.nextoriaMarketHub=function(){
+  const goods=[["Designer Outfit",22000],["Gaming Laptop",185000],["Home Speaker",38000],["Bicycle",65000],["Garden Set",42000]];
+  panel("🛍️ PLAYER MARKETPLACE","A local virtual marketplace. Listings and sales are saved on this device.",goods.map((g,i)=>card(g[0],cash(g[1]),btn("Buy item","nextoriaBuyMarketItem("+i+")"))).join("")+card("Your listings",state.listings.length?state.listings.map(x=>x.name+" · "+cash(x.price)).join("<br>"):"No listings yet.",btn("List a virtual item","nextoriaListMarketItem()")));
+ };
+ window.nextoriaBuyMarketItem=function(i){const g=[["Designer Outfit",22000],["Gaming Laptop",185000],["Home Speaker",38000],["Bicycle",65000],["Garden Set",42000]][i];if(!g||!pay(g[1]))return;state.ownedItems.push(g[0]);persist();msg(g[0]+" added to your virtual collection.");nextoriaMarketHub();};
+ window.nextoriaListMarketItem=function(){const name=prompt("Name of your virtual item to list (demo marketplace):");if(!name)return;const price=Math.max(100,Math.min(1000000,Number(prompt("Virtual listing price in naira:","5000"))||0));if(!price)return;state.listings.push({name:String(name).slice(0,35),price});persist();nextoriaMarketHub();};
+ window.nextoriaIslandHub=function(){
+  panel("🏝️ NEXTORIA HOLIDAY ISLAND","A leisure visit to the existing Riverfront Beach destination.",card("Island day pass","Virtual entry fee "+cash(8000)+". Enjoy the waterfront district.",btn("Buy day pass & travel","nextoriaVisitIsland()"))+card("Island activities","Beach walk, photo stop and community events.",btn("Open city events","nextoriaCommunityHub()"))+card("Visits recorded",String(state.islandVisits),""));
+ };
+ window.nextoriaVisitIsland=function(){if(!pay(8000))return;state.islandVisits++;persist();if(typeof visitCityPlace==="function")visitCityPlace(70,-430,"NEXTORIA Holiday Island");msg("Welcome to the island waterfront!");};
+ window.nextoriaSmartHomeHub=function(){
+  const upgrades=[["Smart lighting",18000],["Home security",55000],["Energy saver",32000],["Garden automation",44000],["Premium comfort pack",95000]];
+  panel("🏡 SMART HOME","Upgrade your virtual home. Each upgrade is saved to your profile on this device.",upgrades.map((u,i)=>card(u[0],cash(u[1]),state.ownedItems.includes("Smart: "+u[0])?"<b>Installed ✓</b>":btn("Install","nextoriaInstallHome("+i+")"))).join("")+card("Home level","Level "+(1+state.homeLevel),btn("Improve home level · "+cash(125000),"nextoriaHomeLevel()")));
+ };
+ window.nextoriaInstallHome=function(i){const u=[["Smart lighting",18000],["Home security",55000],["Energy saver",32000],["Garden automation",44000],["Premium comfort pack",95000]][i];if(!u||state.ownedItems.includes("Smart: "+u[0])||!pay(u[1]))return;state.ownedItems.push("Smart: "+u[0]);persist();nextoriaSmartHomeHub();};
+ window.nextoriaHomeLevel=function(){if(!pay(125000))return;state.homeLevel++;persist();nextoriaSmartHomeHub();};
+ window.nextoriaDroneHub=function(){
+  panel("🚁 DRONE & AERIAL CAMERA","A virtual camera feature inside the game. It does not control a real drone.",card("Aerial view","Switch to a high overhead camera view of your current game area.",btn("Activate aerial view","setCameraMode('satellite')"))+card("Return to normal view","Switch back to the regular follow camera.",btn("Normal camera","setCameraMode('chase')"))+card("Virtual snapshots",state.droneShots+" snapshot marker(s) recorded.",btn("Record snapshot marker","nextoriaDroneSnapshot()")));
+ };
+ window.nextoriaDroneSnapshot=function(){state.droneShots++;persist();msg("Virtual snapshot marker recorded.");nextoriaDroneHub();};
+ window.nextoriaCommunityHub=function(){
+  const who=(typeof characterProfile!=="undefined"&&characterProfile&&characterProfile.name)||"NEXTORIA Player";
+  panel("🎉 NEXTORIA COMMUNITY","Events, profile, friends and a local device leaderboard.",card("Player profile","Name: "+who+" · Courses: "+state.completedCourses.length+" · Businesses: "+state.businesses.length,"<label>Profile bio <input id='nextoriaBio' maxlength='100' value='"+String(state.profileBio).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+"' style='width:100%;padding:10px;margin-top:8px;background:#091a2b;color:white;border:1px solid #456;border-radius:8px'></label>"+btn("Save profile bio","nextoriaSaveBio()"))+card("Community events","Join a virtual city activity and earn a small game reward.",btn("Join city event","nextoriaJoinEvent()"))+card("Friends","Add a friend by NEXTORIA username on this device.",'<input id="nextoriaFriend" placeholder="Player username" style="padding:10px;width:100%;margin:8px 0;background:#091a2b;color:white;border:1px solid #456;border-radius:8px">'+btn("Add friend","nextoriaAddFriend()")+'<div class="detail">'+(state.friends.length?state.friends.join(", "):"No friends added yet")+"</div>")+card("Leaderboard","Local profile progress: "+(state.businesses.length*100+state.completedCourses.length*50+state.events.length*10)+" points. This is not a global server leaderboard.","<small>Global ranking requires a configured shared database table.</small>"));
+ };
+ window.nextoriaSaveBio=function(){const e=document.getElementById("nextoriaBio");if(e)state.profileBio=e.value.slice(0,100);persist();msg("Profile updated.");nextoriaCommunityHub();};
+ window.nextoriaJoinEvent=function(){state.events.push({at:Date.now()});earn(2500);persist();msg("You joined a city event and earned ₦2,500 virtual reward.");nextoriaCommunityHub();};
+ window.nextoriaAddFriend=function(){const e=document.getElementById("nextoriaFriend"),v=e&&e.value.trim().replace(/[^a-zA-Z0-9_]/g,"").slice(0,24);if(!v)return;if(!state.friends.includes(v))state.friends.push(v);persist();nextoriaCommunityHub();};
+ document.addEventListener("DOMContentLoaded",function(){
+  const grid=document.querySelector(".phone-grid");
+  if(grid&&!document.getElementById("nextoriaExpansionApp")){
+   const b=document.createElement("button");b.id="nextoriaExpansionApp";b.innerHTML="<span>🌍</span><strong>WORLD EXPANSION · 1–10</strong>";b.onclick=function(){phoneOpen=false;document.getElementById("phone").style.display="none";openNextoriaExpansion();};grid.appendChild(b);
+  }
+ });
+})();
+
 </script>
 </body>
 </html>
