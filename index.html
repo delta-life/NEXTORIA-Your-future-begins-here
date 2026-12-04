@@ -395,6 +395,36 @@ body{
 .ns-badge{display:inline-block;padding:7px 10px;border-radius:9px;background:#3b3150;color:#f7d9ff;font-size:12px;margin:3px}
 @media(max-width:600px){#shop .ns-wrap{padding:0 2px}.ns-hero{padding:16px}.ns-grid{grid-template-columns:1fr}#nextoriaFlightCanvas{height:215px}}
 
+
+/* NEXTORIA BANK premium interface */
+.nxb-wrap{display:grid;gap:13px;color:#f4f7fb}
+.nxb-hero{padding:20px;border:1px solid rgba(240,200,117,.35);border-radius:18px;background:radial-gradient(circle at 90% 0%,rgba(71,147,197,.28),transparent 45%),linear-gradient(135deg,#142e49,#071522);box-shadow:0 14px 35px #0004}
+.nxb-brand{display:flex;align-items:center;gap:10px;color:#ffebba;font-weight:900;letter-spacing:1.7px;font-size:17px}
+.nxb-logo{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#ffe2a0,#c58a35);color:#14253a;font-size:22px}
+.nxb-muted{color:#a9b8c9;font-size:11px;line-height:1.55}
+.nxb-balance{font-size:clamp(25px,5vw,35px);font-weight:900;letter-spacing:-1px;margin:8px 0;color:#fff}
+.nxb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.nxb-stat,.nxb-card{padding:14px;border:1px solid rgba(255,255,255,.11);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025));min-width:0}
+.nxb-stat small,.nxb-card small{display:block;color:#a9b8c9;font-size:10px;margin-bottom:6px}
+.nxb-stat b{font-size:16px;color:#ffebba;overflow-wrap:anywhere}
+.nxb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nxb-actions button,.nxb-btn{padding:11px 12px;border:1px solid rgba(240,200,117,.25);border-radius:10px;background:linear-gradient(135deg,#234d6b,#142b42);color:#fff;font-size:11px;font-weight:800}
+.nxb-actions button.primary,.nxb-btn.primary{background:linear-gradient(135deg,#ffe2a0,#d49a40);color:#172538}
+.nxb-title{margin:2px 0 0;color:#ffebba;font-size:15px}
+.nxb-field{display:grid;gap:6px;margin:9px 0;color:#dbe6ef;font-size:11px;font-weight:700}
+.nxb-field input,.nxb-field select,.nxb-field textarea{width:100%;padding:11px 12px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:#091a2b;color:#fff;font:inherit;font-size:12px;min-width:0}
+.nxb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px}
+.nxb-row:last-child{border-bottom:0}
+.nxb-positive{color:#72e0a7}.nxb-negative{color:#ffb7a9}
+.nxb-cardface{padding:18px;border:1px solid rgba(255,224,160,.42);border-radius:17px;background:linear-gradient(135deg,#152a44,#34506b 60%,#101a2a);min-height:150px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 26px #0004}
+.nxb-cardface.royal{background:linear-gradient(135deg,#261b49,#56427e,#17162e)}
+.nxb-cardface.emerald{background:linear-gradient(135deg,#0c443c,#237a62,#092a2c)}
+.nxb-cardface.sunset{background:linear-gradient(135deg,#642d2d,#a75c3f,#302039)}
+.nxb-bars{display:flex;align-items:end;gap:7px;height:90px;padding:10px 4px 0;border-bottom:1px solid #ffffff24}
+.nxb-bar{flex:1;min-width:8px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#ffe2a0,#b78036);position:relative}
+.nxb-bar span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:#a9b8c9}
+@media(max-width:480px){.nxb-grid{grid-template-columns:1fr 1fr}.nxb-actions{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -4044,6 +4074,159 @@ window.addEventListener("resize",()=>{
  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",attachGuestEntry);
  else attachGuestEntry();
 })();
+</script>
+<script>
+
+/* ===== NEXTORIA BANK: integrated virtual VM banking ===== */
+(function(){
+ "use strict";
+ const BANK_NAME="NEXTORIA BANK";
+ let bankData=null,bankView="home",pendingTransfer=null;
+ const businessCatalog=[["Corner Shop",18000],["Fashion Studio",42000],["Tech Company",115000],["Hotel & Resorts",260000],["Transport Company",185000]];
+ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+ function fmt(v){return "₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:2});}
+ function bankId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);});}
+ function bankShell(title,description,html){
+  bankView=title;
+  shopOpen=true;currentShop="nextoria-bank";
+  const sh=document.getElementById("shop");if(sh)sh.style.display="block";
+  const h=document.getElementById("shopTitle"),d=document.getElementById("shopDescription"),items=document.getElementById("shopItems"),m=document.getElementById("message");
+  if(h)h.textContent=title;if(d)d.textContent=description;if(items)items.innerHTML='<div class="nxb-wrap">'+html+'</div>';if(m)m.textContent="";
+ }
+ function btn(label,fn,primary){return '<button class="nxb-btn '+(primary?"primary":"")+'" onclick="'+fn+'">'+label+'</button>';}
+ function section(title,html){return '<section class="nxb-card"><h3 class="nxb-title">'+title+'</h3>'+html+'</section>';}
+ function txLabel(t){return ({player_transfer:"Player transfer",savings_deposit:"Savings deposit",savings_withdrawal:"Savings withdrawal",virtual_loan_disbursement:"Virtual loan",virtual_loan_repayment:"Loan repayment"})[t]||String(t||"VM activity").replace(/_/g," ");}
+ function txRows(rows){
+  if(!rows||!rows.length)return '<p class="nxb-muted">No NEXTORIA BANK transactions yet. Your real bank activity will appear here as you use the account.</p>';
+  return rows.map(function(t){const positive=t.direction==="credit";return '<div class="nxb-row"><div><b>'+esc(txLabel(t.transaction_type))+'</b><div class="nxb-muted">'+esc(t.counterparty||t.description||"NEXTORIA BANK")+' · '+new Date(t.created_at).toLocaleString()+'</div></div><b class="'+(positive?"nxb-positive":"nxb-negative")+'">'+(positive?"+":"−")+fmt(t.amount)+'</b></div>';}).join("");
+ }
+ async function bankRpc(name,args){
+  if(!supabaseClient)throw new Error("NEXTORIA online banking is not connected.");
+  const result=await supabaseClient.rpc(name,args||{});
+  if(result.error)throw result.error;
+  return result.data;
+ }
+ function showError(error){
+  const msgText=String(error&&error.message||error||"Unknown error");
+  console.error("NEXTORIA BANK:",error);
+  bankShell("NEXTORIA BANK · SETUP REQUIRED","The bank could not complete this request.",section("What happened",'<p class="nxb-muted">'+esc(msgText)+'</p><p class="nxb-muted">The NEXTORIA BANK SQL migration must be run in the connected Supabase project's SQL Editor before online banking can operate. It is saved in your GitHub repository under supabase/migrations.</p>')+btn("Try again","openNextoriaBank()",true));
+ }
+ async function loadBank(){
+  if(!onlineUser||!supabaseClient)throw new Error("Please log in with a NEXTORIA player account. Guest mode cannot open an online bank account.");
+  await bankRpc("nextoria_bank_open_account",{});
+  bankData=await bankRpc("nextoria_bank_dashboard",{});
+  if(typeof bankData.available_balance==="number")money=Number(bankData.available_balance);
+  if(typeof bankData.loan_balance==="number")loanBalance=Number(bankData.loan_balance);
+  const moneyEl=document.getElementById("money");if(moneyEl)moneyEl.textContent=money.toLocaleString("en-NG");
+  return bankData;
+ }
+ window.openNextoriaBank=async function(){
+  bankShell("NEXTORIA BANK","Your virtual finances, connected to your existing NEXTORIA VM wallet.",'<div class="nxb-hero"><div class="nxb-brand"><span class="nxb-logo">N</span><span>NEXTORIA BANK</span></div><p class="nxb-muted">Loading your secure virtual account…</p></div>');
+  try{await loadBank();renderHome();}catch(e){showError(e);}
+ };
+ function renderHome(){
+  const d=bankData,a=d.account||{},name=d.username||"NEXTORIA Player",tx=(d.transactions||[]).slice(0,5);
+  const html='<div class="nxb-hero"><div class="nxb-brand"><span class="nxb-logo">N</span><span>NEXTORIA BANK</span></div><div class="nxb-muted" style="margin-top:13px">WELCOME BACK, @'+esc(name)+'</div><div class="nxb-balance">'+fmt(d.available_balance)+'</div><div class="nxb-muted">AVAILABLE VM · YOUR EXISTING NEXTORIA WALLET</div><div class="nxb-row" style="margin-top:12px"><span>Virtual account</span><b>'+esc(a.account_number||"—")+'</b></div><div class="nxb-row"><span>Account type</span><b>'+esc(a.account_type||"Everyday")+'</b></div><div class="nxb-row"><span>Opened</span><b>'+ (a.created_at?new Date(a.created_at).toLocaleDateString():"—")+'</b></div></div>'+
+   '<div class="nxb-grid"><div class="nxb-stat"><small>SAVINGS BALANCE</small><b>'+fmt(a.savings_balance)+'</b></div><div class="nxb-stat"><small>LOAN BALANCE</small><b>'+fmt(d.loan_balance)+'</b></div></div>'+
+   '<div class="nxb-actions">'+btn("⇄ Transfer VM","nextoriaBankTransferView()",true)+btn("▣ Savings","nextoriaBankSavingsView()")+btn("▤ Transactions","nextoriaBankHistoryView()")+btn("▰ Virtual card","nextoriaBankCardView()")+btn("▥ Business banking","nextoriaBankBusinessView()")+btn("◉ Loans","nextoriaBankLoansView()")+btn("▦ Financial dashboard","nextoriaBankFinanceView()")+btn("⌂ Branches & ATMs","nextoriaBankBranchesView()")+'</div>'+
+   section("RECENT TRANSACTIONS",txRows(tx))+
+   section("BANK NOTIFICATIONS",'<p class="nxb-muted">'+(a.card_frozen?"Your virtual debit card is frozen.":"Your virtual debit card is active for in-game display only.")+'</p><p class="nxb-muted">'+(d.active_loan&&d.active_loan.status==="active"?"You have an active optional game loan. Your next scheduled instalment is "+new Date(d.active_loan.next_due_at).toLocaleDateString()+".":"No active NEXTORIA Bank loan.")+'</p>')+
+   btn("Refresh account","openNextoriaBank()")+btn("Close bank","closeShop()");
+  bankShell("NEXTORIA BANK","The central VM banking hub for your NEXTORIA player account.",html);
+ }
+ window.nextoriaBankTransferView=function(){
+  bankShell("TRANSFER VM","Send VM to another player with a bank account. Transfers are validated by Supabase.",section("NEW TRANSFER",'<label class="nxb-field">Recipient username<input id="nxbRecipient" maxlength="24" placeholder="NEXTORIA username"></label><label class="nxb-field">Amount in VM<input id="nxbAmount" type="number" min="1" step="1" placeholder="Amount"></label><label class="nxb-field">Description (optional)<input id="nxbDescription" maxlength="120" placeholder="What is this transfer for?"></label><p class="nxb-muted">Available balance: '+fmt(bankData&&bankData.available_balance)+'</p>'+btn("Review transfer","nextoriaBankReviewTransfer()",true)+btn("Back to bank","openNextoriaBank()")));
+ };
+ window.nextoriaBankReviewTransfer=function(){
+  const recipient=(document.getElementById("nxbRecipient")||{}).value.trim(),amount=Number((document.getElementById("nxbAmount")||{}).value),description=(document.getElementById("nxbDescription")||{}).value.trim();
+  if(!recipient||!Number.isFinite(amount)||amount<=0)return msg("Enter a recipient username and a valid amount.");
+  if(amount>Number(bankData.available_balance||0))return msg("Your available VM balance is not enough for this transfer.");
+  pendingTransfer={recipient:recipient,amount:amount,description:description,requestId:bankId()};
+  bankShell("CONFIRM TRANSFER","Review the details before authorising this VM transfer.",section("TRANSFER SUMMARY",'<div class="nxb-row"><span>To</span><b>@'+esc(recipient)+'</b></div><div class="nxb-row"><span>Amount</span><b>'+fmt(amount)+'</b></div><div class="nxb-row"><span>Description</span><b>'+esc(description||"—")+'</b></div><div class="nxb-row"><span>Estimated balance after</span><b>'+fmt(Number(bankData.available_balance)-amount)+'</b></div><p class="nxb-muted">The database checks your balance again when you confirm. A unique request ID prevents accidental duplicate processing.</p>'+btn("Confirm & send VM","nextoriaBankConfirmTransfer()",true)+btn("Cancel","nextoriaBankTransferView()")));
+ };
+ window.nextoriaBankConfirmTransfer=async function(){
+  if(!pendingTransfer)return msg("There is no transfer waiting for confirmation.");
+  const p=pendingTransfer;pendingTransfer=null;
+  try{
+   const result=await bankRpc("nextoria_bank_transfer",{p_recipient_username:p.recipient,p_amount:p.amount,p_description:p.description,p_request_id:p.requestId});
+   if(result.available_balance!==undefined)money=Number(result.available_balance);
+   await loadBank();
+   bankShell("TRANSFER RECEIPT","Your transfer request has been processed by NEXTORIA BANK.",section("SUCCESSFUL TRANSFER",'<div class="nxb-brand"><span class="nxb-logo">✓</span><b>TRANSFER COMPLETE</b></div><div class="nxb-row"><span>Recipient</span><b>@'+esc(result.recipient||p.recipient)+'</b></div><div class="nxb-row"><span>Amount</span><b>'+fmt(result.amount||p.amount)+'</b></div><div class="nxb-row"><span>Reference</span><b style="font-size:9px">'+esc(result.reference_id||"Already processed")+'</b></div><div class="nxb-row"><span>New available balance</span><b>'+fmt(result.available_balance===undefined?bankData.available_balance:result.available_balance)+'</b></div>')+btn("Back to account","openNextoriaBank()",true));
+   if(typeof updateMoney==="function")updateMoney();
+  }catch(e){showError(e);}
+ };
+ window.nextoriaBankSavingsView=function(){
+  const a=bankData.account||{},goal=Number(a.savings_goal||0),savings=Number(a.savings_balance||0),progress=goal?Math.min(100,savings/goal*100):0;
+  bankShell("NEXTORIA SAVINGS","Move VM between your available wallet and your savings sub-account.",section("SAVINGS OVERVIEW",'<div class="nxb-balance">'+fmt(savings)+'</div><div class="nxb-muted">SAVINGS BALANCE</div><div class="nxb-row"><span>Goal</span><b>'+fmt(goal)+'</b></div><div style="height:9px;border-radius:20px;background:#ffffff18;overflow:hidden;margin:9px 0"><div style="height:100%;width:'+progress+'%;background:linear-gradient(90deg,#69d6a1,#ffe2a0)"></div></div><p class="nxb-muted">'+(goal?progress.toFixed(1)+"% of your savings goal": "Set a savings goal to track your progress.")+'</p>')+
+   section("MOVE VM",'<label class="nxb-field">Amount<input id="nxbSavingsAmount" type="number" min="1" step="1" placeholder="Amount"></label>'+btn("Deposit into savings","nextoriaBankSavingsMove('deposit')",true)+btn("Withdraw to wallet","nextoriaBankSavingsMove('withdraw')'))+
+   section("SAVINGS GOAL",'<label class="nxb-field">Target amount<input id="nxbSavingsGoal" type="number" min="0" step="1" value="'+goal+'"></label>'+btn("Save goal","nextoriaBankSaveGoal()"))+btn("Back to bank","openNextoriaBank()"));
+ };
+ window.nextoriaBankSavingsMove=async function(direction){
+  const amount=Number((document.getElementById("nxbSavingsAmount")||{}).value);
+  if(!Number.isFinite(amount)||amount<=0)return msg("Enter a valid savings amount.");
+  if(!confirm((direction==="deposit"?"Deposit ":"Withdraw ")+fmt(amount)+" "+(direction==="deposit"?"from your available VM wallet into savings?":"from savings into your available VM wallet?")))return;
+  try{await bankRpc("nextoria_bank_savings_move",{p_direction:direction,p_amount:amount});await loadBank();if(typeof updateMoney==="function")updateMoney();window.nextoriaBankSavingsView();}catch(e){showError(e);}
+ };
+ window.nextoriaBankSaveGoal=async function(){
+  const goal=Number((document.getElementById("nxbSavingsGoal")||{}).value);
+  try{await bankRpc("nextoria_bank_set_savings_goal",{p_goal:goal});await loadBank();window.nextoriaBankSavingsView();}catch(e){showError(e);}
+ };
+ window.nextoriaBankHistoryView=function(){
+  const rows=bankData.transactions||[];
+  bankShell("TRANSACTION HISTORY","Verified NEXTORIA BANK transactions only. Older game purchases and income are not yet categorised into this bank ledger.",'<label class="nxb-field">Filter<select id="nxbTxFilter" onchange="nextoriaBankFilterHistory()"><option value="all">All bank activity</option><option value="credit">Money received</option><option value="debit">Money sent or moved out</option><option value="player_transfer">Player transfers</option><option value="savings">Savings activity</option><option value="loan">Loan activity</option></select></label><div id="nxbTxRows">'+txRows(rows)+'</div>'+btn("Back to bank","openNextoriaBank()"));
+ };
+ window.nextoriaBankFilterHistory=function(){
+  const filter=(document.getElementById("nxbTxFilter")||{}).value||"all",rows=(bankData.transactions||[]).filter(function(t){
+   if(filter==="all")return true;if(filter==="credit"||filter==="debit")return t.direction===filter;
+   if(filter==="player_transfer")return t.transaction_type==="player_transfer";
+   if(filter==="savings")return String(t.transaction_type).indexOf("savings_")===0;
+   return String(t.transaction_type).indexOf("virtual_loan_")===0;
+  });
+  const el=document.getElementById("nxbTxRows");if(el)el.innerHTML=txRows(rows);
+ };
+ window.nextoriaBankCardView=function(){
+  const a=bankData.account||{},theme=a.card_theme||"midnight",last=String(a.account_number||"").slice(-4);
+  bankShell("VIRTUAL DEBIT CARD","A display-only card for NEXTORIA game identity. It is not a real payment card and cannot access payment networks.",'<div class="nxb-cardface '+esc(theme)+'"><div class="nxb-brand"><span class="nxb-logo">N</span><span>NEXTORIA BANK</span></div><div><div style="font-size:18px;letter-spacing:3px">••••  ••••  ••••  '+esc(last)+'</div><div style="display:flex;justify-content:space-between;gap:8px;margin-top:13px"><b>'+esc(bankData.username||"PLAYER")+'</b><small>VIRTUAL · IN-GAME ONLY</small></div></div></div>'+
+   section("CARD SETTINGS",'<label class="nxb-field">Card design<select id="nxbCardTheme"><option value="midnight" '+(theme==="midnight"?"selected":"")+'>Midnight</option><option value="royal" '+(theme==="royal"?"selected":"")+'>Royal</option><option value="emerald" '+(theme==="emerald"?"selected":"")+'>Emerald</option><option value="sunset" '+(theme==="sunset"?"selected":"")+'>Sunset</option></select></label>'+btn("Save card design","nextoriaBankSaveCard()",true)+btn(a.card_frozen?"Unfreeze card":"Freeze card","nextoriaBankToggleCard()"))+
+   '<p class="nxb-muted">Security: this virtual card has no real card number, CVV, expiry date or external spending capability.</p>'+btn("Back to bank","openNextoriaBank()"));
+ };
+ window.nextoriaBankSaveCard=async function(){try{const theme=(document.getElementById("nxbCardTheme")||{}).value||"midnight";await bankRpc("nextoria_bank_set_card",{p_theme:theme,p_frozen:!!(bankData.account||{}).card_frozen});await loadBank();window.nextoriaBankCardView();}catch(e){showError(e);}};
+ window.nextoriaBankToggleCard=async function(){try{const a=bankData.account||{};await bankRpc("nextoria_bank_set_card",{p_theme:a.card_theme||"midnight",p_frozen:!a.card_frozen});await loadBank();window.nextoriaBankCardView();}catch(e){showError(e);}};
+ window.nextoriaBankLoansView=function(){
+  const loan=bankData.active_loan,html=loan?'<div class="nxb-row"><span>Original loan</span><b>'+fmt(loan.principal)+'</b></div><div class="nxb-row"><span>Outstanding</span><b>'+fmt(loan.outstanding)+'</b></div><div class="nxb-row"><span>Instalment</span><b>'+fmt(loan.installment_amount)+'</b></div><div class="nxb-row"><span>Instalments paid</span><b>'+esc(loan.installments_paid)+' / '+esc(loan.installments_total)+'</b></div><div class="nxb-row"><span>Next due</span><b>'+new Date(loan.next_due_at).toLocaleDateString()+'</b></div>'+btn("Repay next instalment","nextoriaBankRepayLoan()",true):'<p class="nxb-muted">No active virtual loan. One loan at a time. Fixed 0% game interest, repaid in five equal weekly instalments.</p>';
+  bankShell("LOANS SIMULATION","Optional fictional VM loans. No real credit, interest, bank or payment service is involved.",section("LOAN STATUS",html)+section("APPLY FOR A VIRTUAL LOAN",'<label class="nxb-field">Loan amount (₦10,000–₦2,000,000)<input id="nxbLoanAmount" type="number" min="10000" max="2000000" step="1000" placeholder="Example: 100000"></label><p class="nxb-muted">Eligibility: one active loan at a time, maximum ₦2,000,000, 0% interest, five weekly repayments. Approval is automatic when the fixed game rules are met.</p>'+btn("Review & apply","nextoriaBankApplyLoan()",true))+btn("Back to bank","openNextoriaBank()"));
+ };
+ window.nextoriaBankApplyLoan=async function(){
+  const amount=Number((document.getElementById("nxbLoanAmount")||{}).value);
+  if(!Number.isFinite(amount)||amount<10000||amount>2000000)return msg("Enter an amount between ₦10,000 and ₦2,000,000.");
+  if(!confirm("Apply for a fictional NEXTORIA loan of "+fmt(amount)+"? It has 0% game interest and five weekly instalments of "+fmt(Math.round(amount/5))+"."))return;
+  try{await bankRpc("nextoria_bank_apply_loan",{p_amount:amount});await loadBank();if(typeof updateMoney==="function")updateMoney();window.nextoriaBankLoansView();}catch(e){showError(e);}
+ };
+ window.nextoriaBankRepayLoan=async function(){const l=bankData.active_loan;if(!l)return;if(!confirm("Pay the next fixed instalment of "+fmt(Math.min(l.installment_amount,l.outstanding))+" from your available VM?"))return;try{await bankRpc("nextoria_bank_repay_loan",{});await loadBank();if(typeof updateMoney==="function")updateMoney();window.nextoriaBankLoansView();}catch(e){showError(e);}};
+ window.nextoriaBankBusinessView=function(){
+  let local={};try{local=JSON.parse(localStorage.getItem("nextoriaExpansionV1")||"{}");}catch(e){}
+  const owned=Array.isArray(local.businesses)?local.businesses:[];
+  const rows=owned.map(function(i){const b=businessCatalog[i];return b?'<div class="nxb-row"><span>'+esc(b[0])+'</span><b>'+fmt(b[1])+' / collection</b></div>':"";}).join("");
+  bankShell("BUSINESS BANKING","Portfolio summary connected to your existing NEXTORIA business ownership data. These figures are not presented as banked sales until business payouts are server-recorded.",section("OWNED BUSINESSES",rows||'<p class="nxb-muted">No businesses found in this device save.</p>')+section("BUSINESS FINANCE",'<p class="nxb-muted">Existing businesses remain in your game. Their current collection values are shown as game settings, not verified income statements. Server-side sales, expenses and employee payroll need to be connected to the business system in a later integration phase.</p>')+btn("Back to bank","openNextoriaBank()"));
+ };
+ window.nextoriaBankFinanceView=function(){
+  const rows=bankData.transactions||[],credits=rows.filter(t=>t.direction==="credit").reduce((s,t)=>s+Number(t.amount||0),0),debits=rows.filter(t=>t.direction==="debit").reduce((s,t)=>s+Number(t.amount||0),0),a=bankData.account||{},vals=rows.slice(0,7).reverse();
+  const max=Math.max(1,...vals.map(t=>Number(t.amount||0)));
+  const bars=vals.length?'<div class="nxb-bars">'+vals.map(t=>'<div class="nxb-bar" style="height:'+Math.max(5,Number(t.amount||0)/max*72)+'px"><span>'+esc(new Date(t.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</span></div>').join("")+'</div>':'<p class="nxb-muted">Your bank chart will appear after your first transaction.</p>';
+  bankShell("FINANCIAL DASHBOARD","A summary of real recorded NEXTORIA BANK activity. It does not invent game sales or property income.",'<div class="nxb-grid"><div class="nxb-stat"><small>AVAILABLE VM</small><b>'+fmt(bankData.available_balance)+'</b></div><div class="nxb-stat"><small>SAVINGS</small><b>'+fmt(a.savings_balance)+'</b></div><div class="nxb-stat"><small>RECORDED CREDITS</small><b class="nxb-positive">'+fmt(credits)+'</b></div><div class="nxb-stat"><small>RECORDED DEBITS</small><b class="nxb-negative">'+fmt(debits)+'</b></div></div>'+section("RECENT BANK ACTIVITY",bars)+section("ACCOUNT PROGRESS",'<p class="nxb-muted">Bank transactions recorded: '+rows.length+' · Savings goal: '+fmt(a.savings_goal)+' · Active loan: '+(bankData.active_loan?"Yes":"No")+'</p>')+btn("Back to bank","openNextoriaBank()"));
+ };
+ window.nextoriaBankBranchesView=function(){
+  bankShell("NEXTORIA BANK BRANCHES","Virtual service points available from your in-game phone. These are interactive banking screens, not newly constructed 3D buildings yet.",'<div class="nxb-grid"><div class="nxb-stat"><small>🏦 MAIN BRANCH</small><b>Delta Central</b><p class="nxb-muted">Customer service desk</p>'+btn("Visit service desk","openNextoriaBank()")+'</div><div class="nxb-stat"><small>▣ VIRTUAL ATM</small><b>24/7 ATM</b><p class="nxb-muted">Move VM into or out of savings</p>'+btn("Use ATM","nextoriaBankSavingsView()")+'</div><div class="nxb-stat"><small>▤ BANK KIOSK</small><b>Quick services</b><p class="nxb-muted">Account and card management</p>'+btn("Open kiosk","nextoriaBankCardView()")+'</div><div class="nxb-stat"><small>♧ CUSTOMER CARE</small><b>Account support</b><p class="nxb-muted">Review account activity and security status</p>'+btn("Account support","nextoriaBankHistoryView()")+'</div></div>'+btn("Back to bank","openNextoriaBank()"));
+ };
+ document.addEventListener("DOMContentLoaded",function(){
+  const grid=document.querySelector(".phone-grid");
+  if(grid&&!document.getElementById("nextoriaBankApp")){
+   const b=document.createElement("button");b.id="nextoriaBankApp";b.innerHTML="<span>🏦</span><strong>NEXTORIA BANK</strong>";
+   b.onclick=function(){phoneOpen=false;const p=document.getElementById("phone");if(p)p.style.display="none";window.openNextoriaBank();};grid.appendChild(b);
+  }
+ });
+})();
+
 </script>
 </body>
 </html>
