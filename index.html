@@ -506,6 +506,7 @@ body{
    <button onclick="phoneApp('health')"><span>🏥</span>Health Centre</button>
    <button onclick="phoneApp('sports')"><span>🏟️</span>NEXTORIA SPORTS</button>
    <button onclick="phoneApp('citizens')"><span>🚶</span>Citizens & Online</button>
+   <button onclick="phoneApp('live')"><span>🌐</span>NEXTORIA LIVE</button>
    <button onclick="phoneApp('services')"><span>🚑</span>City Services</button>
    <button onclick="phoneApp('airport')"><span>✈️</span>Airport & Flights</button>
    <button onclick="phoneApp('nigeria')"><span>🇳🇬</span>Nigeria Explorer</button>
@@ -632,7 +633,44 @@ function togglePhone(){
   document.getElementById("shop").style.display="none";
  }
 }
+
+let nextoriaLiveChannel=null,nextoriaLiveReady=false,nextoriaLiveLastSent=0;
+const nextoriaRemotePlayers=new Map();
+function nextoriaRemoteAvatar(label){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.78,1.25,.48),new THREE.MeshStandardMaterial({color:0x36a6d9}));body.position.y=1;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),new THREE.MeshStandardMaterial({color:0x8b542f}));head.position.y=1.95;g.add(head);
+ const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");x.fillStyle="rgba(4,15,28,.85)";x.fillRect(8,12,496,104);x.fillStyle="#fff";x.font="bold 42px Arial";x.textAlign="center";x.fillText(String(label||"Player").slice(0,22),256,78);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sprite.scale.set(4,1,1);sprite.position.y=3;g.add(sprite);return g;
+}
+function syncNextoriaLivePlayers(){
+ if(!nextoriaLiveChannel||!scene)return;const seen=new Set(),state=nextoriaLiveChannel.presenceState();
+ Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{if(!p||p.user_id===onlineUser?.id||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z)))return;seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);if(!obj){obj=nextoriaRemoteAvatar(p.display_name||p.username);scene.add(obj);nextoriaRemotePlayers.set(p.user_id,obj);}obj.position.set(Number(p.x),Number(p.y)||0,Number(p.z));obj.rotation.y=Number(p.rotation)||0;}));
+ for(const [id,obj] of nextoriaRemotePlayers){if(!seen.has(id)){scene.remove(obj);nextoriaRemotePlayers.delete(id);}}
+}
+async function connectNextoriaLiveWorld(){
+ if(!supabaseClient||!onlineUser||!gameStarted||nextoriaLiveChannel)return;
+ nextoriaLiveChannel=supabaseClient.channel("nextoria-live-city",{config:{presence:{key:onlineUser.id}}});
+ nextoriaLiveChannel.on("presence",{event:"sync"},syncNextoriaLivePlayers);
+ nextoriaLiveChannel.subscribe(status=>{nextoriaLiveReady=status==="SUBSCRIBED";if(nextoriaLiveReady)msg("NEXTORIA LIVE connected. Other online players can now appear.");});
+}
+async function updateNextoriaLivePresence(){
+ if(!nextoriaLiveReady||!nextoriaLiveChannel||!onlineUser||!player||!gameStarted)return;
+ if(performance.now()-nextoriaLiveLastSent<450)return;nextoriaLiveLastSent=performance.now();
+ const p=driving&&drivingVehicle?drivingVehicle:player;
+ try{await nextoriaLiveChannel.track({user_id:onlineUser.id,username:onlineUser.user_metadata?.username||"Player",display_name:characterProfile.name||"Player",x:Number(p.position.x.toFixed(2)),y:Number(p.position.y.toFixed(2)),z:Number(p.position.z.toFixed(2)),rotation:Number(p.rotation.y.toFixed(2)),mode:driving?"driving":"walking"});}catch(e){console.warn("Live presence:",e);}
+}
+async function openNextoriaLive(){
+ shopOpen=true;currentShop="nextoria-live";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").textContent="🌐 NEXTORIA LIVE";document.getElementById("shopDescription").textContent="Shared city, friends and community events.";
+ const root=document.getElementById("shopItems");if(!onlineUser){root.innerHTML="<div class='ns-notice'>Sign in with a NEXTORIA account to join the shared city. Guest mode stays single-player.</div>";return;}
+ root.innerHTML="<div class='ns-hero'><h2>"+(nextoriaLiveReady?"🟢 Connected to the live city":"Connecting to the live city…")+"</h2><p>"+nextoriaRemotePlayers.size+" other player(s) currently visible.</p></div><div class='ns-card'><h3>Upcoming community events</h3><div id='nextoriaLiveEvents'>Loading events…</div></div><div class='ns-notice'>Your approximate in-game position is shared with players in this city while online. This does not share your real-world location.</div><div class='ns-flight-controls'><button onclick='connectNextoriaLiveWorld()'>GO ONLINE</button><button onclick='openNextoriaLive()'>REFRESH</button><button onclick='disconnectNextoriaLiveWorld()'>GO OFFLINE</button></div>";
+ try{const q=await supabaseClient.from("nextoria_live_events").select("title,category,description,location,starts_at,status").in("status",["scheduled","live"]).gte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true}).limit(10);if(q.error)throw q.error;const el=document.getElementById("nextoriaLiveEvents");el.innerHTML=q.data.length?q.data.map(e=>"<div class='ns-row'><div><b>"+escapeNextoriaChatText(e.title)+"</b><br><small>"+escapeNextoriaChatText(e.category)+" · "+escapeNextoriaChatText(e.location)+" · "+new Date(e.starts_at).toLocaleString()+"</small><p>"+escapeNextoriaChatText(e.description)+"</p></div></div>").join(""):"No upcoming events are scheduled yet.";}catch(e){const el=document.getElementById("nextoriaLiveEvents");if(el)el.innerHTML="Apply the NEXTORIA live-world SQL migration in Supabase to activate event listings.";}
+}
+async function disconnectNextoriaLiveWorld(){nextoriaLiveReady=false;if(nextoriaLiveChannel){const c=nextoriaLiveChannel;nextoriaLiveChannel=null;try{await supabaseClient.removeChannel(c);}catch(e){}}for(const obj of nextoriaRemotePlayers.values())if(scene)scene.remove(obj);nextoriaRemotePlayers.clear();msg("You are offline from NEXTORIA LIVE.");}
+window.addEventListener("pagehide",()=>{disconnectNextoriaLiveWorld();});
+
 function phoneApp(app){
+ if(app==="live"){openNextoriaLive();return;}
  phoneOpen=false;
  document.getElementById("phone").style.display="none";
  if(app==="wallet"){
@@ -1353,6 +1391,7 @@ function enterNextoria(){
  document.getElementById("help").style.display="block";
  const bottomNav=document.getElementById("bottomNav");if(bottomNav)bottomNav.style.display="flex";
  makeCity();restoreSavedVehicles();gameStarted=true;
+ if(onlineUser)connectNextoriaLiveWorld();
  if(onlineUser){saveOnlineCharacter().catch(error=>console.error("NEXTORIA character sync:",error));}
  saveNextoriaProgress();
 }
@@ -3776,6 +3815,7 @@ function animate(){
    camera.lookAt(target.position.x,target.position.y+1,target.position.z);
   }
  }
+ updateNextoriaLivePresence();
  renderer.render(scene,camera);
  nextoriaFpsFrames++;
  const fpsNow=performance.now();
