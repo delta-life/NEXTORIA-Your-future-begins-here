@@ -232,7 +232,7 @@ drop policy if exists "NEXTORIA convoy members receive private broadcasts" on re
 create policy "NEXTORIA convoy members receive private broadcasts"
 on realtime.messages for select to authenticated
 using (
-  extension='broadcast'
+  extension in ('broadcast','presence')
   and exists (
     select 1 from public.nextoria_convoy_members m
     where m.user_id=auth.uid()
