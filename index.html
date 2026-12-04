@@ -2595,9 +2595,9 @@ function applyNextoriaGraphicsQuality(mode="auto"){
  if(!renderer||!camera)return;
  const cores=navigator.hardwareConcurrency||4,memory=navigator.deviceMemory||4,smallScreen=innerWidth<760;
  let profile=mode;
- if(mode==="auto")profile=(smallScreen||cores<=4||memory<=4)?"balanced":"high";
- const settings={low:{ratio:.95,shadows:false,size:768,exposure:1.13},balanced:{ratio:1.25,shadows:true,size:1536,exposure:1.18},high:{ratio:1.6,shadows:true,size:2048,exposure:1.2}};
- const chosen=settings[profile]||settings.balanced;
+ if(mode==="auto")profile=(smallScreen||cores<=4||memory<=4)?"medium":"high";
+ const settings={low:{ratio:.9,shadows:false,size:768,exposure:1.1},medium:{ratio:1.2,shadows:true,size:1536,exposure:1.15},high:{ratio:1.6,shadows:true,size:2048,exposure:1.19},ultra:{ratio:2,shadows:true,size:3072,exposure:1.22}};
+ const chosen=settings[profile]||settings.medium;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,smallScreen?Math.min(chosen.ratio,1.05):chosen.ratio));
  renderer.setSize(innerWidth,innerHeight);
  renderer.shadowMap.enabled=chosen.shadows;
@@ -2609,7 +2609,7 @@ function applyNextoriaGraphicsQuality(mode="auto"){
  if(button)button.textContent="🎮 Graphics: "+mode.toUpperCase();
 }
 function cycleNextoriaGraphicsQuality(){
- const order=["auto","balanced","high","low"],current=window.nextoriaGraphicsMode||"auto";
+ const order=["auto","medium","high","ultra","low"],current=window.nextoriaGraphicsMode||"auto";
  const next=order[(order.indexOf(current)+1)%order.length];
  try{localStorage.setItem("nextoriaGraphicsQuality",next);}catch(e){}
  applyNextoriaGraphicsQuality(next);
