@@ -436,6 +436,7 @@ body{
  Character: Chukwudi<br>
  Money: ₦<span id="money">5,000,000</span><br>
  <button onclick="togglePhone()">📱 NEXTORIA PHONE (P)</button>
+ <button id="nextoriaSoundButton" onclick="toggleNextoriaSound()">🔊 Sound: OFF</button>
 </div>
 
 
@@ -595,6 +596,7 @@ updatePhoneClock();
 setInterval(updatePhoneClock,1000);
 
 function togglePhone(){
+ nextoriaHaptic(10);
  if(!gameStarted)return;
  phoneOpen=!phoneOpen;
  document.getElementById("phone").style.display=phoneOpen?"flex":"none";
@@ -3221,7 +3223,55 @@ function openWorldControls(){
  document.getElementById('message').innerText='';
 }
 function formatWorldTime(){let h=Math.floor(worldClockMinutes/60)%24,m=worldClockMinutes%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
-function setWorldWeather(w){worldWeather=w;applyWorldLighting();openWorldControls();msg('Weather changed to '+w+'.');}
+
+/* NEXTORIA IMMERSIVE AMBIENCE
+   Optional synthesized ambience; audio starts only after a player taps the sound control. */
+let nextoriaAudioContext=null,nextoriaAmbientGain=null,nextoriaRainGain=null,nextoriaSoundEnabled=false,nextoriaSoundNodes=[];
+function toggleNextoriaSound(){
+ if(!nextoriaSoundEnabled){startNextoriaSound();return;}
+ nextoriaSoundEnabled=false;
+ if(nextoriaAmbientGain)nextoriaAmbientGain.gain.setTargetAtTime(0,nextoriaAudioContext.currentTime,.18);
+ if(nextoriaRainGain)nextoriaRainGain.gain.setTargetAtTime(0,nextoriaAudioContext.currentTime,.18);
+ const b=document.getElementById("nextoriaSoundButton");if(b)b.textContent="🔇 Sound: OFF";
+ msg("NEXTORIA ambient sound is off.");
+}
+function startNextoriaSound(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){msg("This browser does not support game audio.");return;}
+  if(!nextoriaAudioContext){
+   nextoriaAudioContext=new AC();
+   nextoriaAmbientGain=nextoriaAudioContext.createGain();nextoriaAmbientGain.gain.value=0;nextoriaAmbientGain.connect(nextoriaAudioContext.destination);
+   nextoriaRainGain=nextoriaAudioContext.createGain();nextoriaRainGain.gain.value=0;nextoriaRainGain.connect(nextoriaAudioContext.destination);
+   const low=nextoriaAudioContext.createOscillator(),high=nextoriaAudioContext.createOscillator();
+   const lowFilter=nextoriaAudioContext.createBiquadFilter();low.type="sine";low.frequency.value=92;high.type="sine";high.frequency.value=138;
+   lowFilter.type="lowpass";lowFilter.frequency.value=210;
+   low.connect(lowFilter);lowFilter.connect(nextoriaAmbientGain);high.connect(nextoriaAmbientGain);
+   low.start();high.start();nextoriaSoundNodes.push(low,high);
+   const buffer=nextoriaAudioContext.createBuffer(1,nextoriaAudioContext.sampleRate*2,nextoriaAudioContext.sampleRate);
+   const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.24;
+   const noise=nextoriaAudioContext.createBufferSource();noise.buffer=buffer;noise.loop=true;
+   const filter=nextoriaAudioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=850;
+   noise.connect(filter);filter.connect(nextoriaRainGain);noise.start();nextoriaSoundNodes.push(noise);
+  }
+  nextoriaAudioContext.resume();nextoriaSoundEnabled=true;
+  nextoriaAmbientGain.gain.setTargetAtTime(.035,nextoriaAudioContext.currentTime,.5);
+  syncNextoriaWeatherSound();
+  const b=document.getElementById("nextoriaSoundButton");if(b)b.textContent="🔊 Sound: ON";
+  msg("NEXTORIA ambient sound enabled. Rain ambience follows the weather.");
+ }catch(e){console.warn("NEXTORIA audio unavailable:",e);msg("Game audio could not start in this browser.");}
+}
+function syncNextoriaWeatherSound(){
+ if(!nextoriaSoundEnabled||!nextoriaAudioContext||!nextoriaRainGain)return;
+ const wet=worldWeather==="Rainy"||worldWeather==="Stormy";
+ nextoriaRainGain.gain.setTargetAtTime(wet?.018:0,nextoriaAudioContext.currentTime,.8);
+}
+function nextoriaHaptic(pattern=18){
+ if(!("vibrate" in navigator))return;
+ try{navigator.vibrate(pattern);}catch(e){}
+}
+
+function setWorldWeather(w){worldWeather=w;applyWorldLighting();syncNextoriaWeatherSound();nextoriaHaptic([18,35,18]);openWorldControls();msg('Weather changed to '+w+'.');}
 function setWorldTime(h){worldClockMinutes=h*60;applyWorldLighting();openWorldControls();msg('City time changed.');}
 function applyWorldLighting(){
  if(!scene||!playerSun)return;
@@ -3242,6 +3292,7 @@ function applyWorldLighting(){
  if(worldStars)worldStars.material.opacity=Math.max(0,1-daylight*2.3);
  if(worldMoon)worldMoon.visible=night;
  if(worldRain)worldRain.material.opacity=(worldWeather==='Rainy'?.52:worldWeather==='Stormy'?.78:0);
+ syncNextoriaWeatherSound();
 }
 function updateSkyEffects(){
  if(!scene)return;
@@ -3265,9 +3316,20 @@ function startCityEvent(){
  const events=['Community market day is happening downtown!','A music festival is coming to the city square!','NEXTORIA Academy is hosting a school fair!','The city is celebrating a community day!'];
  worldEvent=events[Math.floor(Math.random()*events.length)];openWorldControls();msg(worldEvent);
 }
+let nextoriaNextCityEventAt=0;
 function updateWorldCycle(){
  if(!gameStarted)return;
- const now=Date.now();if(now-worldLastTick>30000){worldClockMinutes=(worldClockMinutes+10)%(24*60);worldLastTick=now;applyWorldLighting();}
+ const now=Date.now();
+ if(now-worldLastTick>30000){
+  worldClockMinutes=(worldClockMinutes+10)%(24*60);worldLastTick=now;applyWorldLighting();
+ }
+ if(!nextoriaNextCityEventAt)nextoriaNextCityEventAt=now+150000;
+ if(now>nextoriaNextCityEventAt){
+  const events=['Downtown is getting busy as shoppers arrive.','A community market is active in the city centre.','NEXTORIA Academy is hosting a school fair today.','A music event is bringing people to the city square.','Evening rush hour is building across the main roads.'];
+  worldEvent=events[Math.floor(Math.random()*events.length)];
+  msg('🌆 CITY UPDATE: '+worldEvent);
+  nextoriaNextCityEventAt=now+150000+Math.random()*90000;
+ }
 }
 
 function goHome(){
@@ -3319,6 +3381,7 @@ document.addEventListener("keyup",e=>{
 
 function mobileAction(){
  if(!gameStarted)return;
+ nextoriaHaptic(14);
  if(insideInterior){exitInterior();return;}
  if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();msg("You left the car.");return;}
  let nearest=null,nearestDistance=5;[car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<nearestDistance){nearestDistance=d;nearest=v;}});
