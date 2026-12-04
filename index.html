@@ -681,7 +681,7 @@ function syncNextoriaLivePlayers(){
  if(!nextoriaLiveChannel||!scene)return;const seen=new Set(),state=nextoriaLiveChannel.presenceState();
  Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{
   if(!p||p.user_id===onlineUser?.id||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z)))return;
-  seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);const wantsVehicle=!!p.convoy_id&&p.mode==="driving"&&!!p.vehicle_style;
+  seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);const wantsVehicle=!!nextoriaConvoyActive&&p.convoy_id===nextoriaConvoyActive.id&&p.mode==="driving"&&!!p.vehicle_style;
   if(obj&&!!obj.userData?.convoyRemoteVehicle!==wantsVehicle){scene.remove(obj);nextoriaRemotePlayers.delete(p.user_id);obj=null;}
   if(!obj){obj=wantsVehicle?nextoriaConvoyRemoteVehicle(p):nextoriaRemoteAvatar(p.display_name||p.username);scene.add(obj);nextoriaRemotePlayers.set(p.user_id,obj);}
   const target=new THREE.Vector3(Number(p.x),Number(p.y)||0,Number(p.z));obj.userData.convoyTarget={position:target,rotation:Number(p.rotation)||0};
