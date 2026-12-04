@@ -376,7 +376,7 @@ body{
 <div id="start">
  <div class="welcome-wrap">
   <div class="welcome-brand">🌍 NEXTORIA</div>
-  <div class="welcome-tagline">THE FUTURE BEGINS HERE</div>
+  <div class="welcome-tagline">YOUR WORLD. YOUR LIFE. YOUR STORY.</div>
   <div class="welcome-credit">By Ononaiwu .O. Gerald</div>
   <div class="welcome-progress"><span id="progressFill"></span></div>
   <section class="welcome-page active" id="accountPage">
@@ -1439,6 +1439,81 @@ function createInteractiveSky(){
  plane(0xe8edf2,1.15,.34,-180,76);plane(0xd9a64d,.72,.48,-420,62);plane(0x5f9bc5,.9,.29,80,88);
  const ray=new THREE.Raycaster(),p=new THREE.Vector2();renderer.domElement.addEventListener("pointerdown",e=>{if(!gameStarted||shopOpen||phoneOpen||e.button!==0)return;const r=renderer.domElement.getBoundingClientRect();p.x=(e.clientX-r.left)/r.width*2-1;p.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(p,camera);if(ray.intersectObjects(window.nextoriaClouds,true).length){openSkyExplorer();e.stopPropagation();}});
 }
+
+/* NEXTORIA LIVING TRAFFIC SYSTEM
+   Lightweight local NPC traffic on the downtown road loop.
+   Uses a small number of low-poly vehicles and simple signal phases. */
+window.nextoriaTrafficCars=[];
+window.nextoriaTrafficSignals=[];
+window.nextoriaTrafficGreenAxis="horizontal";
+function createNextoriaTraffic(){
+ const route=[[-92,-42],[-48,-42],[48,-42],[92,-42],[92,42],[48,42],[-48,42],[-92,42]];
+ const redMat=new THREE.MeshStandardMaterial({color:0x551515,emissive:0xff1818,emissiveIntensity:.25});
+ const amberMat=new THREE.MeshStandardMaterial({color:0x59400d,emissive:0xffb21c,emissiveIntensity:.18});
+ const greenMat=new THREE.MeshStandardMaterial({color:0x124b25,emissive:0x20ff68,emissiveIntensity:.25});
+ [[-92,-42],[92,-42],[92,42],[-92,42]].forEach(([x,z])=>{
+  const signal=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,5,7),new THREE.MeshStandardMaterial({color:0x303943,metalness:.55,roughness:.55}));
+  pole.position.y=2.5;signal.add(pole);
+  const housing=new THREE.Mesh(new THREE.BoxGeometry(.62,1.65,.42),new THREE.MeshStandardMaterial({color:0x171d25,roughness:.7}));
+  housing.position.set(.18,4.65,0);signal.add(housing);
+  const bulbs=[];
+  [5.15,4.65,4.15].forEach((y,i)=>{
+   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),[redMat,amberMat,greenMat][i]);
+   bulb.position.set(.18,y,.24);signal.add(bulb);bulbs.push(bulb);
+  });
+  signal.position.set(x+(x>0?-5:5),0,z+(z>0?-5:5));scene.add(signal);
+  window.nextoriaTrafficSignals.push({bulbs,materials:[redMat,amberMat,greenMat]});
+ });
+ const colors=[0x1c72b8,0xc84b36,0xe5e8ec,0x252b34,0xd3a13f,0x34876a,0x7854a8,0x9aa7b3];
+ const bodyGeo=new THREE.BoxGeometry(2.05,.62,4.05),roofGeo=new THREE.BoxGeometry(1.62,.68,1.95);
+ const wheelGeo=new THREE.CylinderGeometry(.34,.34,.22,10);
+ const glassMat=new THREE.MeshStandardMaterial({color:0x18374c,metalness:.35,roughness:.2});
+ const tireMat=new THREE.MeshStandardMaterial({color:0x11151a,roughness:.95});
+ const lampMat=new THREE.MeshStandardMaterial({color:0xfff1c4,emissive:0xffd98a,emissiveIntensity:.8});
+ colors.forEach((color,i)=>{
+  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.32});
+  const body=new THREE.Mesh(bodyGeo,paint);body.position.y=.72;body.castShadow=true;g.add(body);
+  const roof=new THREE.Mesh(roofGeo,glassMat);roof.position.set(0,1.32,-.12);roof.castShadow=true;g.add(roof);
+  for(const side of [-1,1])for(const z of [-1.28,1.28]){
+   const wheel=new THREE.Mesh(wheelGeo,tireMat);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.02,.38,z);g.add(wheel);
+  }
+  for(const side of [-1,1]){
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.08),lampMat);lamp.position.set(side*.65,.78,-2.05);g.add(lamp);
+  }
+  const start=i%route.length,next=(start+1)%route.length;
+  const a=route[start],b=route[next],t=.12+(i%4)*.17;
+  g.position.set(a[0]+(b[0]-a[0])*t,.02,a[1]+(b[1]-a[1])*t+(i%2?1.5:-1.5));
+  g.userData={route,routeIndex:start,speed:.13+(i%3)*.025,lane:i%2?1.5:-1.5,phase:i*1.4};
+  scene.add(g);window.nextoriaTrafficCars.push(g);
+ });
+}
+function updateNextoriaTraffic(){
+ const cars=window.nextoriaTrafficCars||[];
+ if(!cars.length)return;
+ const phase=(Date.now()%12000);
+ window.nextoriaTrafficGreenAxis=phase<5600?"horizontal":"vertical";
+ const signalIndex=phase<5600?2:0;
+ (window.nextoriaTrafficSignals||[]).forEach(s=>{
+  s.bulbs.forEach((b,i)=>{b.material=s.materials[i];b.material.emissiveIntensity=i===signalIndex?1.15:.12;});
+ });
+ const hour=worldClockMinutes/60;
+ const activeCount=(hour<6||hour>22)?4:cars.length;
+ cars.forEach((car,i)=>{
+  car.visible=i<activeCount;
+  if(!car.visible)return;
+  const route=car.userData.route,idx=car.userData.routeIndex,target=route[(idx+1)%route.length];
+  const dx=target[0]-car.position.x,dz=target[1]-car.position.z,len=Math.hypot(dx,dz);
+  const axis=Math.abs(dx)>Math.abs(dz)?"horizontal":"vertical";
+  const nearIntersection=len<7.5;
+  if(nearIntersection&&axis!==window.nextoriaTrafficGreenAxis)return;
+  if(len<1.35){car.userData.routeIndex=(idx+1)%route.length;return;}
+  const step=Math.min(car.userData.speed*nextoriaDeltaScale,len);
+  car.position.x+=dx/len*step;car.position.z+=dz/len*step;
+  car.rotation.y=Math.atan2(-dx,-dz);
+ });
+}
+
 function updateSkyLife(){const t=Date.now()*.001;(window.nextoriaBirdFlocks||[]).forEach((f,i)=>{f.position.x+=f.userData.speed;f.position.z+=Math.sin(t*.7+i)*.035;if(f.position.x>245)f.position.x=-245;f.children.forEach((b,j)=>b.userData.wings.forEach((w,k)=>w.rotation.z=Math.sin(t*9+j*.8+k*Math.PI)*.55*(k? -1:1)));});(window.nextoriaSkyAircraft||[]).forEach(p=>{p.position.x+=p.userData.speed;p.position.y=p.userData.baseY+Math.sin(t*.45+p.userData.phase)*1.4;p.rotation.z=Math.sin(t*.35+p.userData.phase)*.018;if(p.position.x>480)p.position.x=-480;});}
 function openSkyExplorer(){shopOpen=true;currentShop="sky";document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText="☁️ NEXTORIA SKY EXPLORER";document.getElementById("shopDescription").innerText="Tap a cloud in the sky to explore birds, aircraft and changing weather.";document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🐦 Birdwatching</strong><div class="detail">Seven flocks of animated birds fly over the city.</div><button onclick="closeShop();setCameraMode('top')">Open sky view</button></div><div class="decor-card"><strong>✈️ Aircraft tracker</strong><div class="detail">${window.nextoriaSkyAircraft.length} aircraft fly overhead.</div><button onclick="closeShop();msg('Look up and follow the aircraft.')">Track aircraft</button></div><div class="decor-card"><strong>🌦️ Weather</strong><button onclick="setWorldWeather('Sunny');openSkyExplorer()">Sunny</button><button onclick="setWorldWeather('Cloudy');openSkyExplorer()">Cloudy</button><button onclick="setWorldWeather('Rainy');openSkyExplorer()">Rainy</button></div><div class="decor-card"><strong>🛫 City travel</strong><button onclick="openAirport()">Open city travel</button></div>`;document.getElementById("message").innerText="";}
 function openCitizensHub(){
@@ -2134,6 +2209,7 @@ function makeCity(){
  // NEXTORIA CITY GRAPHICS UPGRADE: road detail, street furniture and richer lighting.
  upgradeCityGraphics();
  spawnNextoriaCitizens();
+ createNextoriaTraffic();
 
  camera.position.set(0,12,25);
  camera.lookAt(0,0,-10);
@@ -3302,7 +3378,7 @@ function animate(){
   if(cloud.position.x>190)cloud.position.x=-190;
  });
  nextoriaFrameCounter++;
- if(nextoriaFrameCounter%2===0){updateNextoriaCitizens();updateSkyLife();updateSkyEffects();}
+ if(nextoriaFrameCounter%2===0){updateNextoriaCitizens();updateNextoriaTraffic();updateSkyLife();updateSkyEffects();}
  // Ferry passage automatically raises both hinged bridge leaves.
  if(window.nextoriaFerry){
   const ferry=window.nextoriaFerry;ferry.position.z+=.18*window.nextoriaFerryDirection;
