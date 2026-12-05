@@ -4934,8 +4934,7 @@ async function saveNextoriaDashboardProfile(){
  }
  setInterval(syncWorldPresence,1200);
  window.addEventListener("pagehide",()=>{if(supabaseClient&&onlineUser)supabaseClient.from("nextoria_world_presence").delete().eq("user_id",onlineUser.id);});
- function waitForWorld(){if(!expansionBuilt&&scene&&player&&gameStarted)addExpansionBuildings();requestAnimationFrame(waitForWorld);}
- requestAnimationFrame(waitForWorld);
+ const worldWaiter=setInterval(()=>{if(!expansionBuilt&&scene&&player&&gameStarted){addExpansionBuildings();clearInterval(worldWaiter);}},500);
 })();
 </script>
 
