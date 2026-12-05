@@ -4751,7 +4751,7 @@ async function saveNextoriaDashboardProfile(){
 (function(){
  const originalOpen=window.openShop,originalCapture=window.captureNextoriaState,originalApply=window.applyNextoriaState;
  let buildState={company:false,projects:[],upgrades:0,esportsTeam:"",trophies:0};
- let expansionBuilt=false,islandGroup=null,shipGroup=null,returnPosition=null,returnRotation=0;
+ let expansionBuilt=false,islandGroup=null,shipGroup=null,returnPosition=null,returnRotation=0,returnWorld="city";
  let remoteAvatars=new Map(),presenceBusy=false,lastPresenceWrite=0,lastPresenceRead=0;
  try{const saved=JSON.parse(localStorage.getItem("nextoriaBuildState")||"null");if(saved&&typeof saved==="object")buildState={...buildState,...saved};}catch(e){}
  const islandReturn=document.getElementById("nxIslandReturn");
@@ -4857,14 +4857,14 @@ async function saveNextoriaDashboardProfile(){
  window.nextoriaBoardCruise=function(){if(!shipGroup)return msg("Cruise ship is still loading.");closeShop();player.position.set(190,0,-410);player.rotation.y=Math.PI;camera.position.set(190,8,-425);camera.lookAt(190,1,-410);window.nextoriaWorldLocation="cruise";msg("Welcome aboard the NEXTORIA Voyager.");};
  window.nextoriaTravelIsland=function(){
   if(money<25000)return msg("You need ₦25,000 VM for the cruise ticket.");
-  money-=25000;updateMoney();returnPosition=player.position.clone();returnRotation=player.rotation.y;
+  money-=25000;updateMoney();returnPosition=player.position.clone();returnRotation=player.rotation.y;returnWorld=window.nextoriaWorldLocation||"city";
   closeShop();player.position.set(320,1,-430);player.rotation.y=0;camera.position.set(320,9,-445);camera.lookAt(320,1,-430);
   window.nextoriaWorldLocation="island";islandReturn.style.display="block";msg("You have arrived at Palm Bay Island Resort.");
  };
  window.nextoriaReturnCity=function(){
   if(!returnPosition)return;
   player.position.copy(returnPosition);player.rotation.y=returnRotation;camera.position.set(player.position.x,player.position.y+8,player.position.z+15);camera.lookAt(player.position.x,player.position.y+1,player.position.z);
-  returnPosition=null;window.nextoriaWorldLocation="city";islandReturn.style.display="none";msg("You returned to NEXTORIA city.");
+  returnPosition=null;window.nextoriaWorldLocation=returnWorld;islandReturn.style.display="none";msg("You returned to NEXTORIA city.");
  };
  islandReturn.addEventListener("click",window.nextoriaReturnCity);
  window.nextoriaBuyCompany=function(){if(buildState.company)return msg("Your construction company is already registered.");if(money<2000000)return msg("You need ₦2,000,000 VM.");money-=2000000;buildState.company=true;updateMoney();saveBuildState();buildersMenu();msg("NEXTORIA Builders company registered.");};
@@ -4876,7 +4876,7 @@ async function saveNextoriaDashboardProfile(){
   updateMoney();renderBuildProjects();saveBuildState();buildersMenu();msg("Construction project completed in your NEXTORIA development zone.");
  };
  window.nextoriaRegisterEsportsTeam=function(){const el=document.getElementById("nxEsportsTeam");const name=(el?.value||"").trim();if(!/^[A-Za-z0-9 _-]{3,24}$/.test(name))return msg("Enter a team name with 3–24 letters or numbers.");buildState.esportsTeam=name;saveBuildState();esportsMenu();msg(name+" registered for local esports practice.");};
- window.openShop=function(type){if(type==="cruise")return cruiseMenu();if(type==="builders")return buildersMenu();if(type==="esports")return esportsMenu();if(type==="airport"&&typeof openAirport==="function")return openAirport();if(type==="office"&&typeof openJobs==="function")return openJobs();if(type==="dealership")return originalOpen.call(this,"autos");if(type==="restaurant")return originalOpen.call(this,"cafe");return originalOpen.apply(this,arguments);};
+ window.openShop=function(type){if(type==="cruise")return cruiseMenu();if(type==="builders")return buildersMenu();if(type==="esports")return esportsMenu();if(type==="airport"&&typeof openAirport==="function")return openAirport();if(type==="office"&&typeof openJobs==="function")return openJobs();if(type==="dealership")return originalOpen.call(this,"autos");if(type==="restaurant")return originalOpen.call(this,"cafe");if(type==="hotel"||type==="gym"){shopOpen=true;currentShop=type;document.getElementById("shop").style.display="block";document.getElementById("shopTitle").innerText=type==="hotel"?"NEXTORIA GRAND HOTEL":"NEXTORIA FITNESS CLUB";document.getElementById("shopDescription").innerText=type==="hotel"?"Explore the hotel lounge and guest rooms.":"Explore the fitness floor and equipment.";document.getElementById("shopItems").textContent=type==="hotel"?"The hotel interior is open to explore. Room booking is not yet connected to a saved reservation system.":"The gym interior is open to explore. Workout tracking and rewards are not yet connected.";return;}return originalOpen.apply(this,arguments);};
  const oldInterior=window.enterBuildingInterior;
  window.enterBuildingInterior=function(type){
   oldInterior(type);
@@ -4911,7 +4911,7 @@ async function saveNextoriaDashboardProfile(){
   if(presenceBusy||!supabaseClient||!onlineUser||!gameStarted||!player||!scene)return;
   presenceBusy=true;
   try{
-   const now=Date.now(),world=window.nextoriaWorldLocation==="island"?"island":insideInterior?"interior:"+String(window.nextoriaActiveBuildingRoomId||window.nextoriaActiveBuildingType||"public"):"city";
+   const now=Date.now(),world=window.nextoriaWorldLocation==="island"?"island":window.nextoriaWorldLocation==="cruise"?"cruise":insideInterior?"interior:"+String(window.nextoriaActiveBuildingRoomId||window.nextoriaActiveBuildingType||"public"):"city";
    if(now-lastPresenceWrite>1200){
     lastPresenceWrite=now;const meta=onlineUser.user_metadata||{};
     const write=await supabaseClient.from("nextoria_world_presence").upsert({user_id:onlineUser.id,username:String(meta.username||"Player").slice(0,20),display_name:String(meta.display_name||meta.username||"Player").slice(0,24),world,x:Number(player.position.x)||0,z:Number(player.position.z)||0,rotation:Number(player.rotation.y)||0,updated_at:new Date().toISOString()},{onConflict:"user_id"});
