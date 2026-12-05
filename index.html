@@ -896,6 +896,7 @@ function syncNextoriaConvoyPlayers(){
  if(!nextoriaConvoyChannel||!scene)return;const seen=new Set(),state=nextoriaConvoyChannel.presenceState();
  Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{
   if(!p||p.user_id===onlineUser?.id||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z)))return;
+  if((p.world||"city")!==nextoriaPresenceWorld())return;
   seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);const wantsVehicle=p.mode==="driving"&&!!p.vehicle_style;
   if(obj&&!!obj.userData?.convoyRemoteVehicle!==wantsVehicle){scene.remove(obj);nextoriaRemotePlayers.delete(p.user_id);obj=null;}
   if(!obj){obj=wantsVehicle?nextoriaConvoyRemoteVehicle(p):nextoriaRemoteAvatar(p.display_name||p.username);scene.add(obj);nextoriaRemotePlayers.set(p.user_id,obj);}
