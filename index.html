@@ -2272,6 +2272,44 @@ function makeCity(){
   box(62,.09,z,5,.035,.16,0xf5e7b5);
  }
 
+ // DELTA SKYWAY: an elevated, driveable flyover crossing the central avenue.
+ // Segmented deck and gradual approach ramps keep the structure readable in 3D.
+ window.nextoriaFlyovers=window.nextoriaFlyovers||[];
+ const flyoverZ=-205,flyoverHalf=76,flyoverPeak=6.2,flyoverWidth=13;
+ const flyoverDeckMat=new THREE.MeshStandardMaterial({color:0x343d49,roughness:.78,metalness:.08});
+ const flyoverRailMat=new THREE.MeshStandardMaterial({color:0x9baab8,metalness:.48,roughness:.32});
+ const flyoverGoldMat=new THREE.MeshStandardMaterial({color:0xe8bd63,metalness:.35,roughness:.4});
+ const flyoverPillarMat=new THREE.MeshStandardMaterial({color:0xb9c4ce,roughness:.68});
+ function flyoverHeight(x){return flyoverPeak*Math.max(0,1-Math.pow(x/flyoverHalf,2));}
+ for(let x=-flyoverHalf;x<flyoverHalf;x+=4){
+  const mid=x+2,y=flyoverHeight(mid);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(4,.72,flyoverWidth),flyoverDeckMat);
+  deck.position.set(mid,y,flyoverZ);deck.castShadow=true;deck.receiveShadow=true;scene.add(deck);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(3.2,.035,.16),flyoverGoldMat);
+  stripe.position.set(mid,y+.39,flyoverZ);scene.add(stripe);
+  for(const side of [-1,1]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(4,.72,.22),flyoverRailMat);
+   rail.position.set(mid,y+.78,flyoverZ+side*(flyoverWidth/2-.15));rail.castShadow=true;scene.add(rail);
+  }
+ }
+ for(let x=-60;x<=60;x+=30){
+  const h=flyoverHeight(x);
+  if(h>1.5){
+   const pillar=new THREE.Mesh(new THREE.BoxGeometry(2.4,h,2.4),flyoverPillarMat);
+   pillar.position.set(x,h/2,flyoverZ);pillar.castShadow=true;pillar.receiveShadow=true;scene.add(pillar);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(4,.45,flyoverWidth+1),flyoverPillarMat);
+   cap.position.set(x,h-.15,flyoverZ);scene.add(cap);
+  }
+ }
+ // Tall light poles and illuminated direction signs at both flyover approaches.
+ for(const x of [-68,68]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,7,8),flyoverRailMat);
+  pole.position.set(x,3.5,flyoverZ-7);scene.add(pole);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.6,.18,.55),new THREE.MeshStandardMaterial({color:0xfff1c8,emissive:0xffd27a,emissiveIntensity:.7}));
+  lamp.position.set(x,7,flyoverZ-7);scene.add(lamp);
+ }
+ window.nextoriaFlyovers.push({name:"Delta Skyway",z:flyoverZ,half:flyoverHalf,peak:flyoverPeak,width:flyoverWidth});
+
  // EXPANDED CITY GRID: extra connected streets, junctions and high-rise skyline.
  function addSkylineTower(x,z,w,d,h,color){
   box(x,h/2,z,w,h,d,color);
@@ -4144,13 +4182,15 @@ function animate(){
   }
  });
 }
-   // Match the vehicle to the bridge's X-axis ramp profile. The former
-   // solid approach blocks have been removed, so the car can climb smoothly.
+   // Match vehicles to the drawbridge and Delta Skyway ramps.
    if(!flying&&!stuntJump&&vehicle.userData.vehicleStyle!=="boat"){
     const x=vehicle.position.x,z=vehicle.position.z;
     if(Math.abs(z+330)<8.5&&x>=-75&&x<=75){
      let bridgeY=x< -50?.08+((x+75)/25)*2.62:x<=50?2.7:2.7-((x-50)/25)*2.62;
      vehicle.position.y=bridgeY;
+    }else if(window.nextoriaFlyovers&&window.nextoriaFlyovers.some(f=>Math.abs(z-f.z)<f.width*.52&&Math.abs(x)<f.half)){
+     const f=window.nextoriaFlyovers.find(f=>Math.abs(z-f.z)<f.width*.52&&Math.abs(x)<f.half);
+     vehicle.position.y=f.peak*Math.max(0,1-Math.pow(x/f.half,2));
     }else vehicle.position.y=0;
    }else if(vehicle.userData.vehicleStyle==="boat"){
     vehicle.position.y=.05+Math.sin(Date.now()/380+vehicle.position.z*.03)*.08;
