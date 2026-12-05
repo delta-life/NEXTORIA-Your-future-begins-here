@@ -766,10 +766,12 @@ function nextoriaRemoteAvatar(label){
  const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");x.fillStyle="rgba(4,15,28,.85)";x.fillRect(8,12,496,104);x.fillStyle="#fff";x.font="bold 42px Arial";x.textAlign="center";x.fillText(String(label||"Player").slice(0,22),256,78);
  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sprite.scale.set(4,1,1);sprite.position.y=3;g.add(sprite);return g;
 }
+function nextoriaPresenceWorld(){if(window.nextoriaWorldLocation==="island")return "island";if(window.nextoriaWorldLocation==="cruise")return "cruise";if(insideInterior)return "interior:"+String(window.nextoriaActiveBuildingRoomId||window.nextoriaActiveBuildingType||"public");return "city";}
 function syncNextoriaLivePlayers(){
  if(!nextoriaLiveChannel||!scene)return;const seen=new Set(),state=nextoriaLiveChannel.presenceState();
  Object.keys(state).forEach(k=>(state[k]||[]).forEach(p=>{
   if(!p||p.user_id===onlineUser?.id||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z)))return;
+  if((p.world||"city")!==nextoriaPresenceWorld())return;
   if(nextoriaConvoyChannelReady&&nextoriaConvoyMembers.some(m=>m.user_id===p.user_id)){seen.add(p.user_id);return;}
   seen.add(p.user_id);let obj=nextoriaRemotePlayers.get(p.user_id);
   if(obj&&obj.userData?.convoyRemoteVehicle){scene.remove(obj);nextoriaRemotePlayers.delete(p.user_id);obj=null;}
@@ -789,7 +791,7 @@ async function updateNextoriaLivePresence(){
  if(performance.now()-nextoriaLiveLastSent<450)return;nextoriaLiveLastSent=performance.now();
  const p=driving&&drivingVehicle?drivingVehicle:player;let vehicleColor=0x287bb8,vehicleName="";
  if(driving&&drivingVehicle){const owned=carsOwned.find(v=>v.object===drivingVehicle);vehicleName=owned?.name||drivingVehicle.userData.vehicleStyle||"Vehicle";drivingVehicle.traverse(o=>{if(o.isMesh&&o.material?.color&&vehicleColor===0x287bb8)vehicleColor=o.material.color.getHex();});}
- const base={user_id:onlineUser.id,username:onlineUser.user_metadata?.username||"Player",display_name:characterProfile.name||"Player",x:Number(p.position.x.toFixed(2)),y:Number(p.position.y.toFixed(2)),z:Number(p.position.z.toFixed(2)),rotation:Number(p.rotation.y.toFixed(2)),mode:driving?"driving":"walking"};
+ const base={user_id:onlineUser.id,username:onlineUser.user_metadata?.username||"Player",display_name:characterProfile.name||"Player",x:Number(p.position.x.toFixed(2)),y:Number(p.position.y.toFixed(2)),z:Number(p.position.z.toFixed(2)),rotation:Number(p.rotation.y.toFixed(2)),mode:driving?"driving":"walking",world:nextoriaPresenceWorld()};
  try{
   await nextoriaLiveChannel.track(base);
   if(nextoriaConvoyChannelReady&&nextoriaConvoyChannel&&nextoriaConvoyActive){
