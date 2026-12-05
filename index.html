@@ -784,6 +784,7 @@ async function connectNextoriaLiveWorld(){
  if(!supabaseClient||!onlineUser||!gameStarted||nextoriaLiveChannel)return;
  nextoriaLiveChannel=supabaseClient.channel("nextoria-live-city",{config:{presence:{key:onlineUser.id}}});
  nextoriaLiveChannel.on("presence",{event:"sync"},syncNextoriaLivePlayers);
+ nextoriaLiveChannel.on("broadcast",{event:"home_invite"},({payload})=>{if(!payload||payload.host_id===onlineUser?.id||!/^property-\\d+$/.test(String(payload.room_id||""))||Date.now()-Number(payload.sent_at||0)>60000)return;window.nextoriaPendingHomeInvite=payload;const toast=document.getElementById("nxHomeInviteToast");if(toast){document.getElementById("nxHomeInviteText").textContent=(payload.host_name||"A player")+" invited you to visit their home.";toast.style.display="block";}});
  nextoriaLiveChannel.subscribe(status=>{nextoriaLiveReady=status==="SUBSCRIBED";if(nextoriaLiveReady)msg("NEXTORIA LIVE connected. Other online players can now appear.");});
 }
 async function updateNextoriaLivePresence(){
