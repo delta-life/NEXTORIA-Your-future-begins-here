@@ -4612,16 +4612,23 @@ async function saveNextoriaDashboardProfile(){
   return best?{door:best,distance:bestDistance}:null;
  }
  function typeForDoor(d){return d.name==="property"?"property":d.name;}
- function animateDoor(d){
+ function animateDoor(d,closing=false){
   if(!d||!d.object)return;
-  d.object.userData.nextoriaDoorTarget=Math.PI*.48;
+  const panel=d.object.children&&d.object.children[1];
+  const handle=d.object.children&&d.object.children[2];
+  if(!panel)return;
+  const target=closing?0:-Math.PI*.48;
   if(doorAnim)cancelAnimationFrame(doorAnim);
-  const tick=()=>{if(!d.object)return;const target=d.object.userData.nextoriaDoorTarget||0;d.object.rotation.y+=(target-d.object.rotation.y)*.22;if(Math.abs(target-d.object.rotation.y)>.012)doorAnim=requestAnimationFrame(tick);};
+  const tick=()=>{if(!panel)return;panel.rotation.y+=(target-panel.rotation.y)*.24;if(handle)handle.rotation.y=panel.rotation.y;if(Math.abs(target-panel.rotation.y)>.012)doorAnim=requestAnimationFrame(tick);};
   doorAnim=requestAnimationFrame(tick);
  }
  function enterNearest(){
   if(!nearestDoor||!window.enterBuildingInterior)return;
-  const d=nearestDoor,t=doorType;prompt.style.display="none";animateDoor(d);
+  const d=nearestDoor,t=doorType;prompt.style.display="none";
+  if(t==="property"&&!ownedProperties.includes(Number(d.propertyIndex)||0)){
+   openProperties(Number(d.propertyIndex)||0);return;
+  }
+  animateDoor(d);
   window.nextoriaActiveBuildingType=t;
   window.enterBuildingInterior(t);
   interiorName.textContent=(labels[t]||d.label||"NEXTORIA BUILDING")+" · INTERIOR";
@@ -4658,9 +4665,25 @@ async function saveNextoriaDashboardProfile(){
   if(insideInterior){
    prompt.style.display="none";interiorBar.style.display="flex";
    if(genericBuildingInterior&&player){
-    // Simple interior boundary collision: keep the avatar inside the room footprint.
+    // Room perimeter plus object collision. Keep the last valid position so the
+    // character cannot pass through counters, walls, seating or shop displays.
     player.position.x=Math.max(-8.15,Math.min(8.15,player.position.x));
     player.position.z=Math.max(-8.15,Math.min(8.15,player.position.z));
+    const safe=window.nextoriaInteriorSafePosition||(window.nextoriaInteriorSafePosition=player.position.clone());
+    let blocked=false;
+    if(interiorGroup&&window.THREE){
+     const feet=player.position.y,px=player.position.x,pz=player.position.z;
+     interiorGroup.traverse(obj=>{
+      if(blocked||!obj.isMesh||!obj.geometry||!obj.visible)return;
+      const box=new THREE.Box3().setFromObject(obj);
+      if(box.max.y<feet+.12||box.min.y>feet+1.65)return;
+      if(px+.34>box.min.x&&px-.34<box.max.x&&pz+.34>box.min.z&&pz-.34<box.max.z){
+       // Floors are below the feet and therefore excluded above.
+       blocked=true;
+      }
+     });
+    }
+    if(blocked)player.position.copy(safe);else window.nextoriaInteriorSafePosition=player.position.clone();
    }
    return;
   }
@@ -4674,7 +4697,8 @@ async function saveNextoriaDashboardProfile(){
  if(typeof oldExit==="function")window.exitInterior=function(){
   oldExit();
   interiorBar.style.display="none";
-  const d=nearestDoor;if(d&&d.object){d.object.userData.nextoriaDoorTarget=0;d.object.rotation.y=0;}
+  const d=nearestDoor;if(d&&d.object){const panel=d.object.children&&d.object.children[1],handle=d.object.children&&d.object.children[2];if(panel)panel.rotation.y=0;if(handle)handle.rotation.y=0;}
+  window.nextoriaInteriorSafePosition=null;
   prompt.style.display="none";nearestDoor=null;doorType=null;
  };
  // Add a detailed, type-specific Mega Mall atrium to the existing 3D interior scene.
