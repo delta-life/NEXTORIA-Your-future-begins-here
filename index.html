@@ -4737,5 +4737,195 @@ async function saveNextoriaDashboardProfile(){
 })();
 </script>
 
+
+<style id="NEXTORIA_MEGA_EXPANSION_STAGE2">
+#nxIslandReturn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:1250;display:none;border:1px solid #e8bd63;border-radius:12px;background:rgba(8,22,38,.95);color:#ffe2a0;font-weight:800;padding:11px 16px;box-shadow:0 8px 26px #0007}
+.nx-exp-card{background:linear-gradient(145deg,#102c45,#0a192a);border:1px solid #d5ad61;border-radius:13px;padding:13px;margin:10px 0;color:#eef4f8}
+.nx-exp-card strong{color:#ffe0a0}.nx-exp-card .detail{color:#c5d2de;font-size:12px;margin:5px 0 9px}
+.nx-exp-card button{border:0;border-radius:9px;background:linear-gradient(135deg,#f1d18a,#c08a39);color:#172536;font-weight:800;padding:9px 12px;margin:3px}
+</style>
+<button id="nxIslandReturn" type="button">← RETURN TO NEXTORIA CITY</button>
+<script id="NEXTORIA_MEGA_EXPANSION_STAGE2">
+(function(){
+ const originalOpen=window.openShop,originalCapture=window.captureNextoriaState,originalApply=window.applyNextoriaState;
+ let buildState={company:false,projects:[],upgrades:0,esportsTeam:"",trophies:0};
+ let expansionBuilt=false,islandGroup=null,shipGroup=null,returnPosition=null,returnRotation=0;
+ let remoteAvatars=new Map(),presenceBusy=false,lastPresenceWrite=0,lastPresenceRead=0;
+ try{const saved=JSON.parse(localStorage.getItem("nextoriaBuildState")||"null");if(saved&&typeof saved==="object")buildState={...buildState,...saved};}catch(e){}
+ const islandReturn=document.getElementById("nxIslandReturn");
+ function saveBuildState(){try{localStorage.setItem("nextoriaBuildState",JSON.stringify(buildState));}catch(e){}if(typeof saveNextoriaProgress==="function")saveNextoriaProgress();}
+ if(typeof originalCapture==="function")window.captureNextoriaState=function(){const state=originalCapture();state.nextoriaBuildState=buildState;return state;};
+ if(typeof originalApply==="function")window.applyNextoriaState=function(state){originalApply(state);if(state&&state.nextoriaBuildState&&typeof state.nextoriaBuildState==="object"){buildState={...buildState,...state.nextoriaBuildState};saveBuildState();}};
+ function mat(color,roughness=.7,metalness=.05){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
+ function mesh(group,geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;}
+ function addIsland(){
+  if(islandGroup||!scene)return;
+  islandGroup=new THREE.Group();islandGroup.position.set(320,-.9,-430);scene.add(islandGroup);
+  mesh(islandGroup,new THREE.CylinderGeometry(74,78,2,48),mat(0xd9c28e),0,0,0);
+  mesh(islandGroup,new THREE.CylinderGeometry(61,63,.16,48),mat(0x35a8b7,.35,.08),0,.95,0);
+  mesh(islandGroup,new THREE.CylinderGeometry(52,54,.18,48),mat(0xe5d19b),0,1.02,0);
+  mesh(islandGroup,new THREE.BoxGeometry(18,6,10),mat(0xf0e7d5),-13,4,-18);
+  mesh(islandGroup,new THREE.BoxGeometry(20,.8,12),mat(0x76513a),-13,7.3,-18);
+  for(let i=0;i<4;i++){
+   const x=-35+i*18,z=20+(i%2)*10;
+   mesh(islandGroup,new THREE.CylinderGeometry(.35,.55,6,8),mat(0x8b5b32),x,4,z);
+   const crown=mesh(islandGroup,new THREE.SphereGeometry(3.4,10,8),mat(0x26744c),x,7.2,z);crown.scale.set(1.2,.45,1.2);
+   for(let leaf=0;leaf<5;leaf++){const a=leaf*Math.PI*2/5;const frond=mesh(islandGroup,new THREE.ConeGeometry(.8,5,7),mat(0x3c965d),x+Math.cos(a)*2.1,8,z+Math.sin(a)*2.1);frond.rotation.z=Math.cos(a)*.85;frond.rotation.x=Math.sin(a)*.85;}
+  }
+  for(let i=0;i<4;i++){
+   const x=20+(i%2)*9,z=-12+Math.floor(i/2)*11;
+   mesh(islandGroup,new THREE.BoxGeometry(6,2.8,5),mat(i%2?0xc78d5d:0xe6d3ad),x,2.5,z);
+   mesh(islandGroup,new THREE.ConeGeometry(4.8,2.4,4),mat(0x8a5739),x,5,z);
+  }
+  for(let i=0;i<5;i++){const lounger=mesh(islandGroup,new THREE.BoxGeometry(2.3,.25,5),mat(i%2?0x2b6d92:0xe8e4d8),-35+i*8,1.25,42);lounger.rotation.y=.25;}
+ }
+ function addCruiseShip(){
+  if(shipGroup||!scene)return;
+  shipGroup=new THREE.Group();shipGroup.position.set(190,0,-430);scene.add(shipGroup);
+  mesh(shipGroup,new THREE.BoxGeometry(24,3,62),mat(0x1e3448,.38,.5),0,1,0);
+  mesh(shipGroup,new THREE.BoxGeometry(22,1,52),mat(0xf2f4f6,.4,.25),0,3,0);
+  mesh(shipGroup,new THREE.BoxGeometry(15,5,20),mat(0xe9edf1,.55,.12),0,6,-8);
+  mesh(shipGroup,new THREE.BoxGeometry(9,3,10),mat(0xd6e0e8,.35,.15),0,10,-9);
+  mesh(shipGroup,new THREE.BoxGeometry(25,.35,62),mat(0xe8bd63,.4,.3),0,4,0);
+  for(let deck=0;deck<2;deck++)for(let x of [-8,8])mesh(shipGroup,new THREE.BoxGeometry(.2,1.1,48),mat(0x9eacb7,.3,.5),x,4.7+deck*2.4,0);
+  for(let x of [-4,0,4])mesh(shipGroup,new THREE.BoxGeometry(2.3,1.4,.2),mat(0x3e7590,.25,.2),x,6,-18);
+  const gangway=new THREE.Group();gangway.position.set(0,0,31);mesh(gangway,new THREE.BoxGeometry(5,.3,8),mat(0xb9c5ce),0,.7,0);scene.add(gangway);
+  doors.push({object:gangway,name:"cruise",label:"NEXTORIA CRUISE SHIP"});
+ }
+ function renderBuildProjects(){
+  if(!scene)return;
+  if(window.nextoriaBuiltModels)window.nextoriaBuiltModels.forEach(m=>scene.remove(m));
+  window.nextoriaBuiltModels=[];
+  buildState.projects.forEach((p,i)=>{
+   const g=new THREE.Group(),x=210+(i%4)*18,z=155+Math.floor(i/4)*20;
+   if(p.type==="house"||p.type==="estate"){
+    mesh(g,new THREE.BoxGeometry(12,.5,10),mat(0x8b7763),0,.25,0);
+    mesh(g,new THREE.BoxGeometry(10,5,8),mat(p.type==="estate"?0xd9c6aa:0xb8c8d5),0,3,0);
+    mesh(g,new THREE.ConeGeometry(7,3,4),mat(0x6e4638),0,7,0);
+    mesh(g,new THREE.BoxGeometry(1.6,2.7,.2),mat(0x5d402e),0,1.5,4.1);
+   }else if(p.type==="road"){
+    mesh(g,new THREE.BoxGeometry(42,.12,7),mat(0x34383e),0,.05,0);
+    for(let k=-3;k<=3;k++)mesh(g,new THREE.BoxGeometry(3,.025,.16),mat(0xf1e7b9),k*6,.13,0);
+   }else if(p.type==="bridge"){
+    mesh(g,new THREE.BoxGeometry(32,.7,8),mat(0x8597a5),0,3,0);
+    for(let x of [-12,12])mesh(g,new THREE.BoxGeometry(2,6,2),mat(0x667987),x,0,0);
+   }else{
+    mesh(g,new THREE.BoxGeometry(12,1,12),mat(0x667d90),0,.5,0);
+    mesh(g,new THREE.BoxGeometry(10,3,10),mat(0x8a9aaa),0,2.5,0);
+   }
+   g.position.set(x,0,z);scene.add(g);window.nextoriaBuiltModels.push(g);
+  });
+ }
+ function addExpansionBuildings(){
+  if(expansionBuilt||!scene||!player)return;
+  expansionBuilt=true;
+  box(160,.02,120,90,.06,12,0x343b43);
+  buildShop(155,140,0xb4a0c9,"builders","NEXTORIA BUILDERS & ESTATES");
+  buildShop(155,-430,0x7ba9b7,"cruise","NEXTORIA CRUISE TERMINAL");
+  buildShop(155,92,0x4a536e,"esports","NEXTORIA ESPORTS ARENA");
+  addCruiseShip();addIsland();renderBuildProjects();
+ }
+ function cruiseMenu(){
+  shopOpen=true;currentShop="nextoria-cruise";document.getElementById("shop").style.display="block";
+  document.getElementById("shopTitle").innerText="🛳️ NEXTORIA CRUISE & ISLAND LIFE";
+  document.getElementById("shopDescription").innerText="Board the cruise ship, visit the tropical resort and return to the city.";
+  document.getElementById("shopItems").innerHTML='<div class="nx-exp-card"><strong>THE NEXTORIA VOYAGER</strong><div class="detail">A multi-deck virtual cruise ship with a resort island destination.</div><button onclick="nextoriaBoardCruise()">BOARD CRUISE SHIP</button></div><div class="nx-exp-card"><strong>PALM BAY ISLAND RESORT</strong><div class="detail">Explore the tropical beach, palms, cabanas and resort grounds.</div><button onclick="nextoriaTravelIsland()">VISIT ISLAND · ₦25,000 VM</button></div><div class="nx-exp-card"><strong>TRAVEL INFORMATION</strong><div class="detail">Travel costs use fictional NEXTORIA game currency only.</div></div>';
+ }
+ function buildersMenu(){
+  shopOpen=true;currentShop="nextoria-builders";document.getElementById("shop").style.display="block";
+  document.getElementById("shopTitle").innerText="🏗️ NEXTORIA BUILDERS";
+  document.getElementById("shopDescription").innerText="Develop your virtual construction company and build in the expansion district.";
+  const items=[["house","Starter house",1500000],["estate","Estate villa",3500000],["road","Road project",450000],["bridge","Bridge project",1200000],["upgrade","Building upgrade",750000]];
+  const company=buildState.company?'<p class="detail">Construction company licence: ACTIVE</p>':'<div class="nx-exp-card"><strong>Register a construction company</strong><div class="detail">One-time licence fee: ₦2,000,000 VM</div><button onclick="nextoriaBuyCompany()">REGISTER COMPANY</button></div>';
+  const cards=items.map(it=>'<div class="nx-exp-card"><strong>'+it[1]+'</strong><div class="detail">Cost: ₦'+it[2].toLocaleString("en-NG")+' VM</div><button onclick="nextoriaBuyProject(\''+it[0]+'\')">START PROJECT</button></div>').join("");
+  document.getElementById("shopItems").innerHTML=company+'<div class="detail">Completed projects: '+buildState.projects.length+' · Upgrades: '+buildState.upgrades+'</div>'+cards;
+ }
+ function esportsMenu(){
+  shopOpen=true;currentShop="nextoria-esports";document.getElementById("shop").style.display="block";
+  document.getElementById("shopTitle").innerText="🏆 NEXTORIA ESPORTS ARENA";
+  document.getElementById("shopDescription").innerText="Register a team, view the practice schedule and track your local arena trophies.";
+  document.getElementById("shopItems").innerHTML='<div class="nx-exp-card"><strong>TEAM REGISTRATION</strong><div class="detail">'+(buildState.esportsTeam?"Registered team: "+buildState.esportsTeam:"Create a team name for the local practice ladder.")+'</div><input id="nxEsportsTeam" maxlength="24" placeholder="Enter team name" value="'+String(buildState.esportsTeam||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><button onclick="nextoriaRegisterEsportsTeam()">REGISTER TEAM</button></div><div class="nx-exp-card"><strong>ARENA SCHEDULE</strong><div class="detail">Daily practice · Saturday community cup · Sunday finals showcase. These are local practice events until online tournament services are enabled.</div><button onclick="nextoriaEsportsPractice()">COMPLETE PRACTICE SESSION</button></div><div class="nx-exp-card"><strong>MY ARENA RECORD</strong><div class="detail">Team: '+(buildState.esportsTeam||"Not registered")+' · Practice trophies: '+buildState.trophies+'</div></div>';
+ }
+ window.nextoriaBoardCruise=function(){if(!shipGroup)return msg("Cruise ship is still loading.");closeShop();player.position.set(190,0,-410);player.rotation.y=Math.PI;camera.position.set(190,8,-425);camera.lookAt(190,1,-410);window.nextoriaWorldLocation="cruise";msg("Welcome aboard the NEXTORIA Voyager.");};
+ window.nextoriaTravelIsland=function(){
+  if(money<25000)return msg("You need ₦25,000 VM for the cruise ticket.");
+  money-=25000;updateMoney();returnPosition=player.position.clone();returnRotation=player.rotation.y;
+  closeShop();player.position.set(320,1,-430);player.rotation.y=0;camera.position.set(320,9,-445);camera.lookAt(320,1,-430);
+  window.nextoriaWorldLocation="island";islandReturn.style.display="block";msg("You have arrived at Palm Bay Island Resort.");
+ };
+ window.nextoriaReturnCity=function(){
+  if(!returnPosition)return;
+  player.position.copy(returnPosition);player.rotation.y=returnRotation;camera.position.set(player.position.x,player.position.y+8,player.position.z+15);camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+  returnPosition=null;window.nextoriaWorldLocation="city";islandReturn.style.display="none";msg("You returned to NEXTORIA city.");
+ };
+ islandReturn.addEventListener("click",window.nextoriaReturnCity);
+ window.nextoriaBuyCompany=function(){if(buildState.company)return msg("Your construction company is already registered.");if(money<2000000)return msg("You need ₦2,000,000 VM.");money-=2000000;buildState.company=true;updateMoney();saveBuildState();buildersMenu();msg("NEXTORIA Builders company registered.");};
+ window.nextoriaBuyProject=function(type){
+  const costs={house:1500000,estate:3500000,road:450000,bridge:1200000,upgrade:750000};
+  if(!buildState.company)return msg("Register your construction company before starting a project.");
+  const cost=costs[type];if(!cost)return;if(money<cost)return msg("Not enough VM coins for this project.");
+  money-=cost;if(type==="upgrade")buildState.upgrades++;else buildState.projects.push({type,createdAt:Date.now()});
+  updateMoney();renderBuildProjects();saveBuildState();buildersMenu();msg("Construction project completed in your NEXTORIA development zone.");
+ };
+ window.nextoriaRegisterEsportsTeam=function(){const el=document.getElementById("nxEsportsTeam");const name=(el?.value||"").trim();if(!/^[A-Za-z0-9 _-]{3,24}$/.test(name))return msg("Enter a team name with 3–24 letters or numbers.");buildState.esportsTeam=name;saveBuildState();esportsMenu();msg(name+" registered for local esports practice.");};
+ window.nextoriaEsportsPractice=function(){if(!buildState.esportsTeam)return msg("Register your team first.");buildState.trophies++;saveBuildState();esportsMenu();msg("Practice session completed. You earned a local practice trophy.");};
+ window.openShop=function(type){if(type==="cruise")return cruiseMenu();if(type==="builders")return buildersMenu();if(type==="esports")return esportsMenu();return originalOpen.apply(this,arguments);};
+ const oldInterior=window.enterBuildingInterior;
+ window.enterBuildingInterior=function(type){
+  oldInterior(type);
+  if(!interiorGroup||!scene)return;
+  const g=interiorGroup,p=(w,h,d,x,y,z,color)=>mesh(g,new THREE.BoxGeometry(w,h,d),mat(color),x,y,z);
+  if(type==="builders"){
+   p(12,1,2,0,.5,-5,0x43586b);p(12,.15,2,0,1.1,-5,0xe8bd63);
+   for(let x of [-5,0,5]){p(2.4,2.5,2,x,1.25,1,0x657b8d);p(2.2,.12,2,x,2.55,1,0xc8d3db);}
+  }else if(type==="esports"){
+   p(7,.5,2,0,.25,-5,0x263e5c);p(7,2.4,.2,0,1.5,-6,0x182b45);
+   for(let row=0;row<3;row++)for(let x of [-5,0,5])p(2.8,.65,1.1,x,.55+row*.8,1+row*1.4,0x344f73);
+   for(let x of [-6,6])p(.25,4,.25,x,2,-2,0xe8bd63);
+  }else if(["restaurant","cafe"].includes(type)){
+   for(let x of [-5,0,5])for(let z of [-2,3]){p(2.2,.25,1.5,x,.9,z,0x8a593a);p(.15,.85,.15,x,.45,z,0x61402d);}
+   p(8,1.1,1.2,0,.55,-6,0x4d5d67);
+  }else if(["hotel","resort"].includes(type)){
+   p(5,.6,4,0,.45,-2,0x76523d);p(5,.3,3.7,0,.9,-2,0xe5dfd2);p(2.5,2.4,.25,0,1.8,-6.7,0x6b8ca5);p(2,.8,1,5,.4,4,0x8b725b);
+  }else if(type==="gym"){
+   for(let x of [-5,0,5]){p(1.2,1.3,1.2,x,.65,-2,0x596b7b);p(.2,2,.2,x,1,0,0x9caab7);p(2,.18,.18,x,2,0,0x313c47);}p(6,.25,3,0,.2,4,0x35495c);
+  }else if(type==="airport"){
+   p(12,.35,2,0,.3,-5,0x425d76);p(12,.15,2,0,.55,-5,0xe8bd63);for(let x of [-5,0,5])p(2.4,2.5,.25,x,1.25,-8,0x3f7894);
+  }else if(type==="police"){
+   p(10,1.1,1.2,0,.55,-5,0x294b68);p(3,2.2,.2,0,1.8,-6,0x547c9b);for(let x of [-5,5])p(2,2.2,1,x,1.1,2,0x66717c);
+  }
+ };
+ async function syncWorldPresence(){
+  if(presenceBusy||!supabaseClient||!onlineUser||!gameStarted||!player||!scene)return;
+  presenceBusy=true;
+  try{
+   const now=Date.now(),world=window.nextoriaWorldLocation==="island"?"island":insideInterior?"interior:"+String(window.nextoriaActiveBuildingType||"public"):"city";
+   if(now-lastPresenceWrite>1200){
+    lastPresenceWrite=now;const meta=onlineUser.user_metadata||{};
+    const write=await supabaseClient.from("nextoria_world_presence").upsert({user_id:onlineUser.id,username:String(meta.username||"Player").slice(0,20),display_name:String(meta.display_name||meta.username||"Player").slice(0,24),world,x:Number(player.position.x)||0,z:Number(player.position.z)||0,rotation:Number(player.rotation.y)||0,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(write.error&&write.error.code!=="42P01")throw write.error;
+   }
+   if(now-lastPresenceRead>1800){
+    lastPresenceRead=now;
+    const res=await supabaseClient.from("nextoria_world_presence").select("user_id,username,display_name,world,x,z,rotation,updated_at").neq("user_id",onlineUser.id).gt("updated_at",new Date(now-12000).toISOString());
+    if(res.error){if(res.error.code==="42P01")return;throw res.error;}
+    const visible=new Set();
+    (res.data||[]).forEach(row=>{
+     if(row.world!==world)return;visible.add(row.user_id);let avatar=remoteAvatars.get(row.user_id);
+     if(!avatar){avatar=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.7,1.25,.42),mat(0x4a9bd2));body.position.y=.9;avatar.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0x8b542f));head.position.y=1.75;avatar.add(head);scene.add(avatar);remoteAvatars.set(row.user_id,avatar);}
+     avatar.position.set(Number(row.x)||0,0,Number(row.z)||0);avatar.rotation.y=Number(row.rotation)||0;avatar.userData.playerName=row.display_name||row.username;
+    });
+    for(const [id,avatar] of remoteAvatars){if(!visible.has(id)){scene.remove(avatar);remoteAvatars.delete(id);}}
+   }
+  }catch(e){if(e.code!=="42P01")console.warn("NEXTORIA multiplayer presence:",e.message||e);}
+  finally{presenceBusy=false;}
+ }
+ setInterval(syncWorldPresence,1200);
+ window.addEventListener("pagehide",()=>{if(supabaseClient&&onlineUser)supabaseClient.from("nextoria_world_presence").delete().eq("user_id",onlineUser.id);});
+ function waitForWorld(){if(!expansionBuilt&&scene&&player&&gameStarted)addExpansionBuildings();requestAnimationFrame(waitForWorld);}
+ requestAnimationFrame(waitForWorld);
+})();
+</script>
+
 </body>
 </html>
