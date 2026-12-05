@@ -4630,10 +4630,11 @@ async function saveNextoriaDashboardProfile(){
   }
   animateDoor(d);
   window.nextoriaActiveBuildingType=t;
+  window.nextoriaActiveBuildingRoomId=(d.propertyIndex!==undefined?"property-"+d.propertyIndex:t);
   window.enterBuildingInterior(t);
   interiorName.textContent=(labels[t]||d.label||"NEXTORIA BUILDING")+" · INTERIOR";
   interiorBar.style.display="flex";
-  serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant"].includes(t))?"inline-block":"none";
+  serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant","builders","esports","cruise"].includes(t))?"inline-block":"none";
   serviceBtn.textContent=t==="mall"?"OPEN MALL DIRECTORY":t==="property"?"PROPERTY OPTIONS": "OPEN SERVICES / SHOP";
  }
  window.nextoriaEnterBuilding=enterNearest;
@@ -4699,6 +4700,7 @@ async function saveNextoriaDashboardProfile(){
   interiorBar.style.display="none";
   const d=nearestDoor;if(d&&d.object){const panel=d.object.children&&d.object.children[1],handle=d.object.children&&d.object.children[2];if(panel)panel.rotation.y=0;if(handle)handle.rotation.y=0;}
   window.nextoriaInteriorSafePosition=null;
+  window.nextoriaActiveBuildingRoomId=null;
   prompt.style.display="none";nearestDoor=null;doorType=null;
  };
  // Add a detailed, type-specific Mega Mall atrium to the existing 3D interior scene.
@@ -4899,7 +4901,7 @@ async function saveNextoriaDashboardProfile(){
   if(presenceBusy||!supabaseClient||!onlineUser||!gameStarted||!player||!scene)return;
   presenceBusy=true;
   try{
-   const now=Date.now(),world=window.nextoriaWorldLocation==="island"?"island":insideInterior?"interior:"+String(window.nextoriaActiveBuildingType||"public"):"city";
+   const now=Date.now(),world=window.nextoriaWorldLocation==="island"?"island":insideInterior?"interior:"+String(window.nextoriaActiveBuildingRoomId||window.nextoriaActiveBuildingType||"public"):"city";
    if(now-lastPresenceWrite>1200){
     lastPresenceWrite=now;const meta=onlineUser.user_metadata||{};
     const write=await supabaseClient.from("nextoria_world_presence").upsert({user_id:onlineUser.id,username:String(meta.username||"Player").slice(0,20),display_name:String(meta.display_name||meta.username||"Player").slice(0,24),world,x:Number(player.position.x)||0,z:Number(player.position.z)||0,rotation:Number(player.rotation.y)||0,updated_at:new Date().toISOString()},{onConflict:"user_id"});
