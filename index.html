@@ -4618,7 +4618,7 @@ async function saveNextoriaDashboardProfile(){
  }
  function typeForDoor(d){return d.name==="property"?"property":d.name;}
  function animateDoor(d,closing=false){
-  if(!d||!d.object)return;
+  if(!d||!d.object||d.name==="cruise")return;
   const panel=d.object.children&&(d.object.children[1]||d.object.children[0]);
   const handle=d.object.children&&d.object.children[2];
   if(!panel)return;
@@ -4642,7 +4642,7 @@ async function saveNextoriaDashboardProfile(){
   interiorBar.style.display="flex";
   serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant","builders","esports","cruise","hotel","gym","office","dealership","airport"].includes(t))?"inline-block":"none";
   serviceBtn.textContent=t==="mall"?"OPEN MALL DIRECTORY":t==="property"?"PROPERTY OPTIONS": "OPEN SERVICES / SHOP";
-  if(window.nextoriaMallLiftButton)window.nextoriaMallLiftButton.style.display=t==="mall"?"inline-block":"none";
+  if(window.nextoriaMallLiftButton){window.nextoriaMallLiftButton.style.display=t==="mall"?"inline-block":"none";if(t==="mall")window.nextoriaMallLiftButton.textContent="⬆ MALL LIFT · FLOOR 2";}
  }
  window.nextoriaEnterBuilding=enterNearest;
  enterBtn.addEventListener("click",enterNearest);
