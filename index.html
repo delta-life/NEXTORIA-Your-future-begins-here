@@ -4872,7 +4872,7 @@ async function saveNextoriaDashboardProfile(){
   const costs={house:1500000,estate:3500000,road:450000,bridge:1200000,upgrade:750000};
   if(!buildState.company)return msg("Register your construction company before starting a project.");
   const cost=costs[type];if(!cost)return;if(money<cost)return msg("Not enough VM coins for this project.");
-  money-=cost;if(type==="upgrade")buildState.upgrades++;else buildState.projects.push({type,createdAt:Date.now()});
+  money-=cost;if(type==="upgrade"){buildState.upgrades++;buildState.projects.push({type:"upgrade",createdAt:Date.now()});}else buildState.projects.push({type,createdAt:Date.now()});
   updateMoney();renderBuildProjects();saveBuildState();buildersMenu();msg("Construction project completed in your NEXTORIA development zone.");
  };
  window.nextoriaRegisterEsportsTeam=function(){const el=document.getElementById("nxEsportsTeam");const name=(el?.value||"").trim();if(!/^[A-Za-z0-9 _-]{3,24}$/.test(name))return msg("Enter a team name with 3–24 letters or numbers.");buildState.esportsTeam=name;saveBuildState();esportsMenu();msg(name+" registered for local esports practice.");};
@@ -4900,6 +4900,11 @@ async function saveNextoriaDashboardProfile(){
    p(12,.35,2,0,.3,-5,0x425d76);p(12,.15,2,0,.55,-5,0xe8bd63);for(let x of [-5,0,5])p(2.4,2.5,.25,x,1.25,-8,0x3f7894);
   }else if(type==="police"){
    p(10,1.1,1.2,0,.55,-5,0x294b68);p(3,2.2,.2,0,1.8,-6,0x547c9b);for(let x of [-5,5])p(2,2.2,1,x,1.1,2,0x66717c);
+  }else if(type==="office"){
+   for(let x of [-5,0,5]){p(2.4,.18,1.4,x,.9,-2,0x79583c);p(.12,1.7,.12,x-1,.85,-2,0x52606e);p(.12,1.7,.12,x+1,.85,-2,0x52606e);p(1.4,.9,.08,x,1.5,-2.6,0x294c68);}
+  }else if(type==="dealership"){
+   for(let x of [-5,0,5]){p(3,.2,5,x,.12,1,0x52697d);p(3,.12,5,x,.25,1,0xe8bd63);}
+   p(12,.15,1,0,3,-6,0x314d68);
   }
  };
  async function syncWorldPresence(){
