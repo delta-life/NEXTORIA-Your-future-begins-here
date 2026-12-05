@@ -481,17 +481,85 @@ body{
 @media(max-width:600px){#nxDriveControls{right:9px;bottom:92px;gap:6px}#nxDriveControls button{min-width:58px;min-height:66px;padding:7px;font-size:12px}#nxDriveControls #nxGear{min-width:52px;min-height:54px}#nxEnterCarPrompt{bottom:180px}}
 
 </style>
+
+<style id="NEXTORIA_GENZ_REFRESH">
+:root{
+ --midnight:#080817;--navy:#11102b;--panel:rgba(19,16,43,.94);
+ --gold:#b9ff39;--gold-light:#e0ff91;--ink:#f8f7ff;--muted:#b8b4d5;
+ --line:rgba(255,255,255,.15);--blue:#42e8ff;
+}
+#start{
+ background:
+  radial-gradient(ellipse at 18% 18%,rgba(255,57,180,.25),transparent 36%),
+  radial-gradient(ellipse at 82% 78%,rgba(66,232,255,.22),transparent 38%),
+  radial-gradient(ellipse at 50% 40%,rgba(132,77,255,.28),transparent 48%),
+  linear-gradient(145deg,#100d27 0%,#09091a 55%,#050510 100%)!important;
+}
+#start:before,#start:after{border-color:rgba(185,255,57,.2)!important}
+.welcome-brand{
+ color:#e4ff9b!important;
+ text-shadow:0 0 16px rgba(185,255,57,.35),0 0 34px rgba(255,57,180,.22);
+ letter-spacing:2px!important;
+}
+.welcome-tagline{color:#a8f5ff!important;letter-spacing:2px!important}
+.welcome-credit{color:#aaa5c9!important}
+.welcome-kicker{color:#d9ff75!important;letter-spacing:2px!important}
+#start h1{color:#fff!important;text-shadow:0 0 26px rgba(130,92,255,.28)}
+#start h1:first-letter{color:#c5ff54!important}
+#start h2{color:#c8c4e5!important}
+#start button,.gold-action{
+ color:#111126!important;
+ background:linear-gradient(110deg,#c8ff52,#7cf5d5 52%,#ff78d2)!important;
+ border:1px solid rgba(255,255,255,.55)!important;
+ box-shadow:0 0 22px rgba(185,255,57,.2),0 10px 30px rgba(0,0,0,.28)!important;
+}
+.welcome-wrap{
+ border:1px solid rgba(197,255,84,.22)!important;
+ background:linear-gradient(145deg,rgba(20,16,48,.94),rgba(9,10,28,.96))!important;
+ box-shadow:0 25px 90px rgba(0,0,0,.55),0 0 45px rgba(125,76,255,.12)!important;
+}
+.welcome-form input,.welcome-form select,.welcome-form textarea{
+ background:rgba(255,255,255,.07)!important;color:#fff!important;
+ border:1px solid rgba(184,180,213,.25)!important;border-radius:13px!important;
+}
+.welcome-form input:focus{outline:2px solid rgba(66,232,255,.65)!important}
+#hud,.phone-shell,#shop,#help,#bottomNav,.nx-exp-card{
+ background:linear-gradient(145deg,rgba(24,19,54,.96),rgba(9,12,32,.96))!important;
+ border-color:rgba(185,255,57,.24)!important;
+ box-shadow:0 14px 42px rgba(0,0,0,.38),0 0 24px rgba(132,77,255,.1)!important;
+}
+#hud b,#shop h2,.phone-shell h2,.phone-shell h3{color:#d8ff75!important}
+#hud button,#shop button,#bottomNav button,.phone-shell button{
+ border:1px solid rgba(255,255,255,.16)!important;border-radius:13px!important;
+ background:linear-gradient(130deg,#713bca,#235d9e 58%,#147e88)!important;
+ color:#fff!important;
+}
+#bottomNav button:first-child{border-color:rgba(185,255,57,.55)!important}
+#bottomNav button span{color:#d8ff75!important}
+#shop{border-radius:24px!important}
+#shopItems>*{
+ border-radius:15px!important;border-color:rgba(255,255,255,.1)!important;
+}
+.phone-shell{border-color:#a18bff!important;border-radius:38px!important}
+#phone{background:rgba(4,4,18,.78)!important}
+button:focus-visible{outline:2px solid #42e8ff!important;outline-offset:3px}
+@media(max-width:650px){
+ #hud{border-radius:16px!important}
+ #bottomNav{gap:5px;padding:6px!important}
+ #bottomNav button{min-width:0!important;padding:9px 10px!important}
+}
+</style>
 </head>
 <body>
 
 <div id="start">
  <div class="welcome-wrap">
   <div class="welcome-brand">🌍 NEXTORIA</div>
-  <div class="welcome-tagline">YOUR WORLD. YOUR LIFE. YOUR STORY.</div>
+  <div class="welcome-tagline">MAIN CHARACTER ENERGY. YOUR WORLD. YOUR RULES.</div>
   <div class="welcome-credit">By Ononaiwu .O. Gerald</div>
   <div class="welcome-progress"><span id="progressFill"></span></div>
   <section class="welcome-page active" id="accountPage">
-   <div class="welcome-kicker">WELCOME TO A NEW WORLD</div>
+   <div class="welcome-kicker">✨ MAIN CHARACTER MODE: ON</div>
    <h1 id="accountHeading">Create your account</h1>
    <p class="welcome-copy" id="accountCopy">Your story starts with you. Create your player account to enter NEXTORIA.</p>
    <form id="signupForm" class="welcome-form">
