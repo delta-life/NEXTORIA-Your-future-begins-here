@@ -5044,11 +5044,11 @@ window.nextoriaCycleGear=function(){nextoriaGear=nextoriaGear==="D"?"R":nextoria
     for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(width+9,.13,.13),railMat);rail.position.set(0,1.05,k*length*.28+side*2.2);g.add(rail);}
    }
    // Dock and interactive riverfront activity point.
-   const dock=new THREE.Group();dock.position.set(width/2+5,.05,-length*.32);g.add(dock);
+   const dock=new THREE.Group();dock.position.set(x+width/2+5,.05,z-length*.32);scene.add(dock);
    const deck=new THREE.Mesh(new THREE.BoxGeometry(9,.45,13),new THREE.MeshStandardMaterial({color:0x805b3e}));deck.position.y=.35;dock.add(deck);
    for(let dx of [-3.7,3.7])for(let dz of [-5,5]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,1.5,.35),bankMat);post.position.set(dx,-.25,dz);dock.add(post);}
    doors.push({object:dock,name:"beach",label:name+" RIVERFRONT"});
-   const sign=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,.18),new THREE.MeshStandardMaterial({color:0x12334c}));sign.position.set(width/2+5,2,-length*.32);g.add(sign);
+   const sign=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,.18),new THREE.MeshStandardMaterial({color:0x12334c}));sign.position.set(x+width/2+5,2,z-length*.32);scene.add(sign);
   }
   waterway("DELTA RIVER", -145,-235,22,170,.16);
   waterway("PORT HARCOURT WATERWAY", 145,-245,25,190,-.12);
