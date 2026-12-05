@@ -4634,7 +4634,7 @@ async function saveNextoriaDashboardProfile(){
   window.enterBuildingInterior(t);
   interiorName.textContent=(labels[t]||d.label||"NEXTORIA BUILDING")+" · INTERIOR";
   interiorBar.style.display="flex";
-  serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant","builders","esports","cruise"].includes(t))?"inline-block":"none";
+  serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant","builders","esports","cruise","hotel","gym","office","dealership","airport"].includes(t))?"inline-block":"none";
   serviceBtn.textContent=t==="mall"?"OPEN MALL DIRECTORY":t==="property"?"PROPERTY OPTIONS": "OPEN SERVICES / SHOP";
  }
  window.nextoriaEnterBuilding=enterNearest;
@@ -4825,6 +4825,12 @@ async function saveNextoriaDashboardProfile(){
   buildShop(155,140,0xb4a0c9,"builders","NEXTORIA BUILDERS & ESTATES");
   buildShop(155,-430,0x7ba9b7,"cruise","NEXTORIA CRUISE TERMINAL");
   buildShop(155,92,0x4a536e,"esports","NEXTORIA ESPORTS ARENA");
+  buildShop(205,140,0xc7b8a4,"hotel","NEXTORIA GRAND HOTEL");
+  buildShop(250,140,0xb87954,"restaurant","NEXTORIA FAMILY RESTAURANT");
+  buildShop(205,92,0x77a6a1,"gym","NEXTORIA FITNESS CLUB");
+  buildShop(250,92,0x9bb6c8,"airport","NEXTORIA AIRPORT");
+  buildShop(205,44,0x4d657e,"office","NEXTORIA BUSINESS CENTRE");
+  buildShop(250,44,0x5b6575,"dealership","NTRUDER AUTO GALLERY");
   addCruiseShip();addIsland();renderBuildProjects();
  }
  function cruiseMenu(){
@@ -4846,7 +4852,7 @@ async function saveNextoriaDashboardProfile(){
   shopOpen=true;currentShop="nextoria-esports";document.getElementById("shop").style.display="block";
   document.getElementById("shopTitle").innerText="🏆 NEXTORIA ESPORTS ARENA";
   document.getElementById("shopDescription").innerText="Register a team, view the practice schedule and track your local arena trophies.";
-  document.getElementById("shopItems").innerHTML='<div class="nx-exp-card"><strong>TEAM REGISTRATION</strong><div class="detail">'+(buildState.esportsTeam?"Registered team: "+buildState.esportsTeam:"Create a team name for the local practice ladder.")+'</div><input id="nxEsportsTeam" maxlength="24" placeholder="Enter team name" value="'+String(buildState.esportsTeam||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><button onclick="nextoriaRegisterEsportsTeam()">REGISTER TEAM</button></div><div class="nx-exp-card"><strong>ARENA SCHEDULE</strong><div class="detail">Daily practice · Saturday community cup · Sunday finals showcase. These are local practice events until online tournament services are enabled.</div><button onclick="nextoriaEsportsPractice()">COMPLETE PRACTICE SESSION</button></div><div class="nx-exp-card"><strong>MY ARENA RECORD</strong><div class="detail">Team: '+(buildState.esportsTeam||"Not registered")+' · Practice trophies: '+buildState.trophies+'</div></div>';
+  document.getElementById("shopItems").innerHTML='<div class="nx-exp-card"><strong>TEAM REGISTRATION</strong><div class="detail">'+(buildState.esportsTeam?"Registered team: "+buildState.esportsTeam:"Create a team name for the local practice ladder.")+'</div><input id="nxEsportsTeam" maxlength="24" placeholder="Enter team name" value="'+String(buildState.esportsTeam||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><button onclick="nextoriaRegisterEsportsTeam()">REGISTER TEAM</button></div><div class="nx-exp-card"><strong>ARENA SCHEDULE</strong><div class="detail">Daily practice · Saturday community cup · Sunday finals showcase. Online team matches and verified leaderboards are not enabled yet.</div></div><div class="nx-exp-card"><strong>MY ARENA RECORD</strong><div class="detail">Team: '+(buildState.esportsTeam||"Not registered")+' · Practice trophies: '+buildState.trophies+'</div></div>';
  }
  window.nextoriaBoardCruise=function(){if(!shipGroup)return msg("Cruise ship is still loading.");closeShop();player.position.set(190,0,-410);player.rotation.y=Math.PI;camera.position.set(190,8,-425);camera.lookAt(190,1,-410);window.nextoriaWorldLocation="cruise";msg("Welcome aboard the NEXTORIA Voyager.");};
  window.nextoriaTravelIsland=function(){
@@ -4870,8 +4876,7 @@ async function saveNextoriaDashboardProfile(){
   updateMoney();renderBuildProjects();saveBuildState();buildersMenu();msg("Construction project completed in your NEXTORIA development zone.");
  };
  window.nextoriaRegisterEsportsTeam=function(){const el=document.getElementById("nxEsportsTeam");const name=(el?.value||"").trim();if(!/^[A-Za-z0-9 _-]{3,24}$/.test(name))return msg("Enter a team name with 3–24 letters or numbers.");buildState.esportsTeam=name;saveBuildState();esportsMenu();msg(name+" registered for local esports practice.");};
- window.nextoriaEsportsPractice=function(){if(!buildState.esportsTeam)return msg("Register your team first.");buildState.trophies++;saveBuildState();esportsMenu();msg("Practice session completed. You earned a local practice trophy.");};
- window.openShop=function(type){if(type==="cruise")return cruiseMenu();if(type==="builders")return buildersMenu();if(type==="esports")return esportsMenu();return originalOpen.apply(this,arguments);};
+ window.openShop=function(type){if(type==="cruise")return cruiseMenu();if(type==="builders")return buildersMenu();if(type==="esports")return esportsMenu();if(type==="airport"&&typeof openAirport==="function")return openAirport();if(type==="office"&&typeof openJobs==="function")return openJobs();if(type==="dealership")return originalOpen.call(this,"autos");if(type==="restaurant")return originalOpen.call(this,"cafe");return originalOpen.apply(this,arguments);};
  const oldInterior=window.enterBuildingInterior;
  window.enterBuildingInterior=function(type){
   oldInterior(type);
