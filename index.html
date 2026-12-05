@@ -4642,6 +4642,7 @@ async function saveNextoriaDashboardProfile(){
   interiorBar.style.display="flex";
   serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant","builders","esports","cruise","hotel","gym","office","dealership","airport"].includes(t))?"inline-block":"none";
   serviceBtn.textContent=t==="mall"?"OPEN MALL DIRECTORY":t==="property"?"PROPERTY OPTIONS": "OPEN SERVICES / SHOP";
+  if(window.nextoriaMallLiftButton)window.nextoriaMallLiftButton.style.display=t==="mall"?"inline-block":"none";
  }
  window.nextoriaEnterBuilding=enterNearest;
  enterBtn.addEventListener("click",enterNearest);
@@ -4740,6 +4741,15 @@ async function saveNextoriaDashboardProfile(){
   // Seating and indoor greenery.
   for(const x of [-1.2,1.2]){part(1.6,.35,.7,x,.45,3.5,0x33485b);part(.12,.75,.12,x,.65,3.5,0xe8bd63,.3,.4);}
   for(const x of [-7,7]){part(.8,1.1,.8,x,.55,0,0x77533b);const plant=new THREE.Mesh(new THREE.SphereGeometry(.75,10,8),mat(0x367c55));plant.position.set(x,1.55,0);g.add(plant);}
+  // Upper-floor galleries and lift lobby.
+  part(4.6,.22,13,-6.2,3.12,.2,0x71899b,.38,.12);
+  part(4.6,.22,13,6.2,3.12,.2,0x71899b,.38,.12);
+  for(const x of [-8.35,-4.05,4.05,8.35])part(.12,1.05,13,x,3.72,.2,0xe8bd63,.3,.35);
+  part(2.8,5.7,2.8,7.05,2.85,6.2,0x536d80,.45,.2);
+  part(2.5,.12,2.5,7.05,.1,6.2,0x263c50,.3,.2);
+  // Static shoppers and shop assistants give the atrium a lived-in scale.
+  const makeNpc=(x,z,shirt)=>{const npc=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.9,10),mat(shirt));body.position.y=1.02;npc.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x8b542f));head.position.y=1.62;npc.add(head);const legs=new THREE.Mesh(new THREE.BoxGeometry(.34,.5,.2),mat(0x26384b));legs.position.y=.3;npc.add(legs);npc.position.set(x,0,z);g.add(npc);};
+  makeNpc(-2.8,1.8,0x347c68);makeNpc(3.8,-2.2,0x8b5b92);makeNpc(-6.2,5.2,0x345e91);makeNpc(5.7,5.2,0xa66d3b);
   // Shop directories are accessible through the interior service button.
  };
 })();
@@ -4760,6 +4770,10 @@ async function saveNextoriaDashboardProfile(){
  let expansionBuilt=false,islandGroup=null,shipGroup=null,returnPosition=null,returnRotation=0,returnWorld="city";
  try{const saved=JSON.parse(localStorage.getItem("nextoriaBuildState")||"null");if(saved&&typeof saved==="object")buildState={...buildState,...saved};}catch(e){}
  const islandReturn=document.getElementById("nxIslandReturn");
+ const interiorBar=document.getElementById("nextoriaInteriorBar");
+ const liftButton=document.createElement("button");liftButton.type="button";liftButton.textContent="⬆ MALL LIFT · FLOOR 2";liftButton.style.display="none";liftButton.style.border="1px solid rgba(255,255,255,.18)";liftButton.style.borderRadius="9px";liftButton.style.background="#17334e";liftButton.style.color="#fff";liftButton.style.padding="9px 13px";interiorBar.insertBefore(liftButton,document.getElementById("nextoriaExitButton"));window.nextoriaMallLiftButton=liftButton;
+ window.nextoriaUseMallLift=function(){if(!insideInterior||window.nextoriaActiveBuildingType!=="mall")return;const upper=player.position.y<1;player.position.y=upper?3.2:0;liftButton.textContent=upper?"⬇ MALL LIFT · FLOOR 1":"⬆ MALL LIFT · FLOOR 2";msg(upper?"You reached the mall's upper gallery.":"You returned to the mall's ground floor.");};
+ liftButton.addEventListener("click",window.nextoriaUseMallLift);
  function saveBuildState(){try{localStorage.setItem("nextoriaBuildState",JSON.stringify(buildState));}catch(e){}if(typeof saveNextoriaProgress==="function")saveNextoriaProgress();}
  if(typeof originalCapture==="function")window.captureNextoriaState=function(){const state=originalCapture();state.nextoriaBuildState=buildState;return state;};
  if(typeof originalApply==="function")window.applyNextoriaState=function(state){originalApply(state);if(state&&state.nextoriaBuildState&&typeof state.nextoriaBuildState==="object"){buildState={...buildState,...state.nextoriaBuildState};saveBuildState();}};
