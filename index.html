@@ -4112,7 +4112,9 @@ function animate(){
   }
 
   doors.forEach(d=>{
-   d.object.rotation.y=(!driving && distance(player,d.object)<8)?.9:0;
+   if(d.name==="cruise")return;
+   const panel=d.object.children&&(d.object.children[1]||d.object.children[0]);
+   if(panel)panel.rotation.y=(!driving&&distance(player,d.object)<8)?.9:0;
   });
 
   if(cameraMode==="first"){
