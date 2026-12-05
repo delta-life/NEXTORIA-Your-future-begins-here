@@ -4114,7 +4114,7 @@ function animate(){
   doors.forEach(d=>{
    if(d.name==="cruise")return;
    const panel=d.object.children&&(d.object.children[1]||d.object.children[0]);
-   if(panel)panel.rotation.y=(!driving&&distance(player,d.object)<8)?.9:0;
+   if(panel&&!d.object.userData.nextoriaDoorAnimating)panel.rotation.y=(!driving&&distance(player,d.object)<8)?.9:0;
   });
 
   if(cameraMode==="first"){
@@ -4619,9 +4619,10 @@ async function saveNextoriaDashboardProfile(){
  function typeForDoor(d){return d.name==="property"?"property":d.name;}
  function animateDoor(d,closing=false){
   if(!d||!d.object)return;
-  const panel=d.object.children&&d.object.children[1];
+  const panel=d.object.children&&(d.object.children[1]||d.object.children[0]);
   const handle=d.object.children&&d.object.children[2];
   if(!panel)return;
+  d.object.userData.nextoriaDoorAnimating=true;
   const target=closing?0:-Math.PI*.48;
   if(doorAnim)cancelAnimationFrame(doorAnim);
   const tick=()=>{if(!panel)return;panel.rotation.y+=(target-panel.rotation.y)*.24;if(handle)handle.rotation.y=panel.rotation.y;if(Math.abs(target-panel.rotation.y)>.012)doorAnim=requestAnimationFrame(tick);};
@@ -4703,7 +4704,7 @@ async function saveNextoriaDashboardProfile(){
  if(typeof oldExit==="function")window.exitInterior=function(){
   oldExit();
   interiorBar.style.display="none";
-  const d=nearestDoor;if(d&&d.object){const panel=d.object.children&&d.object.children[1],handle=d.object.children&&d.object.children[2];if(panel)panel.rotation.y=0;if(handle)handle.rotation.y=0;}
+  const d=nearestDoor;if(d&&d.object){const panel=d.object.children&&d.object.children[1],handle=d.object.children&&d.object.children[2];if(panel)panel.rotation.y=0;if(handle)handle.rotation.y=0;d.object.userData.nextoriaDoorAnimating=false;}
   window.nextoriaInteriorSafePosition=null;
   window.nextoriaActiveBuildingRoomId=null;
   prompt.style.display="none";nearestDoor=null;doorType=null;
