@@ -4606,7 +4606,7 @@ async function saveNextoriaDashboardProfile(){
  let nearestDoor=null,doorType=null,doorAnim=null,lastDoorCheck=0;
  const labels={property:"RESIDENTIAL PROPERTY",supermarket:"DELTA SUPERMARKET",fashion:"FASHION STORE",cafe:"CITY CAFE",electronics:"TECH STORE",hospital:"NEXTORIA HOSPITAL",school:"NEXTORIA ACADEMY",bank:"NEXTORIA BANK",cinema:"NEXTORIA CINEMA",stadium:"CITY STADIUM",mall:"NEXTORIA MEGA MALL",university:"NEXTORIA UNIVERSITY",sports:"NEXTORIA SPORTS CITY",police:"POLICE STATION",fireStation:"FIRE & RESCUE",ambulanceDepot:"AMBULANCE DEPOT",transitDepot:"TRANSIT DEPOT",restaurant:"FAMILY RESTAURANT",club:"THE LUXE CLUB",oilCompany:"NEXTORIA OIL & ENERGY",victoriaSchool:"VICTORIA COKER MEMORIAL SCHOOL",drivingPark:"NEXTORIA DRIVING PARK",pool:"NEXTORIA AQUA PARK",amusementPark:"NEXTORIA FUNFAIR",concert:"NEXTORIA LIVE ARENA"};
  function closestDoor(){
-  if(!window.gameStarted||!window.player||!window.doors||window.insideInterior||window.shopOpen||window.phoneOpen||window.driving)return null;
+  if(!gameStarted||!player||!doors||insideInterior||shopOpen||phoneOpen||driving)return null;
   let best=null,bestDistance=8.5;
   for(const d of doors){if(!d||!d.object)continue;const dx=player.position.x-d.object.position.x,dz=player.position.z-d.object.position.z,dist=Math.hypot(dx,dz);if(dist<bestDistance){best=d;bestDistance=dist;}}
   return best?{door:best,distance:bestDistance}:null;
@@ -4640,24 +4640,24 @@ async function saveNextoriaDashboardProfile(){
  });
  // Preserve the existing E controls for vehicles and interior exits; intercept E only at a nearby building.
  window.addEventListener("keydown",function(e){
-  if(e.key.toLowerCase()!=="e"||e.repeat||!window.gameStarted||window.insideInterior||window.shopOpen||window.phoneOpen)return;
-  if(window.driving)return;
+  if(e.key.toLowerCase()!=="e"||e.repeat||!gameStarted||insideInterior||shopOpen||phoneOpen)return;
+  if(driving)return;
   const hit=closestDoor();if(!hit)return;
-  const nearCar=[window.car,...(window.carsOwned||[]).map(c=>c.object)].filter(Boolean).some(v=>Math.hypot(player.position.x-v.position.x,player.position.z-v.position.z)<5);
+  const nearCar=[car,...(carsOwned||[]).map(c=>c.object)].filter(Boolean).some(v=>Math.hypot(player.position.x-v.position.x,player.position.z-v.position.z)<5);
   if(nearCar)return;
   e.preventDefault();e.stopImmediatePropagation();nearestDoor=hit.door;doorType=typeForDoor(hit.door);enterNearest();
  },true);
  const oldMobileAction=window.mobileAction;
  if(typeof oldMobileAction==="function")window.mobileAction=function(){
-  if(window.insideInterior){oldMobileAction();return;}
+  if(insideInterior){oldMobileAction();return;}
   const hit=closestDoor();if(hit){nearestDoor=hit.door;doorType=typeForDoor(hit.door);enterNearest();return;}
   oldMobileAction();
  };
  setInterval(()=>{
-  if(!window.gameStarted)return;
-  if(window.insideInterior){
+  if(!gameStarted)return;
+  if(insideInterior){
    prompt.style.display="none";interiorBar.style.display="flex";
-   if(window.genericBuildingInterior&&window.player){
+   if(genericBuildingInterior&&player){
     // Simple interior boundary collision: keep the avatar inside the room footprint.
     player.position.x=Math.max(-8.15,Math.min(8.15,player.position.x));
     player.position.z=Math.max(-8.15,Math.min(8.15,player.position.z));
@@ -4681,7 +4681,7 @@ async function saveNextoriaDashboardProfile(){
  const oldEnter=window.enterBuildingInterior;
  if(typeof oldEnter==="function")window.enterBuildingInterior=function(type){
   oldEnter(type);
-  if(type!=="mall"||!window.interiorGroup||!window.THREE)return;
+  if(type!=="mall"||!interiorGroup||!window.THREE)return;
   const g=interiorGroup;
   const mat=(color,roughness=.65,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const part=(w,h,d,x,y,z,color,rough=.65,metal=.05)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough,metal));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
