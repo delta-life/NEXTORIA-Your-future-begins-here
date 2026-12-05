@@ -55,6 +55,11 @@ create table if not exists public.player_directory (
   updated_at timestamptz not null default now()
 );
 
+-- Older installations may already have this table without timestamp columns.
+-- Add them safely before the duplicate-username cleanup uses created_at.
+alter table public.player_directory add column if not exists created_at timestamptz default now();
+alter table public.player_directory add column if not exists updated_at timestamptz default now();
+
 with ranked as (
   select id, username,
          row_number() over (
