@@ -4644,6 +4644,7 @@ async function saveNextoriaDashboardProfile(){
   serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant","builders","esports","cruise","hotel","gym","office","dealership","airport"].includes(t))?"inline-block":"none";
   serviceBtn.textContent=t==="mall"?"OPEN MALL DIRECTORY":t==="property"?"PROPERTY OPTIONS": "OPEN SERVICES / SHOP";
   if(window.nextoriaMallLiftButton){window.nextoriaMallLiftButton.style.display=t==="mall"?"inline-block":"none";if(t==="mall")window.nextoriaMallLiftButton.textContent="⬆ MALL LIFT · FLOOR 2";}
+  if(window.nextoriaHomeInviteButton)window.nextoriaHomeInviteButton.style.display=t==="property"?"inline-block":"none";
  }
  window.nextoriaEnterBuilding=enterNearest;
  enterBtn.addEventListener("click",enterNearest);
@@ -4764,6 +4765,8 @@ async function saveNextoriaDashboardProfile(){
 .nx-exp-card button{border:0;border-radius:9px;background:linear-gradient(135deg,#f1d18a,#c08a39);color:#172536;font-weight:800;padding:9px 12px;margin:3px}
 </style>
 <button id="nxIslandReturn" type="button">← RETURN TO NEXTORIA CITY</button>
+<div id="nxHomeInviteToast" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:1300;width:min(360px,92vw);padding:14px;border:1px solid #e8bd63;border-radius:14px;background:rgba(7,19,33,.97);color:#fff;box-shadow:0 12px 32px #0008;text-align:center"><strong style="color:#ffe2a0">🏠 HOME INVITATION</strong><div id="nxHomeInviteText" style="margin:8px 0;font-size:13px">A player invited you.</div><button type="button" onclick="nextoriaAcceptHomeInvite()">ACCEPT INVITE</button><button type="button" onclick="nextoriaDeclineHomeInvite()">DECLINE</button></div>
+
 <script id="NEXTORIA_MEGA_EXPANSION_STAGE2">
 (function(){
  const originalOpen=window.openShop,originalCapture=window.captureNextoriaState,originalApply=window.applyNextoriaState;
@@ -4773,6 +4776,7 @@ async function saveNextoriaDashboardProfile(){
  const islandReturn=document.getElementById("nxIslandReturn");
  const interiorBar=document.getElementById("nextoriaInteriorBar");
  const liftButton=document.createElement("button");liftButton.type="button";liftButton.textContent="⬆ MALL LIFT · FLOOR 2";liftButton.style.display="none";liftButton.style.border="1px solid rgba(255,255,255,.18)";liftButton.style.borderRadius="9px";liftButton.style.background="#17334e";liftButton.style.color="#fff";liftButton.style.padding="9px 13px";interiorBar.insertBefore(liftButton,document.getElementById("nextoriaExitButton"));window.nextoriaMallLiftButton=liftButton;
+ const inviteButton=document.createElement("button");inviteButton.type="button";inviteButton.textContent="👥 INVITE ONLINE PLAYERS";inviteButton.style.display="none";inviteButton.style.border="1px solid rgba(232,189,99,.5)";inviteButton.style.borderRadius="9px";inviteButton.style.background="#17334e";inviteButton.style.color="#fff";inviteButton.style.padding="9px 13px";interiorBar.insertBefore(inviteButton,document.getElementById("nextoriaExitButton"));window.nextoriaHomeInviteButton=inviteButton;inviteButton.addEventListener("click",()=>window.nextoriaSendHomeInvite&&window.nextoriaSendHomeInvite());
  window.nextoriaUseMallLift=function(){if(!insideInterior||window.nextoriaActiveBuildingType!=="mall")return;const upper=player.position.y<1;player.position.y=upper?3.2:0;liftButton.textContent=upper?"⬇ MALL LIFT · FLOOR 1":"⬆ MALL LIFT · FLOOR 2";msg(upper?"You reached the mall's upper gallery.":"You returned to the mall's ground floor.");};
  liftButton.addEventListener("click",window.nextoriaUseMallLift);
  function saveBuildState(){try{localStorage.setItem("nextoriaBuildState",JSON.stringify(buildState));}catch(e){}if(typeof saveNextoriaProgress==="function")saveNextoriaProgress();}
@@ -4874,6 +4878,31 @@ async function saveNextoriaDashboardProfile(){
   document.getElementById("shopDescription").innerText="Register a team, view the practice schedule and track your local arena trophies.";
   document.getElementById("shopItems").innerHTML='<div class="nx-exp-card"><strong>TEAM REGISTRATION</strong><div class="detail">'+(buildState.esportsTeam?"Registered team: "+buildState.esportsTeam:"Create a team name for the local practice ladder.")+'</div><input id="nxEsportsTeam" maxlength="24" placeholder="Enter team name" value="'+String(buildState.esportsTeam||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><button onclick="nextoriaRegisterEsportsTeam()">REGISTER TEAM</button></div><div class="nx-exp-card"><strong>ARENA SCHEDULE</strong><div class="detail">Daily practice · Saturday community cup · Sunday finals showcase. Online team matches and verified leaderboards are not enabled yet.</div></div><div class="nx-exp-card"><strong>MY ARENA RECORD</strong><div class="detail">Team: '+(buildState.esportsTeam||"Not registered")+' · Practice trophies: '+buildState.trophies+'</div></div>';
  }
+ window.nextoriaSendHomeInvite=async function(){
+  if(!insideInterior||window.nextoriaActiveBuildingType!=="property")return msg("Enter one of your homes before inviting visitors.");
+  if(!onlineUser||!supabaseClient)return msg("Sign in to invite online players.");
+  if(typeof connectNextoriaLiveWorld==="function"&&!nextoriaLiveChannel)await connectNextoriaLiveWorld();
+  if(!nextoriaLiveReady||!nextoriaLiveChannel)return msg("NEXTORIA LIVE is connecting. Try again in a moment.");
+  const meta=onlineUser.user_metadata||{},room=String(window.nextoriaActiveBuildingRoomId||"");
+  if(!/^property-\\d+$/.test(room))return msg("This home does not have a valid visit room.");
+  const result=await nextoriaLiveChannel.send({type:"broadcast",event:"home_invite",payload:{host_id:onlineUser.id,host_name:String(characterProfile.name||meta.username||"Player").slice(0,24),room_id:room,sent_at:Date.now()}});
+  if(result==="error")return msg("The invitation could not be sent.");
+  msg("Home invitation sent to players currently online in NEXTORIA LIVE.");
+ };
+ window.nextoriaAcceptHomeInvite=function(){
+  const invite=window.nextoriaPendingHomeInvite,toast=document.getElementById("nxHomeInviteToast");
+  if(!invite||Date.now()-Number(invite.sent_at||0)>60000){window.nextoriaPendingHomeInvite=null;if(toast)toast.style.display="none";return msg("That home invitation has expired.");}
+  if(insideInterior)exitInterior();
+  window.nextoriaActiveBuildingType="property";window.nextoriaActiveBuildingRoomId=invite.room_id;
+  window.enterBuildingInterior("property");
+  document.getElementById("nextoriaInteriorBar").style.display="flex";
+  document.getElementById("nextoriaInteriorName").textContent="VISITING "+String(invite.host_name||"PLAYER").toUpperCase()+"'S HOME";
+  document.getElementById("nextoriaInteriorService").style.display="none";
+  if(window.nextoriaHomeInviteButton)window.nextoriaHomeInviteButton.style.display="inline-block";
+  if(toast)toast.style.display="none";window.nextoriaPendingHomeInvite=null;
+  msg("You joined the invited home. Press E or EXIT BUILDING to return.");
+ };
+ window.nextoriaDeclineHomeInvite=function(){window.nextoriaPendingHomeInvite=null;const toast=document.getElementById("nxHomeInviteToast");if(toast)toast.style.display="none";};
  window.nextoriaBoardCruise=function(){if(!shipGroup)return msg("Cruise ship is still loading.");closeShop();player.position.set(190,0,-410);player.rotation.y=Math.PI;camera.position.set(190,8,-425);camera.lookAt(190,1,-410);window.nextoriaWorldLocation="cruise";msg("Welcome aboard the NEXTORIA Voyager.");};
  window.nextoriaTravelIsland=function(){
   if(money<25000)return msg("You need ₦25,000 VM for the cruise ticket.");
@@ -4927,6 +4956,7 @@ async function saveNextoriaDashboardProfile(){
    p(12,.15,1,0,3,-6,0x314d68);
   }
  };
+ setInterval(()=>{if(gameStarted&&onlineUser&&!nextoriaLiveChannel&&typeof connectNextoriaLiveWorld==="function")connectNextoriaLiveWorld();},1500);
  const worldWaiter=setInterval(()=>{if(!expansionBuilt&&scene&&player&&gameStarted){addExpansionBuildings();clearInterval(worldWaiter);}},500);
 })();
 </script>
