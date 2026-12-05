@@ -4902,6 +4902,8 @@ async function saveNextoriaDashboardProfile(){
   document.getElementById("nextoriaInteriorBar").style.display="flex";
   document.getElementById("nextoriaInteriorName").textContent="VISITING "+String(invite.host_name||"PLAYER").toUpperCase()+"'S HOME";
   document.getElementById("nextoriaInteriorService").style.display="none";
+  if(window.nextoriaMallLiftButton)window.nextoriaMallLiftButton.style.display="none";
+  if(window.nextoriaMallEscalatorButton)window.nextoriaMallEscalatorButton.style.display="none";
   if(window.nextoriaHomeInviteButton)window.nextoriaHomeInviteButton.style.display="inline-block";
   if(toast)toast.style.display="none";window.nextoriaPendingHomeInvite=null;
   msg("You joined the invited home. Press E or EXIT BUILDING to return.");
