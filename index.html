@@ -4585,5 +4585,133 @@ async function saveNextoriaDashboardProfile(){
 }
 
 </script>
+
+<style id="NEXTORIA_ENTERABLE_STAGE1">
+#nextoriaEnterPrompt{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);z-index:1200;display:none;min-width:min(340px,92vw);max-width:92vw;padding:13px 16px;border:1px solid rgba(232,189,99,.65);border-radius:16px;background:rgba(7,19,33,.94);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.4);backdrop-filter:blur(12px);text-align:center}
+#nextoriaEnterPrompt strong{display:block;color:#ffe2a0;font-size:14px;letter-spacing:.08em}
+#nextoriaEnterPrompt small{display:block;color:#c8d5e2;margin:5px 0 10px}
+#nextoriaEnterPrompt button{border:0;border-radius:10px;background:linear-gradient(135deg,#f3d38c,#c58c35);color:#182332;font-weight:800;padding:10px 18px}
+#nextoriaInteriorBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1200;display:none;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:min(560px,94vw);padding:11px;border:1px solid rgba(232,189,99,.5);border-radius:16px;background:rgba(7,19,33,.94);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+#nextoriaInteriorBar strong{width:100%;text-align:center;color:#ffe2a0;font-size:13px;letter-spacing:.08em}
+#nextoriaInteriorBar button{border:1px solid rgba(255,255,255,.18);border-radius:9px;background:#17334e;color:#fff;padding:9px 13px}
+#nextoriaInteriorBar button.primary{background:linear-gradient(135deg,#f3d38c,#c58c35);color:#182332;font-weight:800}
+@media(max-width:600px){#nextoriaEnterPrompt{bottom:112px}#nextoriaInteriorBar{bottom:8px}}
+</style>
+<div id="nextoriaEnterPrompt" role="status" aria-live="polite"><strong id="nextoriaEnterName">BUILDING NEARBY</strong><small>Walk to the entrance · Press E or tap below</small><button type="button" id="nextoriaEnterButton">↗ ENTER BUILDING</button></div>
+<div id="nextoriaInteriorBar"><strong id="nextoriaInteriorName">INSIDE NEXTORIA</strong><button type="button" id="nextoriaInteriorService">OPEN SERVICES</button><button type="button" class="primary" id="nextoriaExitButton">EXIT BUILDING · E</button></div>
+<script id="NEXTORIA_ENTERABLE_STAGE1_SCRIPT">
+(function(){
+ const prompt=document.getElementById("nextoriaEnterPrompt"),nameNode=document.getElementById("nextoriaEnterName"),enterBtn=document.getElementById("nextoriaEnterButton");
+ const interiorBar=document.getElementById("nextoriaInteriorBar"),interiorName=document.getElementById("nextoriaInteriorName"),serviceBtn=document.getElementById("nextoriaInteriorService"),exitBtn=document.getElementById("nextoriaExitButton");
+ let nearestDoor=null,doorType=null,doorAnim=null,lastDoorCheck=0;
+ const labels={property:"RESIDENTIAL PROPERTY",supermarket:"DELTA SUPERMARKET",fashion:"FASHION STORE",cafe:"CITY CAFE",electronics:"TECH STORE",hospital:"NEXTORIA HOSPITAL",school:"NEXTORIA ACADEMY",bank:"NEXTORIA BANK",cinema:"NEXTORIA CINEMA",stadium:"CITY STADIUM",mall:"NEXTORIA MEGA MALL",university:"NEXTORIA UNIVERSITY",sports:"NEXTORIA SPORTS CITY",police:"POLICE STATION",fireStation:"FIRE & RESCUE",ambulanceDepot:"AMBULANCE DEPOT",transitDepot:"TRANSIT DEPOT",restaurant:"FAMILY RESTAURANT",club:"THE LUXE CLUB",oilCompany:"NEXTORIA OIL & ENERGY",victoriaSchool:"VICTORIA COKER MEMORIAL SCHOOL",drivingPark:"NEXTORIA DRIVING PARK",pool:"NEXTORIA AQUA PARK",amusementPark:"NEXTORIA FUNFAIR",concert:"NEXTORIA LIVE ARENA"};
+ function closestDoor(){
+  if(!window.gameStarted||!window.player||!window.doors||window.insideInterior||window.shopOpen||window.phoneOpen||window.driving)return null;
+  let best=null,bestDistance=8.5;
+  for(const d of doors){if(!d||!d.object)continue;const dx=player.position.x-d.object.position.x,dz=player.position.z-d.object.position.z,dist=Math.hypot(dx,dz);if(dist<bestDistance){best=d;bestDistance=dist;}}
+  return best?{door:best,distance:bestDistance}:null;
+ }
+ function typeForDoor(d){return d.name==="property"?"property":d.name;}
+ function animateDoor(d){
+  if(!d||!d.object)return;
+  d.object.userData.nextoriaDoorTarget=Math.PI*.48;
+  if(doorAnim)cancelAnimationFrame(doorAnim);
+  const tick=()=>{if(!d.object)return;const target=d.object.userData.nextoriaDoorTarget||0;d.object.rotation.y+=(target-d.object.rotation.y)*.22;if(Math.abs(target-d.object.rotation.y)>.012)doorAnim=requestAnimationFrame(tick);};
+  doorAnim=requestAnimationFrame(tick);
+ }
+ function enterNearest(){
+  if(!nearestDoor||!window.enterBuildingInterior)return;
+  const d=nearestDoor,t=doorType;prompt.style.display="none";animateDoor(d);
+  window.nextoriaActiveBuildingType=t;
+  window.enterBuildingInterior(t);
+  interiorName.textContent=(labels[t]||d.label||"NEXTORIA BUILDING")+" · INTERIOR";
+  interiorBar.style.display="flex";
+  serviceBtn.style.display=(["supermarket","fashion","cafe","electronics","mall","bank","hospital","school","cinema","stadium","university","sports","property","restaurant"].includes(t))?"inline-block":"none";
+  serviceBtn.textContent=t==="mall"?"OPEN MALL DIRECTORY":t==="property"?"PROPERTY OPTIONS": "OPEN SERVICES / SHOP";
+ }
+ window.nextoriaEnterBuilding=enterNearest;
+ enterBtn.addEventListener("click",enterNearest);
+ exitBtn.addEventListener("click",()=>{if(window.exitInterior)window.exitInterior();});
+ serviceBtn.addEventListener("click",()=>{
+  const t=window.nextoriaActiveBuildingType;
+  if(t==="property")window.openShop("property");
+  else if(t==="mall")window.openShop("mall");
+  else window.openShop(t);
+ });
+ // Preserve the existing E controls for vehicles and interior exits; intercept E only at a nearby building.
+ window.addEventListener("keydown",function(e){
+  if(e.key.toLowerCase()!=="e"||e.repeat||!window.gameStarted||window.insideInterior||window.shopOpen||window.phoneOpen)return;
+  if(window.driving)return;
+  const hit=closestDoor();if(!hit)return;
+  const nearCar=[window.car,...(window.carsOwned||[]).map(c=>c.object)].filter(Boolean).some(v=>Math.hypot(player.position.x-v.position.x,player.position.z-v.position.z)<5);
+  if(nearCar)return;
+  e.preventDefault();e.stopImmediatePropagation();nearestDoor=hit.door;doorType=typeForDoor(hit.door);enterNearest();
+ },true);
+ const oldMobileAction=window.mobileAction;
+ if(typeof oldMobileAction==="function")window.mobileAction=function(){
+  if(window.insideInterior){oldMobileAction();return;}
+  const hit=closestDoor();if(hit){nearestDoor=hit.door;doorType=typeForDoor(hit.door);enterNearest();return;}
+  oldMobileAction();
+ };
+ setInterval(()=>{
+  if(!window.gameStarted)return;
+  if(window.insideInterior){
+   prompt.style.display="none";interiorBar.style.display="flex";
+   if(window.genericBuildingInterior&&window.player){
+    // Simple interior boundary collision: keep the avatar inside the room footprint.
+    player.position.x=Math.max(-8.15,Math.min(8.15,player.position.x));
+    player.position.z=Math.max(-8.15,Math.min(8.15,player.position.z));
+   }
+   return;
+  }
+  interiorBar.style.display="none";
+  const hit=closestDoor();
+  if(hit){nearestDoor=hit.door;doorType=typeForDoor(hit.door);nameNode.textContent=labels[doorType]||hit.door.label||"NEXTORIA BUILDING";prompt.style.display="block";}
+  else{nearestDoor=null;doorType=null;prompt.style.display="none";}
+ },120);
+ // Restore a clean state on exit and reset the animated door.
+ const oldExit=window.exitInterior;
+ if(typeof oldExit==="function")window.exitInterior=function(){
+  oldExit();
+  interiorBar.style.display="none";
+  const d=nearestDoor;if(d&&d.object){d.object.userData.nextoriaDoorTarget=0;d.object.rotation.y=0;}
+  prompt.style.display="none";nearestDoor=null;doorType=null;
+ };
+ // Add a detailed, type-specific Mega Mall atrium to the existing 3D interior scene.
+ const oldEnter=window.enterBuildingInterior;
+ if(typeof oldEnter==="function")window.enterBuildingInterior=function(type){
+  oldEnter(type);
+  if(type!=="mall"||!window.interiorGroup||!window.THREE)return;
+  const g=interiorGroup;
+  const mat=(color,roughness=.65,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const part=(w,h,d,x,y,z,color,rough=.65,metal=.05)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough,metal));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  // Bright two-level atrium, balcony rails, skylight and polished floor.
+  part(17,.12,17,0,.02,0,0xc5cbd1,.28,.15);
+  part(17,.18,17,0,6.05,-.1,0x8db6ca,.22,.18);
+  for(const x of [-8.65,8.65])part(.18,5.6,17,x,3,0,0x9aa9b5,.42,.12);
+  for(const z of [-8.65,8.65])part(17,5.6,.18,0,3,z,0x9aa9b5,.42,.12);
+  for(const x of [-5.5,5.5]){part(5,.18,.25,x,3.2,-1,0xe8bd63,.3,.25);part(5,.18,.25,x,3.2,5.8,0xe8bd63,.3,.25);}
+  // Fashion, sneaker, electronics and food-court kiosks with distinct colour identities.
+  const shops=[[-5.5,-5.7,0x274d70,"FASHION"],[5.5,-5.7,0x563b72,"SNEAKERS"],[-5.5,5.7,0x28645e,"ELECTRONICS"],[5.5,5.7,0x8a5835,"FOOD COURT"]];
+  shops.forEach(([x,z,c,label])=>{
+   part(5.4,2.25,.45,x,1.15,z,c);
+   part(5.4,.16,.55,x,2.35,z,0xe8bd63,.35,.3);
+   part(3.9,.75,.18,x,1.48,z+.32,0x14283c,.3,.15);
+   part(4.8,.12,1.1,x,.12,z+.85,0x9daab5,.4,.1);
+  });
+  // Escalator pair: visible stepped incline geometry, not a fake clickable control.
+  for(const side of [-1,1]){
+   const ramp=part(2.1,.32,6.2,side*2.05,1.15,-.1,0x455766,.3,.45);ramp.rotation.x=side*.28;
+   for(let step=0;step<10;step++)part(1.9,.12,.42,side*2.05,.48+step*.13,-2.65+step*.55,0x9aa7b2,.35,.4);
+   part(.1,1.25,6.2,side*3.1,1.55,-.1,0xc7d0d8,.25,.6);
+  }
+  // Seating and indoor greenery.
+  for(const x of [-1.2,1.2]){part(1.6,.35,.7,x,.45,3.5,0x33485b);part(.12,.75,.12,x,.65,3.5,0xe8bd63,.3,.4);}
+  for(const x of [-7,7]){part(.8,1.1,.8,x,.55,0,0x77533b);const plant=new THREE.Mesh(new THREE.SphereGeometry(.75,10,8),mat(0x367c55));plant.position.set(x,1.55,0);g.add(plant);}
+  // Shop directories are accessible through the interior service button.
+ };
+})();
+</script>
+
 </body>
 </html>
