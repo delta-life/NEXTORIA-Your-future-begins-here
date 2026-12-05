@@ -1470,7 +1470,7 @@ async function handleSignup(e){
  const name=document.getElementById("characterNameInput").value.trim();
  const email=document.getElementById("signupEmail").value.trim().toLowerCase();
  if(!name||!email||!username||!password){accountMessage("Please complete your character name, email address, username and password.");return false;}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){accountMessage("Please enter a valid email address.");return false;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Please enter a valid email address.");return false;}
  if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)){accountMessage("Username must be 3–20 characters: letters, numbers, dots, dashes or underscores.");return false;}
  if(password.length<8){accountMessage("Please use a password with at least 8 characters.");return false;}
  if(!supabaseClient){accountMessage("The online account service could not load. Refresh the page and try again.");return false;}
@@ -4491,7 +4491,7 @@ function showPasswordReset(){
 }
 async function sendNextoriaPasswordReset(){
  const email=(document.getElementById("resetEmail").value||"").trim().toLowerCase();
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){accountMessage("Enter the email address on your NEXTORIA account.");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Enter the email address on your NEXTORIA account.");return;}
  try{
   const r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:"https://delta-life.github.io/NEXTORIA-Your-future-begins-here/"});
   if(r.error)throw r.error;
