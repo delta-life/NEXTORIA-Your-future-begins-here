@@ -470,6 +470,16 @@ body{
 @media(max-width:760px){#nextoriaPlayerDashboard .nx-dash-hero{grid-template-columns:1fr}#nextoriaPlayerDashboard .nx-dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#nextoriaPlayerDashboard .nx-dash-columns{grid-template-columns:1fr}#nextoriaPlayerDashboard .nx-dash-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#nextoriaPlayerDashboard .nx-dash-profile{align-items:flex-start}#nextoriaPlayerDashboard .nx-dash-avatar{width:58px;height:58px;flex-basis:58px;border-radius:16px}#nextoriaPlayerDashboard .nx-dash-card{padding:15px}}
 
+
+/* Android driving controls */
+#nxEnterCarPrompt{display:none;position:absolute;left:50%;bottom:205px;transform:translateX(-50%);z-index:7;padding:13px 20px;border:1px solid #f0c875;border-radius:14px;background:rgba(5,20,36,.96);color:#fff;font-weight:900;box-shadow:0 8px 30px #0008;pointer-events:auto}
+#nxDriveControls{display:none;position:absolute;right:14px;bottom:105px;z-index:7;align-items:flex-end;gap:9px;pointer-events:auto;touch-action:none}
+#nxDriveControls button{min-width:68px;min-height:70px;border:1px solid #ffffff55;border-radius:16px;color:white;font-weight:900;background:linear-gradient(145deg,#176c42,#0c3827);box-shadow:0 6px 18px #0008;touch-action:none}
+#nxDriveControls #nxBrake{background:linear-gradient(145deg,#a93232,#591b22)}
+#nxDriveControls #nxGear{min-width:58px;min-height:58px;background:linear-gradient(145deg,#284f7b,#142b48)}
+#nxDriveControls small{display:block;font-size:10px;opacity:.85}
+@media(max-width:600px){#nxDriveControls{right:9px;bottom:92px;gap:6px}#nxDriveControls button{min-width:58px;min-height:66px;padding:7px;font-size:12px}#nxDriveControls #nxGear{min-width:52px;min-height:54px}#nxEnterCarPrompt{bottom:180px}}
+
 </style>
 </head>
 <body>
@@ -640,7 +650,7 @@ body{
  <button onclick="openDecorMode()" aria-label="Open decor mode"><span>🛋️</span><b>Decor</b></button>
 </div>
 
-<div id="mobileControls" aria-label="Touch movement controls"><div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button><button id="flightButton" onclick="toggleRoadsterFlight()">✈️<small>FLY</small></button></div>
+<div id="mobileControls" aria-label="Touch movement controls"><div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button><button id="flightButton" onclick="toggleRoadsterFlight()">✈️<small>FLY</small></button><button id="nxEnterCarPrompt" onclick="mobileAction()">🚗 ENTER CAR</button><div id="nxDriveControls"><button id="nxThrottle">▲<small>THROTTLE</small></button><button id="nxBrake">▼<small>BRAKE</small></button><button id="nxGear" onclick="nextoriaCycleGear()">D<small>GEAR</small></button></div></div>
 
 <div id="shop">
  <h2 id="shopTitle"></h2>
@@ -4054,7 +4064,8 @@ function animate(){
      msg("Skyloop complete! Back on the track.");
     }
    }else{
-    const forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
+    let forward=keys.arrowup?1:keys.arrowdown?-1:Math.abs(joystick.y)>.12?-joystick.y:0;
+    if(nextoriaGear==="R")forward=-forward;else if(nextoriaGear==="N")forward=0;
     const steer=(keys.arrowleft?1:0)-(keys.arrowright?1:0);
     const stickSteer=Math.abs(joystick.x)>.12?-joystick.x:0;
     const handbrake=!!keys[" "],boost=!!keys.shift;
@@ -4990,6 +5001,62 @@ async function saveNextoriaDashboardProfile(){
  setInterval(()=>{if(gameStarted&&onlineUser&&!nextoriaLiveChannel&&typeof connectNextoriaLiveWorld==="function")connectNextoriaLiveWorld();},1500);
  const worldWaiter=setInterval(()=>{if(!expansionBuilt&&scene&&player&&gameStarted){addExpansionBuildings();clearInterval(worldWaiter);}},500);
 })();
+
+/* NEXTORIA Android vehicle proximity + touch driving */
+let nextoriaGear="D",nextoriaThrottleHeld=false,nextoriaBrakeHeld=false;
+window.nextoriaCycleGear=function(){nextoriaGear=nextoriaGear==="D"?"R":nextoriaGear==="R"?"N":"D";const b=document.getElementById("nxGear");if(b)b.firstChild.textContent=nextoriaGear;msg("Gear: "+(nextoriaGear==="D"?"Drive":nextoriaGear==="R"?"Reverse":"Neutral"));};
+(function(){
+ const enter=document.getElementById("nxEnterCarPrompt"),controls=document.getElementById("nxDriveControls");
+ const throttle=document.getElementById("nxThrottle"),brake=document.getElementById("nxBrake");
+ if(!enter||!controls||!throttle||!brake)return;
+ const hold=(el,key)=>{const on=e=>{e.preventDefault();keys[key]=true;};const off=e=>{if(e)e.preventDefault();keys[key]=false;};el.addEventListener("pointerdown",on);["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(n=>el.addEventListener(n,off));};
+ hold(throttle,"arrowup");hold(brake,"arrowdown");
+ setInterval(()=>{
+  const touch=document.body.classList.contains("touch-device")||("ontouchstart" in window)||navigator.maxTouchPoints>0;
+  if(!touch||!gameStarted){enter.style.display="none";controls.style.display="none";return;}
+  if(driving){enter.style.display="none";controls.style.display="flex";return;}
+  controls.style.display="none";
+  if(!player||insideInterior||shopOpen||phoneOpen){enter.style.display="none";return;}
+  let near=false;[car,...carsOwned.map(c=>c.object)].forEach(v=>{if(v&&distance(player,v)<5)near=true;});
+  enter.style.display=near?"block":"none";
+ },180);
+})();
+
+
+/* NEXTORIA expanded interactive waterways */
+(function(){
+ let attempts=0;
+ const riverWait=setInterval(()=>{
+  attempts++;if(!scene||!gameStarted&&attempts<40)return;
+  clearInterval(riverWait);
+  if(window.nextoriaExtraRiversBuilt)return;window.nextoriaExtraRiversBuilt=true;
+  const waterMat=new THREE.MeshStandardMaterial({color:0x168bc0,roughness:.22,metalness:.12,transparent:true,opacity:.9});
+  const bankMat=new THREE.MeshStandardMaterial({color:0xb49a69,roughness:1});
+  const bridgeMat=new THREE.MeshStandardMaterial({color:0x657786,roughness:.82});
+  function waterway(name,x,z,width,length,angle){
+   const g=new THREE.Group();g.position.set(x,-.13,z);g.rotation.y=angle||0;scene.add(g);
+   const water=new THREE.Mesh(new THREE.PlaneGeometry(width,length,18,50),waterMat.clone());water.rotation.x=-Math.PI/2;water.position.y=.04;g.add(water);
+   const left=new THREE.Mesh(new THREE.BoxGeometry(2,.55,length),bankMat);left.position.set(-width/2-1,-.04,0);g.add(left);
+   const right=left.clone();right.position.x=width/2+1;g.add(right);
+   for(let k=-1;k<=1;k++){
+    const bridge=new THREE.Mesh(new THREE.BoxGeometry(width+9,.65,5),bridgeMat);bridge.position.set(0,.42,k*length*.28);g.add(bridge);
+    const railMat=new THREE.MeshStandardMaterial({color:0xe8bd63,metalness:.55,roughness:.35});
+    for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(width+9,.13,.13),railMat);rail.position.set(0,1.05,k*length*.28+side*2.2);g.add(rail);}
+   }
+   // Dock and interactive riverfront activity point.
+   const dock=new THREE.Group();dock.position.set(width/2+5,.05,-length*.32);g.add(dock);
+   const deck=new THREE.Mesh(new THREE.BoxGeometry(9,.45,13),new THREE.MeshStandardMaterial({color:0x805b3e}));deck.position.y=.35;dock.add(deck);
+   for(let dx of [-3.7,3.7])for(let dz of [-5,5]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,1.5,.35),bankMat);post.position.set(dx,-.25,dz);dock.add(post);}
+   doors.push({object:dock,name:"beach",label:name+" RIVERFRONT"});
+   const sign=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,.18),new THREE.MeshStandardMaterial({color:0x12334c}));sign.position.set(width/2+5,2,-length*.32);g.add(sign);
+  }
+  waterway("DELTA RIVER", -145,-235,22,170,.16);
+  waterway("PORT HARCOURT WATERWAY", 145,-245,25,190,-.12);
+  waterway("PALM CREEK", 255,110,17,125,.72);
+  msg("Three new interactive waterways are now open. Visit the docks for riverfront activities!");
+ },350);
+})();
+
 </script>
 
 </body>
