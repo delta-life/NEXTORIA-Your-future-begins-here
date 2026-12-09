@@ -650,6 +650,7 @@ button:focus-visible{outline:2px solid #42e8ff!important;outline-offset:3px}
    <button onclick="phoneApp('fashion')"><span>👕</span>Fashion</button>
    <button onclick="phoneApp('autos')"><span>🚘</span>Autos</button>
    <button onclick="phoneApp('map')"><span>🗺️</span>City Map</button>
+   <button onclick="phoneApp('nigeriaDrive')"><span>🚕</span>NIGERIA DRIVE</button>
    <button onclick="phoneApp('property')"><span>🏠</span>Properties</button>
    <button onclick="phoneApp('messages')"><span>💬</span>Messages</button>
    <button onclick="phoneApp('social')"><span>💬</span>Social</button>
@@ -1026,6 +1027,7 @@ function phoneApp(app){
  else if(app==="supermarket")openShop("supermarket");
  else if(app==="fashion")openShop("fashion");
  else if(app==="autos")openShop("autos");
+ else if(app==="nigeriaDrive")openNigeriaDrive();
  else if(app==="map"){
   openNextoriaUniverseMap();
  }else if(app==="property")openProperties();
@@ -2150,7 +2152,7 @@ const nextoriaCurrentDestinations=[
  {name:"Entertainment City",tag:"Fun and events",icon:"🎡",x:0,z:108,detail:"NEXTORIA Live Arena, funfair and recreation."},
  {name:"Business District",tag:"Careers and commerce",icon:"🏢",x:-59.5,z:-120,detail:"NEXTORIA Oil & Energy and nearby businesses."},
  {name:"Riverfront Beach",tag:"Coastal leisure",icon:"🏖️",x:70,z:-430,detail:"The existing NEXTORIA beach and waterfront."},
- {name:"Onitsha City",tag:"Connected city",icon:"🌉",x:130,z:-270,detail:"Travel to the existing Onitsha district."},
+ {name:"Onitsha City",tag:"Connected city",icon:"🌉",x:130,z:-270,detail:"Travel to the existing Onitsha district.",fare:35000},
  {name:"Port Harcourt",tag:"Waterfront district",icon:"🌴",x:350,z:-270,detail:"Travel to the existing Port Harcourt district.",fare:45000},
  {name:"Lagos State",tag:"Atlantic megacity",icon:"🌆",x:520,z:620,detail:"Explore the new Lagos-inspired waterfront skyline.",fare:65000},
  {name:"Abuja FCT",tag:"Capital city",icon:"🏛️",x:720,z:620,detail:"Visit the capital district, civic plaza and modern towers.",fare:70000},
@@ -2163,7 +2165,7 @@ function openNextoriaUniverseMap(){
  document.getElementById("shopTitle").innerText="🌐 NEXTORIA UNIVERSE MAP";
  document.getElementById("shopDescription").innerText="Choose a destination in the connected NEXTORIA world.";
  const cards=nextoriaCurrentDestinations.map((d,i)=>'<div class="decor-card" style="min-width:0"><strong>'+d.icon+' '+d.name+'</strong><div class="detail"><b>'+d.tag+'</b><br>'+d.detail+'</div><button class="gold-action" style="width:100%;margin-top:8px" onclick="travelNextoriaDestination('+i+')">TRAVEL HERE</button></div>').join("");
- document.getElementById("shopItems").innerHTML='<div class="ns-hero"><div class="ns-kicker">YOUR WORLD. YOUR LIFE. YOUR STORY.</div><h2>Explore NEXTORIA</h2><p>10 destinations connected through your existing game world.</p></div><div class="ns-grid">'+cards+'</div><div class="ns-notice">Travel uses existing in-game city locations and the flight system. New independent world environments such as Green Valley and Sky Island have not been built yet.</div>';
+ document.getElementById("shopItems").innerHTML='<div class="ns-hero"><div class="ns-kicker">YOUR WORLD. YOUR LIFE. YOUR STORY.</div><h2>Explore NEXTORIA</h2><p>15 destinations connected through your existing game world.</p></div><div class="ns-grid">'+cards+'</div><div class="ns-notice">Travel uses existing in-game city locations and the flight system. New independent world environments such as Green Valley and Sky Island have not been built yet.</div>';
  document.getElementById("message").innerText="";
 }
 function travelNextoriaDestination(index){
@@ -5048,6 +5050,20 @@ async function saveNextoriaDashboardProfile(){
 .nx-vehicle-title strong{color:#f7f9fc}
 .nx-vehicle-card .price{font-weight:900;color:#ffdf9a}
 
+
+/* NIGERIA DRIVE phone transport app */
+.nxd-hero{padding:17px;border:1px solid rgba(93,194,235,.28);border-radius:17px;background:radial-gradient(circle at 90% 0%,rgba(49,163,205,.22),transparent 52%),linear-gradient(140deg,rgba(16,64,91,.72),rgba(255,255,255,.035));margin-bottom:13px}
+.nxd-hero .nxd-kicker{font-size:9px;letter-spacing:2px;color:#8ee4ff;font-weight:900}
+.nxd-hero h3{font-size:22px;margin:7px 0;color:#f4fbff;letter-spacing:.5px}
+.nxd-hero p{font-size:11px;line-height:1.55;color:#b8ccda;margin:0}
+.nxd-section{margin:15px 0 8px;color:#8ee4ff;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.nxd-card{padding:14px!important;border:1px solid rgba(116,197,224,.2)!important;border-radius:14px!important;background:linear-gradient(135deg,rgba(20,58,79,.82),rgba(255,255,255,.035))!important}
+.nxd-card strong{color:#f3faff;font-size:14px}
+.nxd-card .detail{color:#afc5d4;font-size:11px;line-height:1.55;margin-top:5px}
+.nxd-card button{width:100%;margin-top:10px;padding:11px 12px;border:1px solid rgba(121,215,244,.25);border-radius:10px;background:linear-gradient(135deg,#176b8b,#12445f);color:white;font-size:11px;font-weight:900;letter-spacing:.5px}
+.nxd-card button:disabled{opacity:.4}
+.nxd-price{color:#9de9ff;font-weight:900}
+
 </style>
 <button id="nxIslandReturn" type="button">← RETURN TO NEXTORIA CITY</button>
 <div id="nxHomeInviteToast" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:1300;width:min(360px,92vw);padding:14px;border:1px solid #e8bd63;border-radius:14px;background:rgba(7,19,33,.97);color:#fff;box-shadow:0 12px 32px #0008;text-align:center"><strong style="color:#ffe2a0">🏠 HOME INVITATION</strong><div id="nxHomeInviteText" style="margin:8px 0;font-size:13px">A player invited you.</div><button type="button" onclick="nextoriaAcceptHomeInvite()">ACCEPT INVITE</button><button type="button" onclick="nextoriaDeclineHomeInvite()">DECLINE</button></div>
@@ -5367,6 +5383,85 @@ window.nextoriaCycleGear=function(){nextoriaGear=nextoriaGear==="D"?"R":nextoria
   msg("Three new interactive waterways are now open. Visit the docks for riverfront activities!");
  },350);
 })();
+
+
+/* NIGERIA DRIVE — original NEXTORIA transport app */
+const nextoriaDriveDestinations = [
+ {name:"Delta State",icon:"🌴",x:0,z:5,fare:0},
+ ...nextoriaCurrentDestinations.filter(d=>d.name!=="Metro City").map(d=>({name:d.name,icon:d.icon,x:d.x,z:d.z,fare:d.fare||35000}))
+];
+window.openNigeriaDrive=function(){
+ shopOpen=true;currentShop="nigeria-drive";document.getElementById("shop").style.display="block";
+ document.getElementById("shopTitle").innerText="🚕 NIGERIA DRIVE";
+ document.getElementById("shopDescription").innerText="Your NEXTORIA ride app. Choose how you want to move.";
+ const owned=carsOwned.map((v,i)=>'<div class="nxd-card"><strong>🚘 '+String(v.name).replace(/[&<>"]/g,'')+'</strong><div class="detail">Your personal vehicle · Ready in your garage.</div><button onclick="nextoriaDriveOwned('+i+')">DRIVE THIS VEHICLE</button></div>').join("");
+ const flights=nextoriaDriveDestinations.filter(d=>d.name!=="Delta State").map(d=>'<div class="nxd-card"><strong>'+d.icon+' '+d.name+'</strong><div class="detail">NEXTORIA Airways · Flight fare: <span class="nxd-price">₦'+Number(d.fare).toLocaleString("en-NG")+' VM</span></div><button onclick="nextoriaDriveFlight(\''+d.name+'\')">BOOK FLIGHT</button></div>').join("");
+ const drivers=nextoriaDriveDestinations.map((d,i)=>'<div class="nxd-card"><strong>'+d.icon+' '+d.name+'</strong><div class="detail">Chauffeur service · Estimated virtual fare: <span class="nxd-price">₦'+nextoriaDriverFare(d).toLocaleString("en-NG")+' VM</span></div><button onclick="nextoriaBookDriver('+i+')">HIRE A DRIVER</button></div>').join("");
+ document.getElementById("shopItems").innerHTML=
+ '<div class="nxd-hero"><div class="nxd-kicker">MOVE YOUR WAY · NEXTORIA TRANSPORT</div><h3>NIGERIA DRIVE</h3><p>Drive your own ride, book a flight between connected destinations, or hire an NPC chauffeur for a road journey. All fares use fictional NEXTORIA Naira (VM).</p></div>'+
+ '<div class="nxd-section">🚗 OPTION 1 · DRIVE MYSELF</div>'+
+ (owned||'<div class="nxd-card"><strong>Your garage is waiting</strong><div class="detail">You have no purchased vehicle yet. Visit NTRUDER AUTOS to get your first car.</div><button onclick="closeShop();openShop(\'autos\')">OPEN NTRUDER AUTOS</button></div>')+
+ '<div class="nxd-card"><strong>🚙 Starter vehicle</strong><div class="detail">Use your original NEXTORIA starter car.</div><button onclick="nextoriaDriveStarter()">DRIVE STARTER CAR</button></div>'+
+ '<div class="nxd-section">✈️ OPTION 2 · FLY TO ANOTHER CITY</div>'+flights+
+ '<div class="nxd-section">🧑‍✈️ OPTION 3 · HIRE A DRIVER</div>'+drivers+
+ '<div class="detail" style="margin:12px 2px">Driver journeys are simulated inside the game world. Flights use the existing NEXTORIA passenger aircraft system. No real-world transport or payments are involved.</div>';
+ document.getElementById("message").innerText="";
+};
+function nextoriaDriverFare(d){
+ if(!player)return 15000;
+ const dist=Math.hypot(Number(d.x)-player.position.x,Number(d.z)-player.position.z);
+ return Math.max(12000,Math.round(10000+dist*22));
+}
+window.nextoriaDriveOwned=function(i){
+ if(driving)return msg("You are already driving a vehicle.");
+ const v=carsOwned[Number(i)];if(!v||!v.object)return msg("That vehicle is no longer available.");
+ driveOwnedCar(Number(i));
+};
+window.nextoriaDriveStarter=function(){
+ if(driving)return msg("You are already driving a vehicle.");
+ if(!car)return msg("Your starter vehicle is not available.");
+ drivingVehicle=car;driving=true;flying=false;player.visible=false;updateFlightButton();closeShop();
+ msg("You are driving your NEXTORIA starter car. Use the arrow keys to move.");
+};
+window.nextoriaDriveFlight=function(name){
+ const d=nextoriaDriveDestinations.find(x=>x.name===name);if(!d)return;
+ if(!d.fare)return visitCityPlace(d.x,d.z,d.name);
+ startCityFlight(d.name,d.x,d.z,d.fare);
+};
+window.nextoriaBookDriver=function(i){
+ const d=nextoriaDriveDestinations[Number(i)];if(!d||!player||!scene)return;
+ if(window.nextoriaDriverJourney)return msg("Your chauffeur is already taking you somewhere.");
+ if(driving)return msg("Park your current vehicle before hiring a driver.");
+ if(window.nextoriaPassengerFlight)return msg("Wait for your current flight to land first.");
+ const fare=nextoriaDriverFare(d);
+ if(money<fare)return msg("You need ₦"+fare.toLocaleString("en-NG")+" VM for this chauffeur journey.");
+ if(insideInterior)exitInterior();
+ const start={x:player.position.x,z:player.position.z},end={x:d.x,z:d.z};
+ const taxi=makeCar(0x1685a8,"sedan");
+ taxi.position.set(start.x,0,start.z);taxi.rotation.y=Math.atan2(end.x-start.x,end.z-start.z);
+ const driverBody=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.35),new THREE.MeshStandardMaterial({color:0x244b6a,roughness:.8}));
+ driverBody.position.set(0,1.2,-.25);taxi.add(driverBody);
+ const driverHead=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:0x8b5939}));
+ driverHead.position.set(0,1.62,-.25);taxi.add(driverHead);
+ scene.add(taxi);money-=fare;updateMoney();closeShop();player.visible=false;
+ const ride={taxi,name:d.name,start,end,began:performance.now(),duration:Math.min(12500,5500+Math.hypot(end.x-start.x,end.z-start.z)*3.2)};
+ window.nextoriaDriverJourney=ride;
+ msg("🚕 Your NEXTORIA chauffeur is on the way to "+d.name+". Fare: ₦"+fare.toLocaleString("en-NG")+" VM.");
+ function animateDriver(now){
+  if(window.nextoriaDriverJourney!==ride)return;
+  const p=Math.min(1,(now-ride.began)/ride.duration),e=p*p*(3-2*p);
+  const bend=Math.sin(p*Math.PI)*Math.min(18,Math.hypot(end.x-start.x,end.z-start.z)*.035);
+  taxi.position.set(start.x+(end.x-start.x)*e+bend*.35,0,start.z+(end.z-start.z)*e-bend);
+  taxi.rotation.y=Math.atan2(end.x-start.x,end.z-start.z);
+  if(camera){camera.position.lerp(new THREE.Vector3(taxi.position.x-13,7,taxi.position.z+17),.08);camera.lookAt(taxi.position.x,1,taxi.position.z);}
+  if(p<1){requestAnimationFrame(animateDriver);return;}
+  scene.remove(taxi);player.position.set(end.x,0,end.z+9);player.visible=true;
+  window.nextoriaDriverJourney=null;cameraMode="chase";
+  if(camera){camera.position.set(player.position.x,7,player.position.z+12);camera.lookAt(player.position);}
+  msg("Your chauffeur has arrived in "+d.name+". Enjoy your visit!");
+ }
+ requestAnimationFrame(animateDriver);
+};
 
 </script>
 
