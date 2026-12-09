@@ -2151,7 +2151,12 @@ const nextoriaCurrentDestinations=[
  {name:"Business District",tag:"Careers and commerce",icon:"🏢",x:-59.5,z:-120,detail:"NEXTORIA Oil & Energy and nearby businesses."},
  {name:"Riverfront Beach",tag:"Coastal leisure",icon:"🏖️",x:70,z:-430,detail:"The existing NEXTORIA beach and waterfront."},
  {name:"Onitsha City",tag:"Connected city",icon:"🌉",x:130,z:-270,detail:"Travel to the existing Onitsha district."},
- {name:"Port Harcourt",tag:"Waterfront district",icon:"🌴",x:350,z:-270,detail:"Travel to the existing Port Harcourt district."}
+ {name:"Port Harcourt",tag:"Waterfront district",icon:"🌴",x:350,z:-270,detail:"Travel to the existing Port Harcourt district.",fare:45000},
+ {name:"Lagos State",tag:"Atlantic megacity",icon:"🌆",x:520,z:620,detail:"Explore the new Lagos-inspired waterfront skyline.",fare:65000},
+ {name:"Abuja FCT",tag:"Capital city",icon:"🏛️",x:720,z:620,detail:"Visit the capital district, civic plaza and modern towers.",fare:70000},
+ {name:"Enugu State",tag:"Coal City",icon:"🌳",x:920,z:620,detail:"Discover the green eastern city district.",fare:55000},
+ {name:"Kano State",tag:"Northern heritage city",icon:"🕌",x:1120,z:620,detail:"Explore the northern market quarter and heritage gates.",fare:80000},
+ {name:"Calabar",tag:"Coastal resort city",icon:"🏝️",x:1320,z:620,detail:"Visit the southern resort boulevard and marina.",fare:60000}
 ];
 function openNextoriaUniverseMap(){
  shopOpen=true;currentShop="universe-map";document.getElementById("shop").style.display="block";
@@ -2163,8 +2168,7 @@ function openNextoriaUniverseMap(){
 }
 function travelNextoriaDestination(index){
  const d=nextoriaCurrentDestinations[index];if(!d)return;
- if(index===8){bookCityFlight(d.name,d.x,d.z,35000);return;}
- if(index===9){bookCityFlight(d.name,d.x,d.z,45000);return;}
+ if(d.fare){bookCityFlight(d.name,d.x,d.z,d.fare);return;}
  visitCityPlace(d.x,d.z,d.name);
 }
 
@@ -5141,6 +5145,54 @@ async function saveNextoriaDashboardProfile(){
   buildShop(205,44,0x4d657e,"office","NEXTORIA BUSINESS CENTRE");
   buildShop(250,44,0x5b6575,"dealership","NTRUDER AUTO GALLERY");
   addCruiseShip();addIsland();renderBuildProjects();
+  // NEXTORIA NATIONAL EXPANSION: five explorable state-inspired city districts.
+  window.nextoriaNationalFlyovers=window.nextoriaNationalFlyovers||[];
+  const nationalCities=[
+   {x:520,z:620,name:"LAGOS",color:0x4e91b8,tag:"ATLANTIC CITY"},
+   {x:720,z:620,name:"ABUJA",color:0xb7a27c,tag:"CAPITAL DISTRICT"},
+   {x:920,z:620,name:"ENUGU",color:0x5d9867,tag:"COAL CITY"},
+   {x:1120,z:620,name:"KANO",color:0xc28b55,tag:"NORTHERN GATE"},
+   {x:1320,z:620,name:"CALABAR",color:0x4a9e9b,tag:"COASTAL RESORT"}
+  ];
+  box(920,.03,620,900,.12,18,0x303943);
+  for(const c of nationalCities){
+   // Avenue, civic plaza, three skyline buildings and a readable district sign.
+   box(c.x,.04,620,125,.12,15,0x343b43);
+   box(c.x,.08,646,56,.16,34,0x8b969d);
+   for(let k=0;k<3;k++){
+    const bx=c.x-38+k*38,h= k===1?28:17+k*3;
+    box(bx,h/2,580,19,h,18,c.color);
+    box(bx,h+.35,580,20,.7,19,0x263d52);
+    for(let wy=4;wy<h-2;wy+=4)for(let wx=-6;wx<=6;wx+=6)box(bx+wx,wy,570.7,.9,1.35,.12,0x9bd8ed);
+   }
+   box(c.x,2.5,655,18,5,1,0x173a54);
+   box(c.x,5.25,655,18,.35,1,0xe8bd63);
+   const signCanvas=document.createElement("canvas");signCanvas.width=512;signCanvas.height=128;
+   const signCtx=signCanvas.getContext("2d");signCtx.fillStyle="#10283d";signCtx.fillRect(0,0,512,128);
+   signCtx.fillStyle="#f1d18a";signCtx.font="bold 48px Arial";signCtx.textAlign="center";signCtx.fillText(c.name+" STATE",256,56);
+   signCtx.fillStyle="#ffffff";signCtx.font="24px Arial";signCtx.fillText(c.tag,256,96);
+   const signTex=new THREE.CanvasTexture(signCanvas);
+   const sign=new THREE.Mesh(new THREE.PlaneGeometry(17,4.25),new THREE.MeshBasicMaterial({map:signTex,transparent:false}));
+   sign.position.set(c.x,8.5,654.35);scene.add(sign);
+  }
+  // Three elevated, driveable-looking city flyovers with pillars, rails and amber lane lights.
+  const flyoverSites=[{x:620,z:620,name:"LAGOS COASTAL FLYOVER"},{x:920,z:620,name:"ENUGU CENTRAL FLYOVER"},{x:1220,z:620,name:"CALABAR MARINA FLYOVER"}];
+  for(const site of flyoverSites){
+   box(site.x,6.2,site.z,13,1.1,150,0x343d49);
+   for(const side of [-1,1]){
+    box(site.x+side*6.25,7.05,site.z, .35,1.1,150,0xaab8c4);
+    for(let p=-66;p<=66;p+=22)box(site.x+side*4,7.02,site.z+p,1.3,.08,1.2,0xe8bd63);
+   }
+   for(let p=-55;p<=55;p+=27){
+    box(site.x,3.1,site.z+p,2.4,6.2,2.4,0xb9c4ce);
+    box(site.x,6.35,site.z+p,4,.35,15,0xd2dce4);
+   }
+   for(const side of [-1,1]){
+    box(site.x+side*9,3.5,site.z-72,.35,7,.35,0x667987);
+    box(site.x+side*9,7.1,site.z-72,3,.2,1.4,0xffe3a0);
+   }
+   window.nextoriaNationalFlyovers.push(site);
+  }
  }
  function cruiseMenu(){
   shopOpen=true;currentShop="nextoria-cruise";document.getElementById("shop").style.display="block";
