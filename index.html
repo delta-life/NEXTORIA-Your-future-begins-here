@@ -2152,7 +2152,7 @@ function nextoriaMakeTileTexture(base,accent,count,kind){
  }
  ctx.globalAlpha=1;
  const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
- texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer?.capabilities?.getMaxAnisotropy?.()||1);
  return texture;
 }
 let nextoriaSurfaceTextures=null;
