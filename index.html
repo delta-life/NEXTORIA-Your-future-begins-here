@@ -1811,6 +1811,17 @@ function makeFerry(color=0xe8edf2){
  for(const x of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.BoxGeometry(.08,.9,3.5),new THREE.MeshStandardMaterial({color:0x70c9e8,metalness:.45,roughness:.15}));w.position.set(x,1.5,1);boat.add(w);}
  boat.userData.vehicleStyle="boat";boat.userData.maxSpeedKmh=65;return boat;
 }
+
+function nextoriaAddVehicleNameplate(vehicle,label,brand="NTRUDER AUTOS"){
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=112;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="rgba(4,14,26,.9)";ctx.fillRect(0,0,512,112);
+ ctx.strokeStyle="#e8c879";ctx.lineWidth=5;ctx.strokeRect(4,4,504,104);
+ ctx.textAlign="center";ctx.fillStyle="#ffe5a5";ctx.font="bold 34px Arial";ctx.fillText(String(label).toUpperCase().slice(0,26),256,48);
+ ctx.fillStyle="#8bd8ff";ctx.font="bold 19px Arial";ctx.fillText(String(brand).toUpperCase().slice(0,34),256,82);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),transparent:true,depthTest:false}));
+ sprite.scale.set(4.1,.9,1);sprite.position.set(0,3.4,0);sprite.userData.vehicleNameplate=true;vehicle.add(sprite);return sprite;
+}
 function makeCar(color,style="sedan"){
  const g=new THREE.Group();
  g.userData.vehicleStyle=style;
@@ -1916,6 +1927,74 @@ function makeCar(color,style="sedan"){
  }
  for(const side of [-1,1])piece(.045,.025,v.body[2]*.24,side*v.body[0]*.27,1.22,-v.body[2]*.28,chrome);
  piece(v.body[0]*.56,.08,.08,0,.92,v.body[2]/2+.1,red);
+ // Model-specific exterior details so each vehicle class has its own silhouette.
+ const blackTrim=new THREE.MeshStandardMaterial({color:0x101820,metalness:.35,roughness:.48});
+ const carbon=new THREE.MeshStandardMaterial({color:0x20252b,metalness:.58,roughness:.34});
+ const amber=new THREE.MeshStandardMaterial({color:0xffa52b,emissive:0x6b3100,emissiveIntensity:.28});
+ const frontZ=-v.body[2]/2-.18,rearZ=v.body[2]/2+.16;
+ if(style==="supercar"||style==="sport"||style==="roadster"){
+  // Low front splitter, sculpted air intakes and rear diffuser.
+  piece(v.body[0]*.94,.12,.48,0,.39,frontZ-.12,carbon);
+  for(const side of [-1,1]){
+   piece(.5,.3,.1,side*.82,.7,frontZ,blackTrim);
+   piece(.28,.09,.08,side*.83,1.02,frontZ-.02,lamp);
+   piece(.42,.12,.1,side*.88,.52,rearZ,red);
+  }
+  piece(v.body[0]*.72,.1,.42,0,.36,rearZ+.08,carbon);
+  if(style==="supercar"){
+   for(const side of [-1,1])piece(.22,.34,.12,side*1.02,.7,.45,blackTrim);
+   piece(1.75,.12,.42,0,1.08,rearZ+.22,paint);
+  }
+  if(style==="sport"){
+   for(const side of [-1,1])piece(.18,.28,.55,side*1.13,.65,.15,blackTrim);
+  }
+  for(let side=-1;side<=1;side+=2){
+   const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,12),chrome);
+   pipe.rotation.x=Math.PI/2;pipe.position.set(side*.58,.48,rearZ+.12);g.add(pipe);
+  }
+ }
+ if(style==="suv"||style==="luxurySUV"){
+  // Taller SUV stance, roof rails, running boards and rear glass trim.
+  for(const side of [-1,1]){
+   piece(.1,.1,v.roof[2]*.92,side*.72,v.roofY+v.roof[1]/2+.09,v.roofZ,chrome);
+   piece(.16,.18,v.body[2]*.62,side*(v.body[0]/2+.1),.32,0,blackTrim);
+   piece(.12,.3,.12,side*1.18,.56,frontZ,amber);
+  }
+  piece(v.body[0]*.76,.12,.1,0,.58,rearZ,blackTrim);
+ }
+ if(style==="gclass"){
+  // Squared-off off-road identity: raised bumpers, corner lamps and side steps.
+  piece(v.body[0]*1.04,.2,.28,0,.45,frontZ,blackTrim);
+  piece(v.body[0]*1.04,.2,.28,0,.45,rearZ,blackTrim);
+  for(const side of [-1,1]){
+   piece(.16,.24,.16,side*1.32,1.12,frontZ,amber);
+   piece(.14,.16,.14,side*1.32,1.12,rearZ,red);
+   piece(.16,.14,v.body[2]*.72,side*1.43,.36,0,chrome);
+  }
+ }
+ if(style==="pickup"){
+  // Open cargo bed with raised side walls and tailgate.
+  piece(1.95,.14,1.35,0,1.12,1.42,blackTrim);
+  for(const side of [-1,1])piece(.12,.42,1.55,side*1.12,1.25,1.42,paint);
+  piece(2.1,.42,.12,0,1.24,2.12,paint);
+  piece(2.05,.12,.12,0,1.02,.68,blackTrim);
+ }
+ if(style==="van"){
+  for(const side of [-1,1]){
+   piece(.08,.56,1.12,side*1.1,1.45,.35,glass);
+   piece(.1,.12,1.5,side*1.1,1.9,.35,chrome);
+  }
+  piece(1.9,.1,.12,0,1.82,rearZ,chrome);
+ }
+ // Subtle metallic NEXTORIA maker plate on the front fascia.
+ const plateCanvas=document.createElement("canvas");plateCanvas.width=256;plateCanvas.height=64;
+ const plateCtx=plateCanvas.getContext("2d");
+ plateCtx.fillStyle="#101a27";plateCtx.fillRect(0,0,256,64);
+ plateCtx.fillStyle="#e8c879";plateCtx.font="bold  thirtypx Arial";
+ plateCtx.font="bold 30px Arial";plateCtx.textAlign="center";plateCtx.fillText("NEXTORIA",128,43);
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(.72,.18),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(plateCanvas)}));
+ plate.position.set(0,.79,frontZ-.055);g.add(plate);
+
 // Visual-only rocket-style landing exhaust for the Tesla Roadster.
 const exhaust=new THREE.Group();
 exhaust.position.set(0,-.38,v.body[2]/2+.35);
@@ -2761,12 +2840,14 @@ function makeCity(){
  }
 
  // NTRUDER AUTOS display vehicles
- let display1=makeCar(0x1769dd);
+ let display1=makeCar(0x1769dd,"sport");
  display1.position.set(26,0,-22);
+ nextoriaAddVehicleNameplate(display1,"NTRUDER SPORT GT","NTRUDER AUTOS");
  scene.add(display1);
 
- let display2=makeCar(0xcc2222);
+ let display2=makeCar(0xcc2222,"luxurySUV");
  display2.position.set(34,0,-22);
+ nextoriaAddVehicleNameplate(display2,"NTRUDER LUXURY SUV","NTRUDER AUTOS");
  scene.add(display2);
 
  // Parked emergency and public transport fleet.
