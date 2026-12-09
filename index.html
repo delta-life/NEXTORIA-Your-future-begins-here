@@ -3008,6 +3008,59 @@ function upgradeCityGraphics(){
  road(0,164,400,10,true);
  road(-196,0,10,340,false);
  road(196,0,10,340,false);
+
+ // CITY-TO-CRUISE CONNECTOR: extend the street network beyond the downtown
+ // perimeter so the cruise terminal is reachable by road, not just fast travel.
+ // Three northbound avenues and two cross streets create connected blocks.
+ road(0,-215,390,8,true);
+ road(0,-275,390,8,true);
+ road(0,-335,390,8,true);
+ road(-100,-277,8,226,false);
+ road(100,-277,8,226,false);
+ road(193,-277,11,226,false);
+ road(0,-390,400,12,true);
+
+ // Mark the long terminal approach with a clear centre line and lane edges.
+ for(let z=-378;z<=-176;z+=14){
+  for(const x of [188,198]){
+   const edge=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,7),detailMat(0xf5e7b5));
+   edge.position.set(x,.105,z);scene.add(edge);
+  }
+ }
+ for(let x=-188;x<=188;x+=14){
+  const dash=new THREE.Mesh(new THREE.BoxGeometry(7,.035,.18),detailMat(0xf5e7b5));
+  dash.position.set(x,.105,-390);scene.add(dash);
+ }
+
+ // Illuminated terminal approach: paired streetlights guide drivers north.
+ for(let z=-185;z>=-375;z-=32){
+  for(const side of [-1,1]){
+   const lx=193+side*8,lz=z;
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,6,7),detailMat(0x354555,.55,.55));
+   pole.position.set(lx,3,lz);scene.add(pole);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(1.4,.1,.1),detailMat(0x354555,.55,.55));
+   arm.position.set(lx+side*.55,5.8,lz);scene.add(arm);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.65,.16,.42),new THREE.MeshBasicMaterial({color:0xffe6b0}));
+   lamp.position.set(lx+side*1.1,5.72,lz);scene.add(lamp);
+  }
+ }
+ // Roadside greenery and a small terminal-direction sign at the junction.
+ for(let z=-205;z>=-355;z-=50){
+  const planter=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,5),detailMat(0x416b4a,.9,.05));
+  planter.position.set(178,.1,z);scene.add(planter);
+ }
+ const terminalSign=new THREE.Group();
+ const signPost=new THREE.Mesh(new THREE.BoxGeometry(.22,4,.22),detailMat(0x52616e,.6,.35));
+ signPost.position.set(0,2,0);terminalSign.add(signPost);
+ const signBoard=new THREE.Mesh(new THREE.BoxGeometry(8,2.1,.3),detailMat(0x123c35,.45,.2));
+ signBoard.position.set(3.7,4.4,0);terminalSign.add(signBoard);
+ const signText=document.createElement("canvas");signText.width=512;signText.height=128;
+ const signCtx=signText.getContext("2d");signCtx.fillStyle="#123c35";signCtx.fillRect(0,0,512,128);
+ signCtx.fillStyle="#fff4cf";signCtx.font="bold 48px Arial";signCtx.textAlign="center";signCtx.fillText("CRUISE TERMINAL  →",256,82);
+ const signTexture=new THREE.CanvasTexture(signText);signTexture.colorSpace=THREE.SRGBColorSpace;
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(7.8,1.95),new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide}));
+ signFace.position.set(3.7,4.4,.17);terminalSign.add(signFace);
+ terminalSign.position.set(177,.05,-180);scene.add(terminalSign);
  // Painted centre lines and edge guidance on the outer boulevards.
  for(let x=-188;x<=188;x+=14){
   for(const z of [-164,164]){
