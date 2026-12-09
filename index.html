@@ -4537,6 +4537,103 @@ window.addEventListener("resize",()=>{
  });
 })();
 
+
+/* NEXTORIA STATE AIRPORT ARRIVALS + PRIVATE HOME HELICOPTER */
+(function(){
+ const stateNames=new Set(["Onitsha City","Port Harcourt","Lagos State","Abuja FCT","Enugu State","Kano State","Calabar"]);
+ let arrivalAirport=null,arrivalTerminal=null,activeChopper=null;
+ const css=document.createElement("style");
+ css.textContent=".nx-airport-hero{padding:17px;border:1px solid rgba(232,189,99,.32);border-radius:15px;background:linear-gradient(130deg,rgba(24,74,105,.7),rgba(8,25,42,.9));margin-bottom:12px}.nx-airport-hero h3{margin:7px 0;color:#ffebba;font-size:20px}.nx-airport-hero p,.nx-airport-card .detail{color:#c0cfdd;font-size:12px;line-height:1.55}.nx-airport-card{padding:14px;margin:9px 0;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.045)}.nx-airport-card strong{color:#fff}.nx-airport-price{color:#ffdf91;font-weight:900}";
+ document.head.appendChild(css);
+ function makeArrivalTerminal(x,z,name){
+  if(arrivalTerminal)scene.remove(arrivalTerminal);
+  const g=new THREE.Group();g.position.set(x-27,0,z+18);scene.add(g);arrivalTerminal=g;
+  const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72});
+  const box=(w,h,d,px,py,pz,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  box(27,.6,15,0,.3,0,0x687b89);box(22,5,9,0,3,-7,0xdce5e9);box(23,.55,10,0,5.75,-7,0x244b6b);
+  for(let px of [-8,-4,0,4,8])box(2.6,2.4,.16,px,3.1,-2.4,0x397b9b);
+  box(34,.12,22,0,.04,13,0x303b45);
+  for(let px of [-12,12]){box(.35,2,.35,px,1,13,0xe8bd63);box(1.4,.12,1.4,px,2,13,0xffe4a0);}
+  g.userData.airportName=name;return g;
+ }
+ function openArrivalPanel(){
+  if(!arrivalAirport)return;
+  shopOpen=true;currentShop="airport-arrival";document.getElementById("shop").style.display="block";
+  document.getElementById("shopTitle").innerText="🛬 "+arrivalAirport.name+" AIRPORT";
+  document.getElementById("shopDescription").innerText="Your flight has landed. Complete airport arrival and choose your onward journey.";
+  const homes=(ownedProperties||[]).map(i=>{
+   const p=propertyCatalog[i];if(!p)return "";
+   return '<div class="nx-airport-card"><strong>🏡 '+p.name+'</strong><div class="detail">Your owned NEXTORIA home · Private helicopter transfer from this airport.</div><div class="nx-airport-price">Chopper fare: up to ₦100,000,000 VM</div><button onclick="nextoriaBookHomeChopper('+i+')">🚁 BOOK CHOPPER TO MY HOME</button></div>';
+  }).join("");
+  document.getElementById("shopItems").innerHTML='<div class="nx-airport-hero"><div class="nxd-kicker">NEXTORIA AIRPORT SERVICES</div><h3>Welcome to '+arrivalAirport.name+'</h3><p>Arrival gate · Baggage claim · Ground transport · Private helicopter desk</p><p>Choose a private helicopter transfer to one of your owned homes. Every fare is capped at ₦100,000,000 VM.</p></div><div class="nx-airport-card"><strong>🧳 ARRIVAL SERVICES</strong><div class="detail">Your virtual flight is complete. You are now at the destination airport terminal.</div><button onclick="nextoriaAirportContinue()">🚶 EXIT TO AIRPORT FORECOURT</button></div><div class="nxd-section">🚁 PRIVATE HELICOPTER TRANSFERS</div>'+(homes||'<div class="nx-airport-card"><strong>No owned home found</strong><div class="detail">Visit NEXTORIA Properties in the city and purchase a home first. Then book a helicopter transfer to it.</div><button onclick="closeShop();openProperties()">🏠 BROWSE PROPERTIES</button></div>')+'<div class="detail">All travel, homes and fares are fictional NEXTORIA game features, not real-world bookings.</div>';
+  document.getElementById("message").innerText="You have arrived at "+arrivalAirport.name+" Airport.";
+ }
+ window.nextoriaAirportContinue=function(){
+  if(!arrivalAirport)return;closeShop();
+  player.position.set(arrivalAirport.x,0,arrivalAirport.z+17);player.visible=true;
+  if(camera){camera.position.set(player.position.x,7,player.position.z+12);camera.lookAt(player.position);}
+  msg("You are outside "+arrivalAirport.name+" Airport. Use the airport transport desk on your phone to book a home transfer.");
+ };
+ window.nextoriaBookHomeChopper=function(index){
+  if(!arrivalAirport||!player||!scene)return;
+  const homeIndex=Number(index),home=propertyCatalog[homeIndex];
+  if(!home||!(ownedProperties||[]).includes(homeIndex))return msg("That property is not one of your owned homes.");
+  if(activeChopper)return msg("Your private helicopter transfer is already in progress.");
+  const door=(doors||[]).find(d=>d.name==="property"&&Number(d.propertyIndex)===homeIndex);
+  if(!door||!door.object)return msg("The home landing point for this property is not available in this district yet.");
+  const target=door.object.position.clone();target.y=0;target.z+=9;
+  const start=new THREE.Vector3(arrivalAirport.x,0,arrivalAirport.z+17);
+  const distance=start.distanceTo(target),fare=Math.min(100000000,Math.round(25000000+distance*8500));
+  if(money<fare)return msg("You need ₦"+fare.toLocaleString("en-NG")+" VM for this helicopter ride.");
+  money-=fare;updateMoney();closeShop();player.visible=false;
+  const heli=makeHelicopter(0x183f61,1.15);heli.position.copy(start);heli.position.y=10;scene.add(heli);activeChopper=heli;
+  const began=performance.now(),duration=Math.min(15000,6500+distance*2.2);
+  msg("🚁 Private NEXTORIA chopper booked to "+home.name+". Fare: ₦"+fare.toLocaleString("en-NG")+" VM.");
+  function fly(now){
+   if(activeChopper!==heli)return;
+   const p=Math.min(1,(now-began)/duration),e=p*p*(3-2*p);
+   heli.position.set(start.x+(target.x-start.x)*e,10+Math.sin(p*Math.PI)*9,start.z+(target.z-start.z)*e);
+   heli.rotation.y=Math.atan2(target.x-start.x,target.z-start.z);
+   if(camera){camera.position.lerp(heli.position.clone().add(new THREE.Vector3(-17,9,21)),.09);camera.lookAt(heli.position);}
+   if(p<1){requestAnimationFrame(fly);return;}
+   scene.remove(heli);activeChopper=null;arrivalAirport=null;
+   player.position.copy(target);player.visible=true;cameraMode="chase";
+   if(camera){camera.position.set(player.position.x,7,player.position.z+12);camera.lookAt(player.position);}
+   msg("🏡 Your helicopter has landed at "+home.name+". Welcome home!");
+  }
+  requestAnimationFrame(fly);
+ };
+ startCityFlight=function(name,x,z,fare){
+  const crossState=stateNames.has(name);
+  if(money<fare)return msg("You need ₦"+fare.toLocaleString("en-NG")+" for this flight.");
+  if(window.nextoriaPassengerFlight)return msg("A flight is already in progress.");
+  if(arrivalAirport)return msg("Finish your current airport arrival first.");
+  money-=fare;updateMoney();if(insideInterior)exitInterior();driving=false;drivingVehicle=null;flying=false;closeShop();
+  const jet=createPassengerJet();jet.position.set(-175,34,-230);jet.rotation.y=-Math.PI/2;scene.add(jet);
+  window.nextoriaPassengerFlight={jet,name,x,z,start:Date.now(),duration:6500,crossState};
+  player.visible=false;msg("✈️ Boarding NEXTORIA Airways. Your flight is preparing for "+name+".");
+ };
+ updatePassengerFlight=function(){
+  const flight=window.nextoriaPassengerFlight;if(!flight||!camera)return;
+  const p=Math.min(1,(Date.now()-flight.start)/flight.duration),ease=p*p*(3-2*p);
+  flight.jet.position.set(-175+(flight.x+175)*ease,34+Math.sin(p*Math.PI)*7,-230+(flight.z+230)*ease);
+  camera.position.lerp(flight.jet.position.clone().add(new THREE.Vector3(-24,10,8)),.12);camera.lookAt(flight.jet.position);
+  if(p>=1){
+   scene.remove(flight.jet);window.nextoriaPassengerFlight=null;cameraMode="chase";
+   if(flight.crossState){
+    arrivalAirport={name:flight.name,x:flight.x-27,z:flight.z+18};makeArrivalTerminal(flight.x,flight.z,flight.name);
+    player.position.set(arrivalAirport.x,0,arrivalAirport.z+17);player.visible=true;
+    camera.position.set(player.position.x,9,player.position.z+17);camera.lookAt(player.position);
+    openArrivalPanel();msg("🛬 Welcome to "+flight.name+". You have landed at the destination airport.");
+   }else{
+    player.position.set(flight.x,0,flight.z+9);player.visible=true;
+    camera.position.set(player.position.x,7,player.position.z+12);camera.lookAt(player.position);
+    msg("✈️ Your passenger flight has landed in "+flight.name+". Welcome!");
+   }
+  }
+ };
+})();
+
 </script>
 
 <script>
