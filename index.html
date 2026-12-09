@@ -4953,6 +4953,16 @@ async function saveNextoriaDashboardProfile(){
 .nx-exp-card{background:linear-gradient(145deg,#102c45,#0a192a);border:1px solid #d5ad61;border-radius:13px;padding:13px;margin:10px 0;color:#eef4f8}
 .nx-exp-card strong{color:#ffe0a0}.nx-exp-card .detail{color:#c5d2de;font-size:12px;margin:5px 0 9px}
 .nx-exp-card button{border:0;border-radius:9px;background:linear-gradient(135deg,#f1d18a,#c08a39);color:#172536;font-weight:800;padding:9px 12px;margin:3px}
+/* NEXTORIA dealership brand grouping and readable vehicle tags */
+.nx-vehicle-group{margin:18px 0 22px;padding:13px;border:1px solid rgba(112,190,235,.2);border-radius:16px;background:rgba(4,17,31,.48)}
+.nx-vehicle-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.1)}
+.nx-vehicle-group-head h3{margin:0;color:#f5d78f;font-size:15px;letter-spacing:1px}
+.nx-brand-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid rgba(117,206,255,.35);border-radius:999px;background:rgba(42,133,185,.15);color:#9cddff;font-size:9px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.nx-vehicle-card{margin:9px 0!important}
+.nx-vehicle-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nx-vehicle-title strong{color:#f7f9fc}
+.nx-vehicle-card .price{font-weight:900;color:#ffdf9a}
+
 </style>
 <button id="nxIslandReturn" type="button">← RETURN TO NEXTORIA CITY</button>
 <div id="nxHomeInviteToast" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:1300;width:min(360px,92vw);padding:14px;border:1px solid #e8bd63;border-radius:14px;background:rgba(7,19,33,.97);color:#fff;box-shadow:0 12px 32px #0008;text-align:center"><strong style="color:#ffe2a0">🏠 HOME INVITATION</strong><div id="nxHomeInviteText" style="margin:8px 0;font-size:13px">A player invited you.</div><button type="button" onclick="nextoriaAcceptHomeInvite()">ACCEPT INVITE</button><button type="button" onclick="nextoriaDeclineHomeInvite()">DECLINE</button></div>
@@ -5169,15 +5179,6 @@ async function saveNextoriaDashboardProfile(){
  const worldWaiter=setInterval(()=>{if(!expansionBuilt&&scene&&player&&gameStarted){addExpansionBuildings();clearInterval(worldWaiter);}},500);
 })();
 
-/* NEXTORIA dealership brand grouping and readable vehicle tags */
-.nx-vehicle-group{margin:18px 0 22px;padding:13px;border:1px solid rgba(112,190,235,.2);border-radius:16px;background:rgba(4,17,31,.48)}
-.nx-vehicle-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.1)}
-.nx-vehicle-group-head h3{margin:0;color:#f5d78f;font-size:15px;letter-spacing:1px}
-.nx-brand-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid rgba(117,206,255,.35);border-radius:999px;background:rgba(42,133,185,.15);color:#9cddff;font-size:9px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
-.nx-vehicle-card{margin:9px 0!important}
-.nx-vehicle-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.nx-vehicle-title strong{color:#f7f9fc}
-.nx-vehicle-card .price{font-weight:900;color:#ffdf9a}
 
 /* NEXTORIA Android vehicle proximity + touch driving */
 let nextoriaGear="D",nextoriaThrottleHeld=false,nextoriaBrakeHeld=false;
