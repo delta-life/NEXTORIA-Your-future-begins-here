@@ -1131,8 +1131,8 @@ function updateNextoriaFlightRun(){
  let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent=remain.toFixed(1)+"s";if(b)b.textContent=f.score.toLocaleString();if(c)c.textContent="×"+f.multiplier.toFixed(1);if(remain<=0)finishNextoriaFlight();
 }
 function finishNextoriaFlight(){let f=nextoriaFlight;if(!f.active)return;f.active=false;let multi=f.multiplier,score=Math.floor(f.score),reward=Math.max(10,Math.min(60,Math.floor(score/160)));nextoriaSportsState.vm+=reward;nextoriaSportsState.flightRuns++;nextoriaSportsState.bestFlight=Math.max(nextoriaSportsState.bestFlight,multi);let today=new Date().toISOString().slice(0,10);if(nextoriaSportsState.dailyFlightDay!==today){nextoriaSportsState.dailyFlightDay=today;nextoriaSportsState.dailyFlightBest=0;}nextoriaSportsState.dailyFlightBest=Math.max(nextoriaSportsState.dailyFlightBest,multi);nextoriaSportsTone(820,.35);nextoriaSportsState.history.push({date:new Date().toLocaleString("en-NG"),multiplier:multi,score:score});nextoriaSportsState.history=nextoriaSportsState.history.slice(-30);sportsBadge("first-flight","First Flight");if(multi>=3)sportsBadge("sky-ace","Sky Ace");let text="Flight complete! "+score+" points · ×"+multi.toFixed(1)+" · +"+reward+" VM";let n=document.getElementById("nsFlightMessage");if(n)n.textContent=text;let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent="FINISH";if(b)b.textContent=score.toLocaleString();if(c)c.textContent="×"+multi.toFixed(1);sportsSave();}
-document.addEventListener("keydown",e=>{if(currentShop!=="nextoria-sports"||!nextoriaFlight.active)return;let k=e.key.toLowerCase();if(k==="arrowup"||k==="w"){nextoriaFlightMove(-1);e.preventDefault();}if(k==="arrowdown"||k==="s"){nextoriaFlightMove(1);e.preventDefault();}});
-document.addEventListener("keyup",e=>{let k=e.key.toLowerCase();if(k==="arrowup"||k==="w"||k==="arrowdown"||k==="s")nextoriaFlightMove(0);});
+document.addEventListener("keydown",e=>{if(currentShop!=="nextoria-sports"||!nextoriaFlight.active)return;let k=(e.key||"").toLowerCase();if(k==="arrowup"||k==="w"){nextoriaFlightMove(-1);e.preventDefault();}if(k==="arrowdown"||k==="s"){nextoriaFlightMove(1);e.preventDefault();}});
+document.addEventListener("keyup",e=>{let k=(e.key||"").toLowerCase();if(k==="arrowup"||k==="w"||k==="arrowdown"||k==="s")nextoriaFlightMove(0);});
 window.addEventListener("resize",()=>{if(currentShop==="nextoria-sports")resizeNextoriaFlight3D();});
 
 function openNextoriaFootball(){
@@ -1159,8 +1159,8 @@ function startNextoriaMatch(){
  nextoriaMatch={blue,red,ball:{x:400,y:250,vx:0,vy:0},score:[0,0],seconds:0,active:true,keys:{},last:performance.now(),controlled:1};
  document.getElementById("nextoriaMatchArea").style.display="block";
  document.getElementById("nextoriaMatchStatus").textContent="Kick-off! Arrow keys move, Q passes, SPACE shoots.";
- const keyDown=e=>{if(!nextoriaMatch||!nextoriaMatch.active)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();nextoriaMatch.keys[k]=true;if(k==="q")nextoriaKick(false);if(k===" ")nextoriaKick(true);};
- const keyUp=e=>{if(nextoriaMatch)nextoriaMatch.keys[e.key.toLowerCase()]=false;};
+ const keyDown=e=>{if(!nextoriaMatch||!nextoriaMatch.active)return;const k=(e.key||"").toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();nextoriaMatch.keys[k]=true;if(k==="q")nextoriaKick(false);if(k===" ")nextoriaKick(true);};
+ const keyUp=e=>{if(nextoriaMatch)nextoriaMatch.keys[(e.key||"").toLowerCase()]=false;};
  if(window.nextoriaFootballKeyDown)document.removeEventListener("keydown",window.nextoriaFootballKeyDown);
  if(window.nextoriaFootballKeyUp)document.removeEventListener("keyup",window.nextoriaFootballKeyUp);
  window.nextoriaFootballKeyDown=keyDown;window.nextoriaFootballKeyUp=keyUp;
@@ -4052,7 +4052,7 @@ function closeShop(){
 }
 
 document.addEventListener("keydown",e=>{
- let k=e.key.toLowerCase();
+ let k=(e.key||"").toLowerCase();
  const movementKeys={w:"arrowup",s:"arrowdown",a:"arrowleft",d:"arrowright"};
  const movementKey=movementKeys[k]||k;
  if(movementKey.startsWith("arrow") || movementKeys[k]) e.preventDefault();
@@ -4078,7 +4078,7 @@ document.addEventListener("keydown",e=>{
 });
 
 document.addEventListener("keyup",e=>{
- const k=e.key.toLowerCase();
+ const k=(e.key||"").toLowerCase();
  const movementKeys={w:"arrowup",s:"arrowdown",a:"arrowleft",d:"arrowright"};
  keys[movementKeys[k]||k]=false;
 });
@@ -4817,7 +4817,7 @@ async function saveNextoriaDashboardProfile(){
  });
  // Preserve the existing E controls for vehicles and interior exits; intercept E only at a nearby building.
  window.addEventListener("keydown",function(e){
-  if(e.key.toLowerCase()!=="e"||e.repeat||!gameStarted||insideInterior||shopOpen||phoneOpen)return;
+  if((e.key||"").toLowerCase()!=="e"||e.repeat||!gameStarted||insideInterior||shopOpen||phoneOpen)return;
   if(driving)return;
   const hit=closestDoor();if(!hit)return;
   const nearCar=[car,...(carsOwned||[]).map(c=>c.object)].filter(Boolean).some(v=>Math.hypot(player.position.x-v.position.x,player.position.z-v.position.z)<5);
