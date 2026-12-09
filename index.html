@@ -810,7 +810,23 @@ const dealership=[
  ["Nissan GT-R Nismo",26500000,0x292d34,"sport"],
  ["Range Rover Sport SV",33500000,0x48504b,"luxurySUV"],
  ["Jeep Wrangler Rubicon",19500000,0x526344,"suv"],
- ["Cadillac Escalade",36500000,0x191e25,"luxurySUV"]
+ ["Cadillac Escalade",36500000,0x191e25,"luxurySUV"],
+ ["Honda Civic Type R",18500000,0xd71920,"sport"],
+ ["Honda CR-V",14200000,0x343b43,"suv"],
+ ["Hyundai Tucson",12800000,0x657b89,"suv"],
+ ["Hyundai Palisade",21500000,0x252b32,"luxurySUV"],
+ ["Kia Stinger GT",19500000,0x1e5c8a,"sport"],
+ ["Kia Telluride",20800000,0x303b46,"luxurySUV"],
+ ["Volkswagen Golf R",17800000,0x174c72,"sport"],
+ ["Volkswagen Tiguan",15200000,0x777f85,"suv"],
+ ["Volvo XC90",26500000,0x52616c,"luxurySUV"],
+ ["Chevrolet Corvette C8",31000000,0xc51e2a,"supercar"],
+ ["Chevrolet Camaro ZL1",24500000,0x26384b,"sport"],
+ ["Ford Mustang Dark Horse",28500000,0x17202a,"sport"],
+ ["Ford Ranger Raptor",22500000,0x6a342b,"pickup"],
+ ["Dodge Challenger SRT",29500000,0x7d1720,"sport"],
+ ["Subaru WRX STI",17200000,0x176b9b,"sport"],
+ ["Mazda CX-90",18800000,0x7b252a,"suv"]
 ];
 
 
@@ -3026,6 +3042,22 @@ function distance(a,b){
  return a.position.distanceTo(b.position);
 }
 
+function nextoriaVehicleBrand(name){
+ const brands=["Aston Martin","Mercedes-Benz","Rolls-Royce","Range Rover","Land Rover","NEXTORIA","NTRUDER","Lamborghini","Bugatti","Porsche","McLaren","BMW","Toyota","Tesla","Ferrari","Bentley","Audi","Lexus","Nissan","Jeep","Cadillac","Honda","Hyundai","Kia","Volkswagen","Volvo","Chevrolet","Ford","Dodge","Subaru","Mazda"];
+ return brands.find(b=>name.toLowerCase().startsWith(b.toLowerCase()))||"OTHER BRANDS";
+}
+function nextoriaRenderVehicleGroups(){
+ const groups=new Map();
+ dealership.forEach((vehicle,index)=>{
+  const brand=nextoriaVehicleBrand(vehicle[0]);
+  if(!groups.has(brand))groups.set(brand,[]);
+  groups.get(brand).push({vehicle,index});
+ });
+ return Array.from(groups.entries()).map(([brand,items])=>
+  '<section class="nx-vehicle-group"><div class="nx-vehicle-group-head"><h3>'+brand+'</h3><span class="nx-brand-tag">'+items.length+' MODEL'+(items.length===1?'':'S')+'</span></div>'+
+  items.map(({vehicle:p,index:i})=>'<div class="decor-card nx-vehicle-card"><div class="nx-vehicle-title"><strong>🚘 '+p[0]+'</strong><span class="nx-brand-tag">'+brand+'</span></div><div class="price">₦'+p[1].toLocaleString("en-NG")+' VM</div><div class="detail">'+p[3].toUpperCase()+' CLASS · NTRUDER AUTOS</div><button onclick="buyCar('+i+')">BUY VEHICLE</button></div>').join("")+'</section>'
+ ).join("");
+}
 function openShop(type){
  shopOpen=true;
  currentShop=type;
@@ -3158,9 +3190,7 @@ function openShop(type){
  if(type==="autos"){
   document.getElementById("shopTitle").innerText="🚗 NTRUDER AUTOS";
   document.getElementById("shopDescription").innerText="Choose your next ride: cars, motorcycles, aircraft, helicopters and River Niger boats.";
-  dealership.forEach((p,i)=>{
-   html+=`<div class="decor-card"><strong>🚘 ${p[0]}</strong><div class="price">₦${p[1].toLocaleString()}</div><div class="detail">${p[3].toUpperCase()} CLASS · NTRUDER AUTOS</div><button onclick="buyCar(${i})">Buy car</button></div>`;
-  });
+  html+=nextoriaRenderVehicleGroups();
   html+='<h3>🛥️ BOATS & SEA VEHICLES</h3><div class="detail">Buy a boat and drive it on the River Niger. Use the arrow keys or joystick.</div>';
   boatCatalog.forEach((p,i)=>{html+=`<div class="decor-card"><strong>🛥️ ${p[0]}</strong><div class="price">₦${p[1].toLocaleString("en-NG")}</div><div class="detail">RIVER / SEA VEHICLE · NTRUDER MARINE</div><button onclick="buyBoat(${i})">Buy boat</button></div>`;});
   html+='<h3>🏍️ MOTORCYCLES</h3>';
@@ -5138,6 +5168,16 @@ async function saveNextoriaDashboardProfile(){
  setInterval(()=>{if(gameStarted&&onlineUser&&!nextoriaLiveChannel&&typeof connectNextoriaLiveWorld==="function")connectNextoriaLiveWorld();},1500);
  const worldWaiter=setInterval(()=>{if(!expansionBuilt&&scene&&player&&gameStarted){addExpansionBuildings();clearInterval(worldWaiter);}},500);
 })();
+
+/* NEXTORIA dealership brand grouping and readable vehicle tags */
+.nx-vehicle-group{margin:18px 0 22px;padding:13px;border:1px solid rgba(112,190,235,.2);border-radius:16px;background:rgba(4,17,31,.48)}
+.nx-vehicle-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.1)}
+.nx-vehicle-group-head h3{margin:0;color:#f5d78f;font-size:15px;letter-spacing:1px}
+.nx-brand-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid rgba(117,206,255,.35);border-radius:999px;background:rgba(42,133,185,.15);color:#9cddff;font-size:9px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.nx-vehicle-card{margin:9px 0!important}
+.nx-vehicle-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nx-vehicle-title strong{color:#f7f9fc}
+.nx-vehicle-card .price{font-weight:900;color:#ffdf9a}
 
 /* NEXTORIA Android vehicle proximity + touch driving */
 let nextoriaGear="D",nextoriaThrottleHeld=false,nextoriaBrakeHeld=false;
