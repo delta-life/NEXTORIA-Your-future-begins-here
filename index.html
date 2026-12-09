@@ -2997,6 +2997,67 @@ function upgradeCityGraphics(){
  }
  [-42,42,78].forEach(z=>road(0,z,230,8,true));
  [-92,-48,48,92].forEach(x=>road(x,18,8,150,false));
+
+ // EXPANDED NEXTORIA CITY GRID: connected neighbourhood streets and outer boulevards.
+ // The new grid joins the existing downtown avenues so players can drive around
+ // a much larger built-up area instead of reaching the edge of the road network.
+ [-150,-112,-82,112,150].forEach(z=>road(0,z,380,7,true));
+ [-180,-138,138,180].forEach(x=>road(x,0,7,320,false));
+ // Broad perimeter boulevard links the new neighbourhood blocks.
+ road(0,-164,400,10,true);
+ road(0,164,400,10,true);
+ road(-196,0,10,340,false);
+ road(196,0,10,340,false);
+ // Painted centre lines and edge guidance on the outer boulevards.
+ for(let x=-188;x<=188;x+=14){
+  for(const z of [-164,164]){
+   const dash=new THREE.Mesh(new THREE.BoxGeometry(7,.035,.18),detailMat(0xf5e7b5));
+   dash.position.set(x,.105,z);scene.add(dash);
+  }
+ }
+ for(let z=-154;z<=154;z+=14){
+  for(const x of [-196,196]){
+   const dash=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,7),detailMat(0xf5e7b5));
+   dash.position.set(x,.105,z);scene.add(dash);
+  }
+ }
+ // Neighbourhood junction crossings across the new grid.
+ for(const x of [-180,-138,-92,-48,48,92,138,180]){
+  for(const z of [-150,-112,-82,112,150]){
+   for(let k=-2;k<=2;k++){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,4.2),concrete);
+    stripe.position.set(x+k*.98,.11,z);scene.add(stripe);
+   }
+  }
+ }
+ // Streetlights along the expanded avenues and residential boulevards.
+ const expandedLampMat=detailMat(0x354555,.55,.55);
+ const expandedGlowMat=new THREE.MeshBasicMaterial({color:0xffe6b0});
+ for(const z of [-164,-112,-82,112,164]){
+  for(let x=-168;x<=168;x+=56){
+   for(const side of [-1,1]){
+    const lx=x, lz=z+side*6.5;
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.12,5.2,7),expandedLampMat);
+    pole.position.set(lx,2.6,lz);scene.add(pole);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.7,.09,.09),expandedLampMat);
+    arm.position.set(lx+.72,5.05,lz);scene.add(arm);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.42),expandedGlowMat);
+    lamp.position.set(lx+1.45,4.98,lz);scene.add(lamp);
+   }
+  }
+ }
+ // Green roadside strips soften the new blocks and make the city feel occupied.
+ for(const z of [-132,-96,96,132]){
+  for(let x=-165;x<=165;x+=30){
+   const planter=new THREE.Mesh(new THREE.BoxGeometry(5,.18,2.2),detailMat(0x416b4a,.9,.05));
+   planter.position.set(x,.1,z);scene.add(planter);
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,1.6,7),detailMat(0x765033));
+   trunk.position.set(x,.95,z);scene.add(trunk);
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,9,7),detailMat(0x287a48));
+   crown.position.set(x,2.05,z);scene.add(crown);
+  }
+ }
+
  // Raised pedestrian crossings at the main downtown junctions.
  for(const x of [-92,-48,48,92])for(const z of [-42,42,78])for(let k=-3;k<=3;k++){
   const stripe=new THREE.Mesh(new THREE.BoxGeometry(.75,.035,5.5),concrete);stripe.position.set(x+k*1.05,.11,z);scene.add(stripe);
