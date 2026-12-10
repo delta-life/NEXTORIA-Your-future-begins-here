@@ -24,6 +24,8 @@ body{margin:0;overflow:hidden;font-family:Inter,"Segoe UI",Arial,sans-serif;back
 button{font:inherit;cursor:pointer;transition:transform .18s ease,filter .18s ease,background .18s ease}
 button:hover{filter:brightness(1.12);transform:translateY(-1px)}
 button:active{transform:translateY(0)}
+.nx-community-live{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,28px);flex-wrap:wrap;margin:12px auto 16px;padding:11px 14px;max-width:540px;border:1px solid rgba(66,232,255,.22);border-radius:16px;background:rgba(7,15,34,.58);box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.nx-community-live span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px}.nx-community-live b{font-size:19px;color:#d8ff75}.nx-community-live small{font-size:8px;letter-spacing:1px;color:#b8c7dc;font-weight:800}.nx-community-live em{width:100%;text-align:center;font-size:8px;letter-spacing:1.2px;color:#42e8ff;font-style:normal}
 #start{
  position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
  padding:24px;text-align:center;color:white;
@@ -557,6 +559,7 @@ button:focus-visible{outline:2px solid #42e8ff!important;outline-offset:3px}
  <div class="welcome-wrap">
   <div class="welcome-brand"><span class="nx-brand-mark">N</span><span>NEXTORIA</span></div>
   <div class="welcome-tagline">MAIN CHARACTER ENERGY. YOUR WORLD. YOUR RULES.</div>
+  <div class="nx-community-live" id="nxCommunityStats"><span><b id="nxOnlineTotal">0</b><small>ONLINE NOW</small></span><span><b id="nxOnlineRegistered">0</b><small>REGISTERED</small></span><span><b id="nxOnlineGuests">0</b><small>GUESTS</small></span><em id="nxCommunityStatus">LIVE COUNTER · CONNECTING…</em></div>
   <div class="welcome-credit">By Ononaiwu .O. Gerald</div>
   <div class="welcome-progress"><span id="progressFill"></span></div>
   <section class="welcome-page active" id="accountPage">
@@ -1326,6 +1329,7 @@ const NEXTORIA_SUPABASE_URL="https://qwwelkkoazankwtuanzk.supabase.co";
 const NEXTORIA_SUPABASE_KEY="sb_publishable_vdjrhQ6E0MRnPzvaig1Wlw_v02dfAkt";
 let supabaseClient=null;
 let onlineUser=null;
+let nextoriaCommunityChannel=null,nextoriaCommunityReady=false,nextoriaCommunitySessionId="";
 let onlineProfile=null;
 let hasLoadedPlayerState=false;
 let saveInProgress=false,saveQueued=false;
@@ -1339,6 +1343,26 @@ try{
   supabaseClient=window.supabase.createClient(NEXTORIA_SUPABASE_URL,NEXTORIA_SUPABASE_KEY);
  }
 }catch(error){console.error("NEXTORIA database setup:",error);}
+function nextoriaUpdateCommunityCounts(){
+ const channel=nextoriaCommunityChannel;if(!channel)return;
+ const presence=channel.presenceState();let registered=0,guests=0;
+ Object.values(presence||{}).forEach(entries=>{(Array.isArray(entries)?entries:[entries]).forEach(entry=>{if(!entry)return;if(entry.kind==="registered")registered++;else if(entry.kind==="guest")guests++;});});
+ [["nxOnlineRegistered",registered],["nxOnlineGuests",guests],["nxOnlineTotal",registered+guests]].forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=String(value);});
+ const status=document.getElementById("nxCommunityStatus");if(status)status.textContent=nextoriaCommunityReady?"LIVE NOW":"CONNECTING…";
+}
+async function nextoriaStartCommunityPresence(){
+ if(!supabaseClient||!gameStarted||nextoriaCommunityChannel)return;
+ nextoriaCommunitySessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"nx-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+ const channel=supabaseClient.channel("nextoria-community-online",{config:{presence:{key:nextoriaCommunitySessionId}}});nextoriaCommunityChannel=channel;
+ channel.on("presence",{event:"sync"},nextoriaUpdateCommunityCounts);
+ channel.subscribe(async status=>{
+  if(status==="SUBSCRIBED"){
+   nextoriaCommunityReady=true;
+   try{await channel.track({session_id:nextoriaCommunitySessionId,kind:onlineUser?"registered":"guest",online:true,joined_at:Date.now()});}catch(error){console.warn("NEXTORIA community presence:",error);}
+   nextoriaUpdateCommunityCounts();
+  }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){nextoriaCommunityReady=false;nextoriaUpdateCommunityCounts();}
+ });
+}
 function accountMessage(message){
  const el=document.getElementById("accountError");
  if(el)el.textContent=message;
@@ -1740,6 +1764,7 @@ function enterNextoria(){
  document.getElementById("help").style.display="block";
  const bottomNav=document.getElementById("bottomNav");if(bottomNav)bottomNav.style.display="flex";
  makeCity();restoreSavedVehicles();gameStarted=true;
+ nextoriaStartCommunityPresence();
  if(onlineUser)connectNextoriaLiveWorld();
  if(onlineUser){saveOnlineCharacter().catch(error=>console.error("NEXTORIA character sync:",error));}
  saveNextoriaProgress();
