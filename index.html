@@ -1620,7 +1620,6 @@ async function handleSignup(e){
   if(/already registered|already exists|duplicate key|unique constraint/i.test(detail))accountMessage("That email or username is already registered. If this is an older account, try logging in with its previous username and password.");
   else if(/rate limit|too many requests/i.test(detail))accountMessage("Signup is temporarily limited by Supabase. Please wait before trying again.");
   else accountMessage("Supabase signup error: "+(detail||"No error message was returned. Please refresh and try again."));
-  else accountMessage(detail||"We could not create your account. Please check your details and try again.");
  }finally{if(button){button.disabled=false;button.innerHTML='CREATE ACCOUNT <span>→</span>';}}
  return false;
 }
