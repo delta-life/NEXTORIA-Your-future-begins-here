@@ -2181,6 +2181,18 @@ window.nextoriaTrafficSignals=[];
 window.nextoriaTrafficGreenAxis="horizontal";
 function createNextoriaTraffic(){
  const route=[[-92,-42],[-48,-42],[48,-42],[92,-42],[92,42],[48,42],[-48,42],[-92,42]];
+ // Zebra crossings make the downtown junctions readable to drivers and pedestrians.
+ const crossingMat=new THREE.MeshStandardMaterial({color:0xf4f5f6,roughness:.9});
+ route.forEach(([cx,cz])=>{
+  for(const side of [-1,1]){
+   for(let stripe=0;stripe<7;stripe++){
+    const acrossX=new THREE.Mesh(new THREE.BoxGeometry(.34,.045,5.8),crossingMat);
+    acrossX.position.set(cx-5.1+stripe*1.7,.105,cz+side*8.2);scene.add(acrossX);
+    const acrossZ=new THREE.Mesh(new THREE.BoxGeometry(5.8,.045,.34),crossingMat);
+    acrossZ.position.set(cx+side*8.2,.105,cz-5.1+stripe*1.7);scene.add(acrossZ);
+   }
+  }
+ });
  const redMat=new THREE.MeshStandardMaterial({color:0x551515,emissive:0xff1818,emissiveIntensity:.25});
  const amberMat=new THREE.MeshStandardMaterial({color:0x59400d,emissive:0xffb21c,emissiveIntensity:.18});
  const greenMat=new THREE.MeshStandardMaterial({color:0x124b25,emissive:0x20ff68,emissiveIntensity:.25});
@@ -2198,7 +2210,7 @@ function createNextoriaTraffic(){
   signal.position.set(x+(x>0?-5:5),0,z+(z>0?-5:5));scene.add(signal);
   window.nextoriaTrafficSignals.push({bulbs,materials:[redMat,amberMat,greenMat]});
  });
- const colors=[0x1c72b8,0xc84b36,0xe5e8ec,0x252b34,0xd3a13f,0x34876a,0x7854a8,0x9aa7b3];
+ const colors=[0x1c72b8,0xc84b36,0xe5e8ec,0x252b34,0xd3a13f,0x34876a,0x7854a8,0x9aa7b3,0x9d3547,0x4d8791,0xc7cbd0,0x6b6f3b];
  const bodyGeo=new THREE.BoxGeometry(2.05,.62,4.05),roofGeo=new THREE.BoxGeometry(1.62,.68,1.95);
  const wheelGeo=new THREE.CylinderGeometry(.34,.34,.22,10);
  const glassMat=new THREE.MeshStandardMaterial({color:0x18374c,metalness:.35,roughness:.2});
@@ -2215,7 +2227,7 @@ function createNextoriaTraffic(){
    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.08),lampMat);lamp.position.set(side*.65,.78,-2.05);g.add(lamp);
   }
   const start=i%route.length,next=(start+1)%route.length;
-  const a=route[start],b=route[next],t=.12+(i%4)*.17;
+  const a=route[start],b=route[next],t=i<8?.12+(i%4)*.17:.68+(i%2)*.12;
   g.position.set(a[0]+(b[0]-a[0])*t,.02,a[1]+(b[1]-a[1])*t+(i%2?1.5:-1.5));
   g.userData={route,routeIndex:start,speed:.13+(i%3)*.025,lane:i%2?1.5:-1.5,phase:i*1.4};
   scene.add(g);window.nextoriaTrafficCars.push(g);
@@ -2224,9 +2236,13 @@ function createNextoriaTraffic(){
 function updateNextoriaTraffic(){
  const cars=window.nextoriaTrafficCars||[];
  if(!cars.length)return;
- const phase=(Date.now()%12000);
- window.nextoriaTrafficGreenAxis=phase<5600?"horizontal":"vertical";
- const signalIndex=phase<5600?2:0;
+ // 6 seconds green, 1.5 seconds amber, then the other direction gets green.
+ const phase=Date.now()%15000;
+ let greenAxis="horizontal",signalIndex=2;
+ if(phase>=6000&&phase<7500){greenAxis="horizontal";signalIndex=1;}
+ else if(phase>=7500&&phase<13500){greenAxis="vertical";signalIndex=2;}
+ else if(phase>=13500){greenAxis="vertical";signalIndex=1;}
+ window.nextoriaTrafficGreenAxis=signalIndex===2?greenAxis:"none";
  (window.nextoriaTrafficSignals||[]).forEach(s=>{
   s.bulbs.forEach((b,i)=>{b.material=s.materials[i];b.material.emissiveIntensity=i===signalIndex?1.15:.12;});
  });
@@ -2252,7 +2268,7 @@ function openSkyExplorer(){shopOpen=true;currentShop="sky";document.getElementBy
 function openCitizensHub(){
  shopOpen=true;currentShop="citizens";document.getElementById("shop").style.display="block";
  document.getElementById("shopTitle").innerText="🚶 NEXTORIA CITIZENS & ONLINE";document.getElementById("shopDescription").innerText="The cities now have local residents walking around.";
- document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 84 city residents</strong><div class="detail">84 residents with faces, arms, hands, legs and walking animations move around the city districts. They are computer-controlled characters in this version.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
+ document.getElementById("shopItems").innerHTML=`<div class="decor-card"><strong>🚶 160 city residents</strong><div class="detail">160 computer-controlled residents walk around the city districts with animated arms and legs. They are local NPCs, not live online players.</div></div><div class="decor-card"><strong>🚦 Downtown traffic</strong><div class="detail">12 local cars follow the city road loop. Traffic lights rotate through green, amber and red phases, with zebra crossings at junctions.</div></div><div class="decor-card"><strong>🌐 Online multiplayer</strong><div class="detail">Live players on different devices are not connected yet. That requires a secure multiplayer service and realtime player-position sync. The existing contacts and social screens are not live multiplayer.</div></div><div class="decor-card"><strong>👥 Your contacts</strong><div class="detail">Manage usernames saved on this device.</div><button onclick="openContacts()">Open Contacts</button></div>`;
  document.getElementById("message").innerText="";
 }
 
