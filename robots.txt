@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://delta-life.github.io/NEXTORIA-Your-future-begins-here/sitemap.xml
