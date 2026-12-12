@@ -4539,6 +4539,11 @@ function animate(){
     const turnInput=steer+stickSteer;
     vehicle.rotation.y+=turnInput*(handbrake?.095:.055)*Math.min(1,Math.abs(vehicleSpeed)*2.2)*nextoriaDeltaScale;
     if(vehicleSpeed)vehicle.translateZ(-vehicleSpeed*nextoriaDeltaScale);
+    // Solid city structures stop cars; restore the previous position on impact.
+    if(vehicle.userData.vehicleStyle!=="boat"&&!flying&&!stuntJump){
+     const blocked=(window.nextoriaSolidBuildings||[]).some(b=>Math.abs(vehicle.position.x-b.x)<b.halfW+2.4&&Math.abs(vehicle.position.z-b.z)<b.halfD+2.4);
+     if(blocked){vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;vehicleSpeed=0;}
+    }
     if(vehicle.userData.vehicleStyle!=="boat"&&window.nextoriaBridgeAngle>.2&&Math.abs(vehicle.position.z+330)<8.5&&Math.abs(vehicle.position.x)<13){
      vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;vehicleSpeed=0;
      msg("The drawbridge is opening for a ferry. Please wait.");
