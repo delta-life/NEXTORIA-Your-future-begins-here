@@ -562,6 +562,34 @@ button:focus-visible{outline:2px solid #42e8ff!important;outline-offset:3px}
  #bottomNav button{min-width:0!important;padding:9px 10px!important}
 }
 </style>
+<style id="NEXTORIA_DRIVE_MUSIC_UPDATE">
+#nxMusicButtonWrap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:18;display:none;pointer-events:none}
+#nxMusicButton{pointer-events:auto;width:66px;height:66px;border-radius:50%;border:2px solid #ffffffa8;background:linear-gradient(145deg,#162c52ed,#6b348ded);color:#fff;font-size:27px;font-weight:900;box-shadow:0 5px 22px #0009;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+#nxMusicButton small{font-size:9px;letter-spacing:1px}
+body.nx-game-active #nxMusicButtonWrap{display:block}
+#nxMusicPanel{display:none;position:fixed;inset:0;z-index:40;background:#050817d9;align-items:center;justify-content:center;padding:18px}
+#nxMusicPanel.open{display:flex}
+.nx-music-card{position:relative;width:min(390px,94vw);padding:25px;border:1px solid #ffffff38;border-radius:22px;background:linear-gradient(145deg,#161b3b,#090d20);color:#fff;box-shadow:0 18px 60px #000b}
+.nx-music-card h2{margin:0 0 8px;color:#dfff89}.nx-music-card p{color:#c5c8df;font-size:13px}
+.nx-music-close{position:absolute;right:12px;top:12px;border:0;border-radius:50%;width:34px;height:34px;background:#ffffff18;color:white}
+.nx-music-choice{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #ffffff2c;border-radius:13px;background:#263b63;color:white;font-weight:800;text-align:center;cursor:pointer}
+.nx-file-choice input{display:block;width:100%;margin-top:9px;font-size:12px}
+.nx-music-stop{background:#542b39}.nx-volume-label{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px}.nx-volume-label input{flex:1}
+#nxMusicStatus{min-height:18px}
+#nxLandscapeHint{display:none;position:fixed;z-index:35;left:50%;top:14px;transform:translateX(-50%);width:min(440px,92vw);padding:12px 15px;border:1px solid #ffffff3d;border-radius:14px;background:#101b35ed;color:white;text-align:center;font-size:13px;box-shadow:0 8px 28px #0008}
+#nxLandscapeHint button{display:block;margin:9px auto 0;padding:8px 18px;border:0;border-radius:9px;background:#c8ff52;color:#111;font-weight:900}
+#mobileControls.nx-driving-layout #joystick{display:none}
+#mobileControls.nx-driving-layout #nxDriveControls{left:14px;right:auto;bottom:104px;display:flex;flex-direction:row;align-items:flex-end}
+#mobileControls.nx-driving-layout #nxThrottle,#mobileControls.nx-driving-layout #nxBrake{min-width:66px;min-height:76px}
+#nxSteeringWheel{display:none;position:absolute;right:20px;bottom:85px;width:142px;height:142px;border:11px solid #e2e9f0cc;border-radius:50%;background:radial-gradient(circle,#1c2940 0 20%,#111a2b 21% 100%);box-shadow:0 5px 22px #0009;pointer-events:auto;touch-action:none}
+#nxSteeringWheel:before,#nxSteeringWheel:after{content:"";position:absolute;background:#dce5ee;border-radius:8px}
+#nxSteeringWheel:before{width:10px;height:105px;left:55px;top:7px}
+#nxSteeringWheel:after{height:10px;width:105px;left:7px;top:55px}
+#nxSteeringWheel span{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;color:#fff;font-weight:900}
+#mobileControls.nx-driving-layout #nxSteeringWheel{display:block}
+@media (orientation:portrait) and (max-width:900px){body.nx-game-active.touch-device #nxLandscapeHint{display:block}}
+@media(max-width:600px){#nxMusicButton{width:54px;height:54px;font-size:23px}#nxSteeringWheel{width:116px;height:116px;right:10px;bottom:78px;border-width:9px}#nxSteeringWheel:before{height:84px;left:44px;top:7px}#nxSteeringWheel:after{width:84px;top:44px;left:7px}}
+</style>
 </head>
 <body>
 
@@ -733,8 +761,20 @@ button:focus-visible{outline:2px solid #42e8ff!important;outline-offset:3px}
  <button onclick="openDecorMode()" aria-label="Open decor mode"><span>🛋️</span><b>Decor</b></button>
 </div>
 
-<div id="mobileControls" aria-label="Touch movement controls"><div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button><button id="flightButton" onclick="toggleRoadsterFlight()">✈️<small>FLY</small></button><button id="nxEnterCarPrompt" onclick="mobileAction()">🚗 ENTER CAR</button><div id="nxDriveControls"><button id="nxThrottle">▲<small>THROTTLE</small></button><button id="nxBrake">▼<small>BRAKE</small></button><button id="nxGear" onclick="nextoriaCycleGear()">D<small>GEAR</small></button></div></div>
+<div id="mobileControls" aria-label="Touch movement controls"><div id="joystick" aria-label="Movement joystick"><div id="joystickKnob"></div></div><button id="touchAction" onclick="mobileAction()">🚗<small>ACTION</small></button><button id="flightButton" onclick="toggleRoadsterFlight()">✈️<small>FLY</small></button><button id="nxEnterCarPrompt" onclick="mobileAction()">🚗 ENTER CAR</button><div id="nxDriveControls"><button id="nxThrottle">▲<small>THROTTLE</small></button><button id="nxBrake">▼<small>BRAKE</small></button><button id="nxGear" onclick="nextoriaCycleGear()">D<small>GEAR</small></button></div><div id="nxSteeringWheel" aria-label="Steering wheel"><span>STEER</span></div></div>
 
+<div id="nxMusicButtonWrap"><button id="nxMusicButton" type="button" onclick="toggleNextoriaMusicPanel()" aria-label="Music settings">♫<small>MUSIC</small></button></div>
+<div id="nxMusicPanel" role="dialog" aria-label="NEXTORIA music settings" aria-modal="true">
+ <div class="nx-music-card"><button class="nx-music-close" onclick="toggleNextoriaMusicPanel(false)" aria-label="Close">✕</button>
+  <h2>♫ NEXTORIA SOUND</h2><p>Choose the sound you want while exploring the city.</p>
+  <button class="nx-music-choice" onclick="playNextoriaOriginalSound()">▶ Play NEXTORIA Sound</button>
+  <label class="nx-music-choice nx-file-choice">♪ Choose music from this device<input id="nxMusicFile" type="file" accept="audio/*"></label>
+  <button class="nx-music-choice nx-music-stop" onclick="stopNextoriaMusic()">■ Stop music</button>
+  <label class="nx-volume-label">Volume <input id="nxMusicVolume" type="range" min="0" max="1" step="0.05" value="0.35" oninput="setNextoriaMusicVolume(this.value)"></label>
+  <p id="nxMusicStatus" aria-live="polite">Music is off.</p>
+ </div>
+</div>
+<div id="nxLandscapeHint">For the best driving experience, turn your phone sideways to landscape mode.<button onclick="requestNextoriaLandscape()">CONTINUE</button></div>
 <div id="shop">
  <h2 id="shopTitle"></h2>
  <p id="shopDescription"></p>
@@ -5674,7 +5714,7 @@ window.nextoriaCycleGear=function(){nextoriaGear=nextoriaGear==="D"?"R":nextoria
  setInterval(()=>{
   const touch=document.body.classList.contains("touch-device")||("ontouchstart" in window)||navigator.maxTouchPoints>0;
   if(!touch||!gameStarted){enter.style.display="none";controls.style.display="none";return;}
-  if(driving){enter.style.display="none";controls.style.display="flex";return;}
+  if(driving){enter.style.display="none";controls.style.display="flex";controls.classList.add("nx-driving-layout");return;}controls.classList.remove("nx-driving-layout");
   controls.style.display="none";
   if(!player||insideInterior||shopOpen||phoneOpen){enter.style.display="none";return;}
   let near=false;[car,...carsOwned.map(c=>c.object)].forEach(v=>{if(v&&distance(player,v)<5)near=true;});
@@ -5795,6 +5835,78 @@ window.nextoriaBookDriver=function(i){
  }
  requestAnimationFrame(animateDriver);
 };
+
+
+/* NEXTORIA music: original in-game sound and optional local audio files. */
+let nextoriaAudioContext=null,nextoriaMusicNodes=[],nextoriaLocalAudio=null,nextoriaMusicTimer=null,nextoriaMusicPlaying=false,nextoriaMusicGain=null,nextoriaLocalObjectUrl=null;
+function toggleNextoriaMusicPanel(force){
+ const panel=document.getElementById("nxMusicPanel");if(!panel)return;
+ const open=typeof force==="boolean"?force:!panel.classList.contains("open");
+ panel.classList.toggle("open",open);
+}
+function nextoriaMusicContext(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error("Audio playback is not supported by this browser.");
+ if(!nextoriaAudioContext){nextoriaAudioContext=new AC();nextoriaMusicGain=nextoriaAudioContext.createGain();nextoriaMusicGain.gain.value=Number(document.getElementById("nxMusicVolume")?.value||.35);nextoriaMusicGain.connect(nextoriaAudioContext.destination);}
+ if(nextoriaAudioContext.state==="suspended")nextoriaAudioContext.resume();
+ return nextoriaAudioContext;
+}
+function setNextoriaMusicVolume(value){
+ const v=Math.max(0,Math.min(1,Number(value)||0));
+ if(nextoriaMusicGain)nextoriaMusicGain.gain.setTargetAtTime(v,nextoriaAudioContext.currentTime,.04);
+ if(nextoriaLocalAudio)nextoriaLocalAudio.volume=v;
+}
+function stopNextoriaMusic(){
+ nextoriaMusicPlaying=false;
+ if(nextoriaMusicTimer){clearTimeout(nextoriaMusicTimer);nextoriaMusicTimer=null;}
+ nextoriaMusicNodes.forEach(n=>{try{n.stop();}catch(e){}try{n.disconnect();}catch(e){}});
+ nextoriaMusicNodes=[];
+ if(nextoriaLocalAudio){nextoriaLocalAudio.pause();nextoriaLocalAudio.currentTime=0;}
+ const st=document.getElementById("nxMusicStatus");if(st)st.textContent="Music is off.";
+}
+function playNextoriaOriginalSound(){
+ try{
+  stopNextoriaMusic();const ctx=nextoriaMusicContext();nextoriaMusicPlaying=true;
+  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,392];
+  let step=0;
+  const playNote=()=>{
+   if(!nextoriaMusicPlaying)return;
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type="sine";osc.frequency.value=notes[step%notes.length];
+   gain.gain.setValueAtTime(.0001,ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.09,ctx.currentTime+.07);
+   gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.62);
+   osc.connect(gain);gain.connect(nextoriaMusicGain);osc.start();osc.stop(ctx.currentTime+.65);
+   nextoriaMusicNodes.push(osc);if(nextoriaMusicNodes.length>12)nextoriaMusicNodes.splice(0,4);
+   step++;nextoriaMusicTimer=setTimeout(playNote,420);
+  };
+  playNote();const st=document.getElementById("nxMusicStatus");if(st)st.textContent="Playing original NEXTORIA background music.";
+ }catch(e){const st=document.getElementById("nxMusicStatus");if(st)st.textContent=e.message||"Could not start music.";}
+}
+function playNextoriaLocalMusic(file){
+ if(!file)return;
+ stopNextoriaMusic();
+ if(nextoriaLocalObjectUrl)URL.revokeObjectURL(nextoriaLocalObjectUrl);
+ nextoriaLocalObjectUrl=URL.createObjectURL(file);
+ nextoriaLocalAudio=new Audio(nextoriaLocalObjectUrl);nextoriaLocalAudio.loop=true;
+ nextoriaLocalAudio.volume=Number(document.getElementById("nxMusicVolume")?.value||.35);
+ nextoriaLocalAudio.play().then(()=>{const st=document.getElementById("nxMusicStatus");if(st)st.textContent="Playing "+file.name;}).catch(()=>{const st=document.getElementById("nxMusicStatus");if(st)st.textContent="This audio file could not be played.";});
+}
+document.getElementById("nxMusicFile")?.addEventListener("change",e=>playNextoriaLocalMusic(e.target.files&&e.target.files[0]));
+function requestNextoriaLandscape(){
+ const hint=document.getElementById("nxLandscapeHint");
+ try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});}catch(e){}
+ if(hint)hint.style.display="none";
+}
+function bindNextoriaSteeringWheel(){
+ const wheel=document.getElementById("nxSteeringWheel");if(!wheel||wheel.dataset.bound)return;wheel.dataset.bound="1";
+ let pointer=null,lastX=0;
+ const release=()=>{pointer=null;keys.arrowleft=false;keys.arrowright=false;wheel.style.transform="rotate(0deg)";};
+ wheel.addEventListener("pointerdown",e=>{e.preventDefault();pointer=e.pointerId;lastX=e.clientX;wheel.setPointerCapture(e.pointerId);});
+ wheel.addEventListener("pointermove",e=>{if(pointer!==e.pointerId)return;e.preventDefault();const dx=e.clientX-lastX;lastX=e.clientX;keys.arrowleft=dx< -1.5;keys.arrowright=dx>1.5;wheel.style.transform="rotate("+Math.max(-65,Math.min(65,(e.clientX-wheel.getBoundingClientRect().left-wheel.clientWidth/2)*1.1))+"deg)";});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(n=>wheel.addEventListener(n,release));
+}
+bindNextoriaSteeringWheel();
 
 </script>
 
