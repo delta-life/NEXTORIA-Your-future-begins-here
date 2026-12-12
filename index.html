@@ -1840,7 +1840,7 @@ function enterNextoria(){
  document.getElementById("hud").style.display="block";
  document.getElementById("help").style.display="block";
  const bottomNav=document.getElementById("bottomNav");if(bottomNav)bottomNav.style.display="flex";
- makeCity();restoreSavedVehicles();gameStarted=true;
+ makeCity();restoreSavedVehicles();gameStarted=true;document.body.classList.add("nx-game-active");
  nextoriaStartCommunityPresence();
  if(onlineUser)connectNextoriaLiveWorld();
  if(onlineUser){saveOnlineCharacter().catch(error=>console.error("NEXTORIA character sync:",error));}
