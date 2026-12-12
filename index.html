@@ -593,10 +593,8 @@ button:focus-visible{outline:2px solid #42e8ff!important;outline-offset:3px}
     <label>Password<input id="loginPassword" required type="password" autocomplete="current-password" placeholder="Your password"></label>
     <button class="gold-action" type="submit">LOG IN <span>→</span></button>
    </form>
-   <div class="welcome-switch" style="margin-top:8px"><button type="button" onclick="showPasswordReset()">Forgot password?</button></div>
    <div id="passwordResetPanel" style="display:none;margin-top:10px;padding:12px;border:1px solid rgba(232,196,112,.35);border-radius:12px"><label>Email address<input id="resetEmail" type="email" autocomplete="email" placeholder="The email on your NEXTORIA account"></label><button type="button" class="gold-action" onclick="sendNextoriaPasswordReset()">SEND RESET EMAIL</button><div id="newPasswordPanel" style="display:none"><label>New password<input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label><button type="button" class="gold-action" onclick="saveNextoriaNewPassword()">UPDATE PASSWORD</button></div></div>
    <p class="welcome-switch" id="loginSwitch" style="display:none">New here? <button type="button" onclick="showSignup()">Sign up</button></p>
-   <p class="demo-note">Enter a valid email address, then choose your username and password. Your password is handled securely by Supabase Auth.</p>
    <p class="welcome-error" id="accountError" aria-live="polite"></p>
   </section>
 
