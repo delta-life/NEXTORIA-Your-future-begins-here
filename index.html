@@ -1808,7 +1808,15 @@ function enterNextoria(){
 }
 function startGame(){showWelcomePage("accountPage",25);}
 
+function registerNextoriaBuildingCollider(x,z,w,d,h){
+ if(!window.nextoriaSolidBuildings)window.nextoriaSolidBuildings=[];
+ if(w<7||d<7||h<3||w>500||d>500||h>160)return;
+ const list=window.nextoriaSolidBuildings;
+ if(list.some(b=>Math.abs(b.x-x)<.5&&Math.abs(b.z-z)<.5&&Math.abs(b.halfW-w/2)<.5&&Math.abs(b.halfD-d/2)<.5))return;
+ list.push({x,z,halfW:w/2,halfD:d/2});
+}
 function box(x,y,z,w,h,d,color){
+ registerNextoriaBuildingCollider(x,z,w,d,h);
  let surface=null;
  if(nextoriaSurfaceTextures){
   if(color===0x399b45)surface=nextoriaSurfaceTextures.grass;
@@ -1837,7 +1845,9 @@ function buildShop(x,z,color,name,label){
  const signMat=new THREE.MeshStandardMaterial({color:0xf3c969,emissive:0x4b2b08,emissiveIntensity:.18});
  function part(w,h,d,px,py,pz,mat){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+  m.position.set(px,py,pz);m.castShadow=false;m.receiveShadow=false;
+  registerNextoriaBuildingCollider(px,pz,w,d,h);
+  scene.add(m);return m;
  }
  part(15,6,12,x,3,z,wall);
  part(16,.48,13,x,6.22,z,accent);
@@ -4539,10 +4549,22 @@ function animate(){
     const turnInput=steer+stickSteer;
     vehicle.rotation.y+=turnInput*(handbrake?.095:.055)*Math.min(1,Math.abs(vehicleSpeed)*2.2)*nextoriaDeltaScale;
     if(vehicleSpeed)vehicle.translateZ(-vehicleSpeed*nextoriaDeltaScale);
-    // Solid city structures stop cars; restore the previous position on impact.
-    if(vehicle.userData.vehicleStyle!=="boat"&&!flying&&!stuntJump){
-     const blocked=(window.nextoriaSolidBuildings||[]).some(b=>Math.abs(vehicle.position.x-b.x)<b.halfW+2.4&&Math.abs(vehicle.position.z-b.z)<b.halfD+2.4);
-     if(blocked){vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;vehicleSpeed=0;}
+    // Building collision uses registered footprint boxes with a small vehicle buffer.
+    // Check the proposed movement before accepting it, so cars cannot enter structures.
+    if(vehicle.userData.vehicleStyle!=="boat"&&!flying&&!stuntJump&&!skyLoopRide){
+     const colliders=window.nextoriaSolidBuildings||[];
+     const hitsBuilding=(x,z)=>colliders.some(b=>
+      Math.abs(x-b.x)<b.halfW+2.7&&Math.abs(z-b.z)<b.halfD+2.7
+     );
+     if(hitsBuilding(vehicle.position.x,vehicle.position.z)){
+      // Try sliding along the wall instead of allowing the car through it.
+      const canMoveX=!hitsBuilding(vehicle.position.x,oldVehicleZ);
+      const canMoveZ=!hitsBuilding(oldVehicleX,vehicle.position.z);
+      if(canMoveX){vehicle.position.z=oldVehicleZ;}
+      else if(canMoveZ){vehicle.position.x=oldVehicleX;}
+      else{vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;}
+      vehicleSpeed=0;
+     }
     }
     if(vehicle.userData.vehicleStyle!=="boat"&&window.nextoriaBridgeAngle>.2&&Math.abs(vehicle.position.z+330)<8.5&&Math.abs(vehicle.position.x)<13){
      vehicle.position.x=oldVehicleX;vehicle.position.z=oldVehicleZ;vehicleSpeed=0;
