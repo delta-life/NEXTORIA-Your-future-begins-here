@@ -493,6 +493,26 @@ body{
 #nxDriveControls small{display:block;font-size:10px;opacity:.85}
 @media(max-width:600px){#nxDriveControls{right:9px;bottom:92px;gap:6px}#nxDriveControls button{min-width:58px;min-height:66px;padding:7px;font-size:12px}#nxDriveControls #nxGear{min-width:52px;min-height:54px}#nxEnterCarPrompt{bottom:180px}}
 
+
+/* NEXTORIA sunset-yellow character creator and cleaner ground palette */
+#characterPage{
+ background:radial-gradient(ellipse at 50% 0%,rgba(255,196,76,.28),transparent 48%),linear-gradient(155deg,#39220f 0%,#21170f 48%,#10131b 100%)!important;
+ border:1px solid rgba(255,205,105,.58)!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 42px rgba(255,184,64,.12)!important;
+}
+#characterPage .welcome-kicker{color:#ffd27a!important;letter-spacing:2px}
+#characterPage h1{color:#fff0c9!important;text-shadow:0 3px 20px rgba(255,174,55,.2)}
+#characterPage .welcome-copy,#characterPage .choice-title{color:#f5d9a7!important}
+#characterPage .avatar-preview{border:1px solid rgba(255,202,105,.48)!important;background:radial-gradient(ellipse at 50% 30%,rgba(255,190,75,.32),transparent 65%),linear-gradient(145deg,rgba(255,221,155,.12),rgba(25,18,13,.5))!important;box-shadow:inset 0 0 35px rgba(255,185,70,.1)}
+#characterPage .avatar-preview strong{color:#fff0c9}
+#characterPage .avatar-preview small{color:#e8c99a}
+#characterPage .choice{border-color:rgba(255,214,145,.28);background:rgba(255,240,210,.08);color:#fff0d1}
+#characterPage .choice.selected{border-color:#ffd078;background:linear-gradient(135deg,rgba(255,207,112,.3),rgba(179,103,32,.22));box-shadow:0 0 0 2px rgba(255,205,105,.12)}
+#characterPage .character-grid label{color:#ffe4b5}
+#characterPage .character-grid select{border-color:rgba(255,207,112,.35);background:#241a12;color:#fff1d5}
+#characterPage .quiet-action{border-color:rgba(255,207,112,.3);color:#ffe7bd;background:rgba(255,235,205,.08)}
+#characterPage .gold-action{background:linear-gradient(115deg,#fff0bd,#ffc65e 52%,#d98b2f)!important;color:#38200c!important;box-shadow:0 8px 22px rgba(220,142,45,.2)}
+#characterPage .welcome-error{color:#ffd4a0}
 </style>
 
 <style id="NEXTORIA_GENZ_REFRESH">
@@ -2388,13 +2408,13 @@ function nextoriaMakeTileTexture(base,accent,count,kind){
 let nextoriaSurfaceTextures=null;
 function makeCity(){
  scene=new THREE.Scene();
- nextoriaSurfaceTextures={grass:nextoriaMakeTileTexture('#398d42','#b5d879',180,'grass'),road:nextoriaMakeTileTexture('#303943','#9ca5ad',420,'road'),water:nextoriaMakeTileTexture('#126b9d','#8ee5f4',95,'water')};
+ nextoriaSurfaceTextures={grass:nextoriaMakeTileTexture('#398d42','#b5d879',180,'grass'),road:nextoriaMakeTileTexture('#303943','#9ca5ad',420,'road'),water:nextoriaMakeTileTexture('#315f59','#7f9b7d',130,'water')};
  scene.background=new THREE.Color(0x87ceeb);
 
  // NEXTORIA immersive "5D-style" visual profile: cinematic depth with adaptive performance.
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1400);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
- const visualPixelRatio=innerWidth<900?1.12:1.48;
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+ const visualPixelRatio=innerWidth<900?0.9:1.15;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,visualPixelRatio));
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -2437,7 +2457,7 @@ function makeCity(){
  let sun=new THREE.DirectionalLight(0xfff1d6,2.35);
  sun.position.set(-35,55,28);
  sun.castShadow=true;
- sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.mapSize.set(1024,1024);
  sun.shadow.camera.left=-135;sun.shadow.camera.right=135;
  sun.shadow.camera.top=135;sun.shadow.camera.bottom=-135;
  sun.shadow.camera.near=.5;sun.shadow.camera.far=420;
@@ -2548,7 +2568,7 @@ function makeCity(){
  // Waterfall at the far end of the town where the River Niger meets a deep basin.
  box(0,-.15,-518,66,.4,34,0x126c9b);
  box(0,8,-500,38,16,1.2,0x4b625e);
- const fallMat=new THREE.MeshStandardMaterial({color:0x62d5f5,transparent:true,opacity:.78,roughness:.18,metalness:.08,emissive:0x0b5e83,emissiveIntensity:.35,side:THREE.DoubleSide});
+ const fallMat=new THREE.MeshStandardMaterial({color:0x4c8e7b,transparent:true,opacity:.78,roughness:.28,metalness:.04,emissive:0x173f36,emissiveIntensity:.18,side:THREE.DoubleSide});
  const waterfall=new THREE.Mesh(new THREE.PlaneGeometry(38,16,12,8),fallMat);
  waterfall.position.set(0,8,-500.8);scene.add(waterfall);
  // Whitewater at the foot of the falls.
@@ -2802,18 +2822,18 @@ function makeCity(){
   doors.push({object:d,name:"property",label:"New District Home "+(i+7),propertyIndex:i+6});
  }
  // New public locations along the extended city avenue
- buildShop(-48,-67,0xd9e6ef,"hospital","NEXTORIA HOSPITAL");
- buildShop(-16,-67,0xf0d58c,"school","NEXTORIA ACADEMY");
- buildShop(16,-67,0xb8d7e8,"bank","NEXTORIA BANK");
- buildShop(48,-67,0xd9b7a0,"cafe","CITY CAFE");
- buildShop(0,-91,0xc5b3d9,"cinema","NEXTORIA CINEMA");
- buildShop(72,-67,0xc8d8e8,"mall","NEXTORIA MEGA MALL");
- buildShop(-72,-91,0xd7c7a8,"university","NEXTORIA UNIVERSITY");
- buildShop(72,-91,0x9db7c8,"sports","NEXTORIA SPORTS CITY");
- buildShop(-95,-67,0x54718b,"police","NEXTORIA POLICE STATION");
- buildShop(-95,-91,0x8c6252,"fireStation","NEXTORIA FIRE & RESCUE");
- buildShop(95,-91,0x8e6b68,"ambulanceDepot","NEXTORIA AMBULANCE DEPOT");
- buildShop(95,-120,0x527b68,"transitDepot","NEXTORIA TRANSIT DEPOT");
+ buildShop(-118,-72,0xd9e6ef,"hospital","NEXTORIA HOSPITAL");
+ buildShop(-48,-72,0xf0d58c,"school","NEXTORIA ACADEMY");
+ buildShop(22,-72,0xb8d7e8,"bank","NEXTORIA BANK");
+ buildShop(94,-72,0xd9b7a0,"cafe","CITY CAFE");
+ buildShop(-118,-118,0xc5b3d9,"cinema","NEXTORIA CINEMA");
+ buildShop(142,-72,0xc8d8e8,"mall","NEXTORIA MEGA MALL");
+ buildShop(-48,-118,0xd7c7a8,"university","NEXTORIA UNIVERSITY");
+ buildShop(94,-118,0x9db7c8,"sports","NEXTORIA SPORTS CITY");
+ buildShop(-118,-164,0x54718b,"police","NEXTORIA POLICE STATION");
+ buildShop(-48,-164,0x8c6252,"fireStation","NEXTORIA FIRE & RESCUE");
+ buildShop(22,-164,0x8e6b68,"ambulanceDepot","NEXTORIA AMBULANCE DEPOT");
+ buildShop(94,-164,0x527b68,"transitDepot","NEXTORIA TRANSIT DEPOT");
  // NEW RECREATION DISTRICT: pool, funfair, live arena and neighbourhood hangout.
  buildShop(85,108,0x4b91b8,"pool","NEXTORIA AQUA PARK");
  buildShop(40,108,0xb98562,"restaurant","NEXTORIA FAMILY RESTAURANT");
