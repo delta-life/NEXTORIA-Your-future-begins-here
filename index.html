@@ -1163,8 +1163,8 @@ function updateNextoriaFlightRun(){
  let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent=remain.toFixed(1)+"s";if(b)b.textContent=f.score.toLocaleString();if(c)c.textContent="×"+f.multiplier.toFixed(1);if(remain<=0)finishNextoriaFlight();
 }
 function finishNextoriaFlight(){let f=nextoriaFlight;if(!f.active)return;f.active=false;let multi=f.multiplier,score=Math.floor(f.score),reward=Math.max(10,Math.min(60,Math.floor(score/160)));nextoriaSportsState.vm+=reward;nextoriaSportsState.flightRuns++;nextoriaSportsState.bestFlight=Math.max(nextoriaSportsState.bestFlight,multi);let today=new Date().toISOString().slice(0,10);if(nextoriaSportsState.dailyFlightDay!==today){nextoriaSportsState.dailyFlightDay=today;nextoriaSportsState.dailyFlightBest=0;}nextoriaSportsState.dailyFlightBest=Math.max(nextoriaSportsState.dailyFlightBest,multi);nextoriaSportsTone(820,.35);nextoriaSportsState.history.push({date:new Date().toLocaleString("en-NG"),multiplier:multi,score:score});nextoriaSportsState.history=nextoriaSportsState.history.slice(-30);sportsBadge("first-flight","First Flight");if(multi>=3)sportsBadge("sky-ace","Sky Ace");let text="Flight complete! "+score+" points · ×"+multi.toFixed(1)+" · +"+reward+" VM";let n=document.getElementById("nsFlightMessage");if(n)n.textContent=text;let a=document.getElementById("nsFlightTime"),b=document.getElementById("nsFlightScore"),c=document.getElementById("nsFlightMulti");if(a)a.textContent="FINISH";if(b)b.textContent=score.toLocaleString();if(c)c.textContent="×"+multi.toFixed(1);sportsSave();}
-document.addEventListener("keydown",e=>{if(currentShop!=="nextoria-sports"||!nextoriaFlight.active)return;let k=(e.key||"").toLowerCase();if(k==="arrowup"||k==="w"){nextoriaFlightMove(-1);e.preventDefault();}if(k==="arrowdown"||k==="s"){nextoriaFlightMove(1);e.preventDefault();}});
-document.addEventListener("keyup",e=>{let k=(e.key||"").toLowerCase();if(k==="arrowup"||k==="w"||k==="arrowdown"||k==="s")nextoriaFlightMove(0);});
+document.addEventListener("keydown",e=>{if(isNextoriaTypingTarget(e.target))return;if(currentShop!=="nextoria-sports"||!nextoriaFlight.active)return;let k=(e.key||"").toLowerCase();if(k==="arrowup"||k==="w"){nextoriaFlightMove(-1);e.preventDefault();}if(k==="arrowdown"||k==="s"){nextoriaFlightMove(1);e.preventDefault();}});
+document.addEventListener("keyup",e=>{if(isNextoriaTypingTarget(e.target))return;let k=(e.key||"").toLowerCase();if(k==="arrowup"||k==="w"||k==="arrowdown"||k==="s")nextoriaFlightMove(0);});
 window.addEventListener("resize",()=>{if(currentShop==="nextoria-sports")resizeNextoriaFlight3D();});
 
 function openNextoriaFootball(){
@@ -1191,8 +1191,8 @@ function startNextoriaMatch(){
  nextoriaMatch={blue,red,ball:{x:400,y:250,vx:0,vy:0},score:[0,0],seconds:0,active:true,keys:{},last:performance.now(),controlled:1};
  document.getElementById("nextoriaMatchArea").style.display="block";
  document.getElementById("nextoriaMatchStatus").textContent="Kick-off! Arrow keys move, Q passes, SPACE shoots.";
- const keyDown=e=>{if(!nextoriaMatch||!nextoriaMatch.active)return;const k=(e.key||"").toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();nextoriaMatch.keys[k]=true;if(k==="q")nextoriaKick(false);if(k===" ")nextoriaKick(true);};
- const keyUp=e=>{if(nextoriaMatch)nextoriaMatch.keys[(e.key||"").toLowerCase()]=false;};
+ const keyDown=e=>{if(isNextoriaTypingTarget(e.target))return;if(!nextoriaMatch||!nextoriaMatch.active)return;const k=(e.key||"").toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();nextoriaMatch.keys[k]=true;if(k==="q")nextoriaKick(false);if(k===" ")nextoriaKick(true);};
+ const keyUp=e=>{if(isNextoriaTypingTarget(e.target))return;if(nextoriaMatch)nextoriaMatch.keys[(e.key||"").toLowerCase()]=false;};
  if(window.nextoriaFootballKeyDown)document.removeEventListener("keydown",window.nextoriaFootballKeyDown);
  if(window.nextoriaFootballKeyUp)document.removeEventListener("keyup",window.nextoriaFootballKeyUp);
  window.nextoriaFootballKeyDown=keyDown;window.nextoriaFootballKeyUp=keyUp;
@@ -2541,6 +2541,33 @@ function makeCity(){
   lamp.position.set(x,7,flyoverZ-7);scene.add(lamp);
  }
  window.nextoriaFlyovers.push({name:"Delta Skyway",z:flyoverZ,half:flyoverHalf,peak:flyoverPeak,width:flyoverWidth});
+ // Continuous elevated connector joining Delta State, Onitsha and Port Harcourt.
+ const eastFlyover={name:"Delta–Onitsha–Port Harcourt Skyway",z:-330,centerX:270,half:200,peak:8.2,width:15};
+ const eastDeckMat=new THREE.MeshStandardMaterial({color:0x303b49,roughness:.76,metalness:.12});
+ const eastRailMat=new THREE.MeshStandardMaterial({color:0xb9c8d4,roughness:.38,metalness:.42});
+ const eastMarkMat=new THREE.MeshStandardMaterial({color:0xf0ca72,emissive:0x6c4b16,emissiveIntensity:.18});
+ function eastFlyoverHeight(x){const t=(x-eastFlyover.centerX)/eastFlyover.half;return eastFlyover.peak*Math.max(0,1-t*t);}
+ for(let x=70;x<470;x+=5){
+  const mid=x+2.5,y=eastFlyoverHeight(mid);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(5,.85,eastFlyover.width),eastDeckMat);
+  deck.position.set(mid,y,eastFlyover.z);deck.castShadow=true;deck.receiveShadow=true;scene.add(deck);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(4,.045,.18),eastMarkMat);
+  stripe.position.set(mid,y+.46,eastFlyover.z);scene.add(stripe);
+  for(const side of [-1,1]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(5,.78,.24),eastRailMat);
+   rail.position.set(mid,y+.93,eastFlyover.z+side*(eastFlyover.width/2-.12));rail.castShadow=true;scene.add(rail);
+  }
+ }
+ for(let x=110;x<=430;x+=40){
+  const h=eastFlyoverHeight(x);
+  if(h>1.2){
+   const pier=new THREE.Mesh(new THREE.BoxGeometry(2.8,h,2.8),flyoverPillarMat);
+   pier.position.set(x,h/2,eastFlyover.z);pier.castShadow=true;scene.add(pier);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(4,.42,eastFlyover.width+1.2),flyoverPillarMat);
+   cap.position.set(x,h-.12,eastFlyover.z);scene.add(cap);
+  }
+ }
+ window.nextoriaFlyovers.push(eastFlyover);
 
  // EXPANDED CITY GRID: extra connected streets, junctions and high-rise skyline.
  function addSkylineTower(x,z,w,d,h,color){
@@ -4347,7 +4374,9 @@ function closeShop(){
  document.getElementById("shop").style.display="none";
 }
 
+function isNextoriaTypingTarget(target){return !!(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.closest("[contenteditable=\"true\"]")));}
 document.addEventListener("keydown",e=>{
+ if(isNextoriaTypingTarget(e.target))return;
  let k=(e.key||"").toLowerCase();
  const movementKeys={w:"arrowup",s:"arrowdown",a:"arrowleft",d:"arrowright"};
  const movementKey=movementKeys[k]||k;
@@ -4374,6 +4403,7 @@ document.addEventListener("keydown",e=>{
 });
 
 document.addEventListener("keyup",e=>{
+ if(isNextoriaTypingTarget(e.target))return;
  const k=(e.key||"").toLowerCase();
  const movementKeys={w:"arrowup",s:"arrowdown",a:"arrowleft",d:"arrowright"};
  keys[movementKeys[k]||k]=false;
@@ -4552,9 +4582,9 @@ function animate(){
     if(Math.abs(z+330)<8.5&&x>=-75&&x<=75){
      let bridgeY=x< -50?.08+((x+75)/25)*2.62:x<=50?2.7:2.7-((x-50)/25)*2.62;
      vehicle.position.y=bridgeY;
-    }else if(window.nextoriaFlyovers&&window.nextoriaFlyovers.some(f=>Math.abs(z-f.z)<f.width*.52&&Math.abs(x)<f.half)){
+    }else if(window.nextoriaFlyovers&&window.nextoriaFlyovers.some(f=>Math.abs(z-f.z)<f.width*.52&&Math.abs(x-(f.centerX||0))<f.half)){
      const f=window.nextoriaFlyovers.find(f=>Math.abs(z-f.z)<f.width*.52&&Math.abs(x)<f.half);
-     vehicle.position.y=f.peak*Math.max(0,1-Math.pow(x/f.half,2));
+     vehicle.position.y=f.peak*Math.max(0,1-Math.pow((x-(f.centerX||0))/f.half,2));
     }else vehicle.position.y=0;
    }else if(vehicle.userData.vehicleStyle==="boat"){
     vehicle.position.y=.05+Math.sin(Date.now()/380+vehicle.position.z*.03)*.08;
