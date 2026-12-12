@@ -1994,6 +1994,17 @@ function makeCar(color,style="sedan"){
  wind.rotation.x=-.28;
  const rear=piece(v.roof[0]*.88,.48,.12,0,v.roofY-.02,Math.abs(v.roofZ)+v.roof[2]*.48,glass);
  rear.rotation.x=.28;
+ // Real-car finishing details: bonnet creases, door handles, grille slats and wipers.
+ const hoodLength=Math.max(.85,v.body[2]*.34);
+ piece(v.body[0]*.72,.055,hoodLength,0,1.205,-v.body[2]*.29,paint);
+ piece(v.body[0]*.58,.045,.055,0,1.23,-v.body[2]*.47,chrome);
+ piece(v.body[0]*.52,.055,.055,0,1.23,-v.body[2]*.08,chrome);
+ for(const side of [-1,1]){
+  piece(.22,.055,.055,side*(v.body[0]*.28),1.08,-.18,chrome);
+  piece(.035,.045,.58,side*(v.roof[0]*.48),v.roofY+.22,-.45,blackTrim);
+  piece(.035,.045,.58,side*(v.roof[0]*.48),v.roofY+.22,-.35,blackTrim);
+ }
+ for(let slat=0;slat<4;slat++)piece(v.body[0]*.48,.025,.035,0,.72+slat*.055,frontZ-.025,chrome);
  // Side windows, pillars and lower sill trim.
  for(const side of [-1,1]){
   piece(.1,.48,v.roof[2]*.72,side*(v.roof[0]/2+.025),v.roofY, v.roofZ,glass);
@@ -4460,6 +4471,31 @@ function closeShop(){
  document.getElementById("shop").style.display="none";
 }
 
+function nextoriaFindNearbyVehicle(maxDistance=9){
+ if(!player)return null;
+ const vehicles=[car,...(carsOwned||[]).map(item=>item&&item.object)].filter(v=>v&&v.position&&v.visible!==false);
+ let nearest=null,nearestDistance=maxDistance;
+ for(const vehicle of vehicles){const d=distance(player,vehicle);if(d<=nearestDistance){nearestDistance=d;nearest=vehicle;}}
+ return nearest;
+}
+function nextoriaEnterNearestVehicle(){
+ if(!gameStarted||!player)return msg("Start your character first.");
+ if(driving)return msg("You are already in a vehicle. Press E or INTERACT to get out.");
+ const vehicle=nextoriaFindNearbyVehicle(9);
+ if(!vehicle)return msg("Walk closer to your car. Stand beside it, then press E or INTERACT.");
+ drivingVehicle=vehicle;driving=true;flying=false;player.visible=false;
+ updateFlightButton();closeShop();
+ const owned=(carsOwned||[]).find(item=>item&&item.object===vehicle);
+ msg("You entered "+(owned?owned.name:"your NEXTORIA car")+". Use the arrow keys to drive.");
+ return true;
+}
+function nextoriaExitVehicle(){
+ if(!driving)return false;
+ const vehicle=drivingVehicle||car;
+ flying=false;driving=false;player.visible=true;
+ if(vehicle&&vehicle.position){player.position.copy(vehicle.position);player.position.y=0;player.position.x+=3.2;}
+ drivingVehicle=null;vehicleSpeed=0;updateFlightButton();msg("You left the car.");return true;
+}
 function isNextoriaTypingTarget(target){return !!(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.closest("[contenteditable=\"true\"]")));}
 document.addEventListener("keydown",e=>{
  if(isNextoriaTypingTarget(e.target))return;
@@ -4474,10 +4510,8 @@ document.addEventListener("keydown",e=>{
 
  if(k==="e" && gameStarted && insideInterior){exitInterior();return;}
  if(k==="e" && gameStarted && !shopOpen && !insideInterior){
-  if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();return;}
-  let nearestCar=null,carDistance=5;
-  [car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<carDistance){carDistance=d;nearestCar=v;}});
-  if(nearestCar){drivingVehicle=nearestCar;driving=true;flying=false;player.visible=false;updateFlightButton();return;}
+  if(driving){nextoriaExitVehicle();return;}
+  if(nextoriaFindNearbyVehicle(9)){nextoriaEnterNearestVehicle();return;}
 
   let nearest=null,near=8;
   doors.forEach(d=>{
@@ -4499,9 +4533,8 @@ function mobileAction(){
  if(!gameStarted)return;
  nextoriaHaptic(14);
  if(insideInterior){exitInterior();return;}
- if(driving){flying=false;driving=false;player.visible=true;player.position.copy((drivingVehicle||car).position);player.position.y=0;player.position.x+=2;drivingVehicle=null;updateFlightButton();msg("You left the car.");return;}
- let nearest=null,nearestDistance=5;[car,...carsOwned.map(c=>c.object)].forEach(v=>{const d=distance(player,v);if(d<nearestDistance){nearestDistance=d;nearest=v;}});
- if(nearest){drivingVehicle=nearest;driving=true;flying=false;player.visible=false;updateFlightButton();msg("You entered the car. Move the joystick to drive.");return;}
+ if(driving){nextoriaExitVehicle();return;}
+ if(nextoriaFindNearbyVehicle(9)){nextoriaEnterNearestVehicle();return;}
  let door=null,doorDistance=8;doors.forEach(d=>{const n=distance(player,d.object);if(n<doorDistance){doorDistance=n;door=d;}});if(door){openShop(door.name);return;}msg("Move closer to a car or building to interact.");
 }
 function bindTouchControls(){
